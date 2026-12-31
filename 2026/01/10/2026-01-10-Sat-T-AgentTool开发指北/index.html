@@ -1,0 +1,731 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+<meta name="viewport" content="width=device-width">
+<meta name="theme-color" content="#20233E" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#20233E" media="(prefers-color-scheme: dark)"><meta name="generator" content="Hexo 8.1.1">
+
+  <link rel="apple-touch-icon" sizes="180x180" href="/img/F.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="/img/F.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/img/F.png">
+  <link rel="mask-icon" href="/img/F.png" color="#20233E">
+
+<link rel="stylesheet" href="/css/main.css">
+
+<link rel="stylesheet" href="https://fonts.loli.net/css2?family=Noto+Serif+SC:ital,wght@0,300;0,400;0,700;1,300;1,400;1,700&display=swap&subset=latin,latin-ext">
+
+<link rel="stylesheet" href="/lib/font-awesome/7.0.0/css/all.min.css" integrity="sha256-VHqXKFhhMxcpubYf9xiWdCiojEbY9NexQ4jh8AxbvcM=" crossorigin="anonymous">
+  <link rel="stylesheet" href="/lib/animate.css/3.1.1/animate.min.css" integrity="sha256-PR7ttpcvz8qrF57fur/yAx1qXMFJeJFiA6pSzWi0OIE=" crossorigin="anonymous">
+
+<script class="next-config" data-name="main" type="application/json">{"hostname":"fei-cn-xie.github.io","root":"/","images":"/images","scheme":"Gemini","darkmode":true,"version":"8.26.0","exturl":false,"sidebar":{"position":"left","width_expanded":320,"width_dual_column":240,"display":"always","padding":18,"offset":12},"hljswrap":true,"codeblock":{"theme":{"light":"default","dark":"stackoverflow-dark"},"prism":{"light":"prism","dark":"prism-dark"},"copy_button":{"enable":true,"style":"flat"},"fold":{"enable":false,"height":500},"language":false},"bookmark":{"enable":false,"color":"#7010be","save":"manual"},"mediumzoom":false,"lazyload":false,"pangu":false,"comments":{"style":"tabs","active":"utterances","storage":true,"lazyload":false,"nav":null,"activeClass":"utterances"},"stickytabs":false,"motion":{"enable":true,"async":false,"duration":200,"transition":{"menu_item":"fadeInDown","post_block":"fadeIn","post_header":"fadeInDown","post_body":"fadeInDown","coll_header":"fadeInLeft","sidebar":"fadeInUp"}},"i18n":{"placeholder":"搜索...","empty":"没有找到任何搜索结果：${query}","hits_time":"找到 ${hits} 个搜索结果（用时 ${time} 毫秒）","hits":"找到 ${hits} 个搜索结果"},"path":"/search.xml","localsearch":{"enable":true,"top_n_per_article":1,"unescape":false,"preload":false,"trigger":"auto"}}</script><script src="/js/config.js" defer></script>
+
+    <meta name="description" content="Agent Tool开发指北引言先说结论：路由器 Coding Agent 好不好用，主要不取决于模型有多强，而取决于 Tool 把多少不确定性挡在了设备之外。模型负责理解意图、选择工具、解释结果；参数是否合法、命令是否危险、变更能否回滚、过程能否审计，这些必须由 Tool 用确定性的代码兜住。 “路由器 Coding”指 Agent 根据自然语言意图或工单，完成配置生成、配置审查、语法与语义校验">
+<meta property="og:type" content="blog">
+<meta property="og:title" content="Agent Tool开发指北">
+<meta property="og:url" content="https://fei-cn-xie.github.io/2026/01/10/2026-01-10-Sat-T-AgentTool%E5%BC%80%E5%8F%91%E6%8C%87%E5%8C%97/index.html">
+<meta property="og:site_name" content="Fei">
+<meta property="og:description" content="Agent Tool开发指北引言先说结论：路由器 Coding Agent 好不好用，主要不取决于模型有多强，而取决于 Tool 把多少不确定性挡在了设备之外。模型负责理解意图、选择工具、解释结果；参数是否合法、命令是否危险、变更能否回滚、过程能否审计，这些必须由 Tool 用确定性的代码兜住。 “路由器 Coding”指 Agent 根据自然语言意图或工单，完成配置生成、配置审查、语法与语义校验">
+<meta property="og:locale" content="zh_CN">
+<meta property="article:published_time" content="2026-01-10T10:30:00.000Z">
+<meta property="article:modified_time" content="2026-01-10T10:30:00.000Z">
+<meta property="article:author" content="Fei">
+<meta property="article:tag" content="Agent">
+<meta property="article:tag" content="NETCONF">
+<meta property="article:tag" content="Python">
+<meta property="article:tag" content="Tech">
+<meta property="article:tag" content="Tool">
+<meta property="article:tag" content="agent">
+<meta property="article:tag" content="tool">
+<meta property="article:tag" content="网络自动化">
+<meta property="article:tag" content="路由器">
+<meta name="twitter:card" content="summary">
+
+
+<link rel="canonical" href="https://fei-cn-xie.github.io/2026/01/10/2026-01-10-Sat-T-AgentTool%E5%BC%80%E5%8F%91%E6%8C%87%E5%8C%97/">
+
+
+<script class="next-config" data-name="page" type="application/json">{"sidebar":"","isHome":false,"isPost":true,"lang":"zh-CN","comments":true,"permalink":"https://fei-cn-xie.github.io/2026/01/10/2026-01-10-Sat-T-AgentTool%E5%BC%80%E5%8F%91%E6%8C%87%E5%8C%97/","path":"2026/01/10/2026-01-10-Sat-T-AgentTool开发指北/","title":"Agent Tool开发指北"}</script>
+
+<script class="next-config" data-name="calendar" type="application/json">""</script>
+<title>Agent Tool开发指北 | Fei</title>
+  
+
+
+
+
+
+
+
+
+  
+  <script src="/lib/animejs/3.2.1/anime.min.js" integrity="sha256-XL2inqUJaslATFnHdJOi9GfQ60on8Wx1C2H8DYiN1xY=" crossorigin="anonymous" defer></script>
+<script src="/js/utils.js" defer></script><script src="/js/motion.js" defer></script><script src="/js/sidebar.js" defer></script><script src="/js/next-boot.js" defer></script>
+
+  <script src="/lib/hexo-generator-searchdb/1.5.0/search.js" integrity="sha256-xFC6PJ82SL9b3WkGjFavNiA9gm5z6UBxWPiu4CYjptg=" crossorigin="anonymous" defer></script>
+<script src="/js/third-party/search/local-search.js" defer></script>
+
+
+  <script class="next-config" data-name="mermaid" type="application/json">{"enable":true,"theme":{"light":"default","dark":"dark"},"js":{"url":"/lib/mermaid/11.10.1/mermaid.min.js","integrity":"sha256-BmQmdWDS8X2OTbrwELWK366LV6escyWhHHe0XCTU/Hk="}}</script>
+  <script src="/js/third-party/tags/mermaid.js" defer></script>
+
+
+
+
+
+  
+  <script async src="https://busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js"></script>
+
+
+
+
+
+  <noscript>
+    <link rel="stylesheet" href="/css/noscript.css">
+  </noscript>
+<link rel="alternate" href="/atom.xml" title="Fei" type="application/atom+xml">
+</head>
+
+<body itemscope itemtype="http://schema.org/WebPage" class="use-motion">
+  <div class="headband"></div>
+
+  <main class="main">
+    <div class="column">
+      <header class="header" itemscope itemtype="http://schema.org/WPHeader"><div class="site-brand-container">
+  <div class="site-nav-toggle">
+    <div class="toggle" aria-label="切换导航栏" role="button">
+        <span class="toggle-line"></span>
+        <span class="toggle-line"></span>
+        <span class="toggle-line"></span>
+    </div>
+  </div>
+
+  <div class="site-meta">
+
+    <a href="/" class="brand" rel="start">
+      <i class="logo-line"></i>
+      <p class="site-title">Fei</p>
+      <i class="logo-line"></i>
+    </a>
+      <p class="site-subtitle" itemprop="description">非淡泊无以明志，非宁静无以致远</p>
+  </div>
+
+  <div class="site-nav-right">
+    <div class="toggle popup-trigger" aria-label="搜索" role="button">
+        <i class="fa fa-search fa-fw fa-lg"></i>
+    </div>
+  </div>
+</div>
+
+
+
+<nav class="site-nav">
+  <ul class="main-menu menu"><li class="menu-item menu-item-home"><a href="/" rel="section"><i class="fa fa-home fa-fw"></i>首页</a></li><li class="menu-item menu-item-tags"><a href="/tags/" rel="section"><i class="fa fa-tags fa-fw"></i>标签</a></li><li class="menu-item menu-item-categories"><a href="/categories/" rel="section"><i class="fa fa-th fa-fw"></i>分类</a></li><li class="menu-item menu-item-archives"><a href="/archives/" rel="section"><i class="fa fa-archive fa-fw"></i>归档</a></li><li class="menu-item menu-item-schedule"><a href="/schedule/" rel="section"><i class="fa fa-calendar fa-fw"></i>日程表</a></li><li class="menu-item menu-item-friends"><a href="/friends/" rel="section"><i class="far fa-comments fa-fw"></i>友链</a></li><li class="menu-item menu-item-about"><a href="/about/" rel="section"><i class="fa fa-user fa-fw"></i>关于</a></li>
+      <li class="menu-item menu-item-search">
+        <a role="button" class="popup-trigger"><i class="fa fa-search fa-fw"></i>搜索
+        </a>
+      </li>
+  </ul>
+</nav>
+
+
+
+  <div class="search-pop-overlay">
+    <div class="popup search-popup">
+      <div class="search-header">
+        <span class="search-icon">
+          <i class="fa fa-search"></i>
+        </span>
+        <div class="search-input-container">
+          <input autocomplete="off" autocapitalize="off" maxlength="80"
+                placeholder="搜索..." spellcheck="false"
+                type="search" class="search-input">
+        </div>
+        <span class="popup-btn-close" role="button">
+          <i class="fa fa-times-circle"></i>
+        </span>
+      </div>
+      <div class="search-result-container">
+        <div class="search-result-icon">
+          <i class="fa fa-spinner fa-pulse fa-5x"></i>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</header>
+        
+  
+  <aside class="sidebar">
+
+    <div class="sidebar-inner sidebar-nav-active sidebar-toc-active">
+      <ul class="sidebar-nav">
+        <li class="sidebar-nav-toc">
+          文章目录
+        </li>
+        <li class="sidebar-nav-overview">
+          站点概览
+        </li>
+      </ul>
+
+      <div class="sidebar-panel-container">
+        <!--noindex-->
+        <div class="post-toc-wrap sidebar-panel">
+            <div class="post-toc animated"><ol class="nav"><li class="nav-item nav-level-1"><a class="nav-link" href="#Agent-Tool%E5%BC%80%E5%8F%91%E6%8C%87%E5%8C%97"><span class="nav-number">1.</span> <span class="nav-text">Agent Tool开发指北</span></a><ol class="nav-child"><li class="nav-item nav-level-2"><a class="nav-link" href="#%E5%BC%95%E8%A8%80"><span class="nav-number">1.1.</span> <span class="nav-text">引言</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E4%B8%80%E3%80%81%E8%B7%AF%E7%94%B1%E5%99%A8-Coding-Agent-%E7%9A%84-Tool-%E8%BE%B9%E7%95%8C"><span class="nav-number">1.2.</span> <span class="nav-text">一、路由器 Coding Agent 的 Tool 边界</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#%E4%B8%BA%E4%BB%80%E4%B9%88%E9%9C%80%E8%A6%81-Tool"><span class="nav-number">1.2.1.</span> <span class="nav-text">为什么需要 Tool</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#Tool-%E5%92%8C%E6%99%AE%E9%80%9A%E8%84%9A%E6%9C%AC%E3%80%81API-%E7%9A%84%E5%8C%BA%E5%88%AB"><span class="nav-number">1.2.2.</span> <span class="nav-text">Tool 和普通脚本、API 的区别</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E5%85%B8%E5%9E%8B%E5%9C%BA%E6%99%AF%E4%B8%8E%E7%B2%92%E5%BA%A6"><span class="nav-number">1.2.3.</span> <span class="nav-text">典型场景与粒度</span></a></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E4%BA%8C%E3%80%81Tool-%E8%AE%BE%E8%AE%A1%E5%8E%9F%E5%88%99%E4%B8%8E%E6%8E%A5%E5%8F%A3%E5%A5%91%E7%BA%A6"><span class="nav-number">1.3.</span> <span class="nav-text">二、Tool 设计原则与接口契约</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#%E8%AE%BE%E8%AE%A1%E5%8E%9F%E5%88%99"><span class="nav-number">1.3.1.</span> <span class="nav-text">设计原则</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#Tool-%E6%8F%8F%E8%BF%B0%E6%80%8E%E4%B9%88%E5%86%99"><span class="nav-number">1.3.2.</span> <span class="nav-text">Tool 描述怎么写</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E5%8F%82%E6%95%B0%E5%A6%82%E4%BD%95%E7%BA%A6%E6%9D%9F"><span class="nav-number">1.3.3.</span> <span class="nav-text">参数如何约束</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E8%BF%94%E5%9B%9E%E6%A0%BC%E5%BC%8F"><span class="nav-number">1.3.4.</span> <span class="nav-text">返回格式</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E9%94%99%E8%AF%AF%E7%A0%81%E4%B8%8E%E9%87%8D%E8%AF%95%E7%AD%96%E7%95%A5"><span class="nav-number">1.3.5.</span> <span class="nav-text">错误码与重试策略</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E8%B6%85%E6%97%B6%E3%80%81%E5%B9%B6%E5%8F%91%E4%B8%8E%E9%94%81"><span class="nav-number">1.3.6.</span> <span class="nav-text">超时、并发与锁</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E4%BA%8B%E5%8A%A1%E4%B8%8E%E5%9B%9E%E6%BB%9A"><span class="nav-number">1.3.7.</span> <span class="nav-text">事务与回滚</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E5%8E%82%E5%95%86%E5%B7%AE%E5%BC%82%E6%8A%BD%E8%B1%A1"><span class="nav-number">1.3.8.</span> <span class="nav-text">厂商差异抽象</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E9%85%8D%E7%BD%AE%E6%A8%A1%E6%9D%BF%E4%B8%8E%E6%B8%B2%E6%9F%93"><span class="nav-number">1.3.9.</span> <span class="nav-text">配置模板与渲染</span></a></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E4%B8%89%E3%80%81%E5%BC%80%E5%8F%91%E8%BF%87%E7%A8%8B%EF%BC%9A%E4%BB%8E%E9%9C%80%E6%B1%82%E5%88%B0%E5%8F%AF%E8%B0%83%E7%94%A8-Tool"><span class="nav-number">1.4.</span> <span class="nav-text">三、开发过程：从需求到可调用 Tool</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E5%9B%9B%E3%80%81%E6%A0%B8%E5%BF%83%E5%AE%9E%E7%8E%B0%E7%A4%BA%E4%BE%8B"><span class="nav-number">1.5.</span> <span class="nav-text">四、核心实现示例</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E4%BA%94%E3%80%81%E6%B5%8B%E8%AF%95%E3%80%81%E8%AF%84%E6%B5%8B%E4%B8%8E%E5%AE%89%E5%85%A8%E9%98%B2%E7%BA%BF"><span class="nav-number">1.6.</span> <span class="nav-text">五、测试、评测与安全防线</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E5%85%AD%E3%80%81%E4%B8%8A%E7%BA%BF%E3%80%81%E7%9B%91%E6%8E%A7%E4%B8%8E%E8%BF%AD%E4%BB%A3"><span class="nav-number">1.7.</span> <span class="nav-text">六、上线、监控与迭代</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E4%B8%83%E3%80%81%E5%B8%B8%E8%A7%81%E5%9D%91%E4%B8%8E-Checklist"><span class="nav-number">1.8.</span> <span class="nav-text">七、常见坑与 Checklist</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#%E5%B8%B8%E8%A7%81%E5%9D%91"><span class="nav-number">1.8.1.</span> <span class="nav-text">常见坑</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#Agent-Tool-%E5%BC%80%E5%8F%91-Checklist"><span class="nav-number">1.8.2.</span> <span class="nav-text">Agent Tool 开发 Checklist</span></a></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E5%85%AB%E3%80%81%E6%80%BB%E7%BB%93"><span class="nav-number">1.9.</span> <span class="nav-text">八、总结</span></a></li></ol></li></ol></div>
+        </div>
+        <!--/noindex-->
+
+        <div class="site-overview-wrap sidebar-panel">
+          <div class="site-author animated" itemprop="author" itemscope itemtype="http://schema.org/Person">
+    <img class="site-author-image" itemprop="image" alt="Fei"
+      src="/img/avatar.png">
+  <p class="site-author-name" itemprop="name">Fei</p>
+  <div class="site-description" itemprop="description"></div>
+</div>
+<div class="site-state-wrap animated">
+  <nav class="site-state">
+      <div class="site-state-item site-state-posts">
+        <a href="/archives/">
+          <span class="site-state-item-count">49</span>
+          <span class="site-state-item-name">日志</span>
+        </a>
+      </div>
+      <div class="site-state-item site-state-categories">
+          <a href="/categories/">
+        <span class="site-state-item-count">4</span>
+        <span class="site-state-item-name">分类</span></a>
+      </div>
+      <div class="site-state-item site-state-tags">
+          <a href="/tags/">
+        <span class="site-state-item-count">76</span>
+        <span class="site-state-item-name">标签</span></a>
+      </div>
+  </nav>
+</div>
+  <div class="links-of-author animated">
+      <span class="links-of-author-item">
+        <a href="https://github.com/fei-cn-xie" title="GitHub → https:&#x2F;&#x2F;github.com&#x2F;fei-cn-xie" rel="noopener me" target="_blank"><i class="fab fa-github fa-fw"></i>GitHub</a>
+      </span>
+      <span class="links-of-author-item">
+        <a href="mailto:fei.cn.xie@gmail.com" title="E-Mail → mailto:fei.cn.xie@gmail.com" rel="noopener me" target="_blank"><i class="fa fa-envelope fa-fw"></i>E-Mail</a>
+      </span>
+      <span class="links-of-author-item">
+        <a href="https://www.cnblogs.com/fei1010" title="CNBlogs → https:&#x2F;&#x2F;www.cnblogs.com&#x2F;fei1010" rel="noopener me" target="_blank"><i class="fa fa-blog fa-fw"></i>CNBlogs</a>
+      </span>
+  </div>
+  <div class="cc-license animated" itemprop="license">
+    <a href="https://creativecommons.org/licenses/by-nc-nd/4.0/deed.zh" class="cc-opacity" rel="noopener" target="_blank"><img src="/lib/creativecommons-vocabulary/2020.11.3/assets/license_badges/small/by_nc_nd.svg" alt="Creative Commons"></a>
+  </div>
+
+<div class="links-of-blogroll animated">
+  <div class="links-of-blogroll-title"><i class="fa fa-fw fa-clock"></i>
+    近期更新文章
+  </div>
+  <ul class="links-of-blogroll-list">
+    <li class="links-of-blogroll-item">
+      <a href="/2026/12/31/2026-12-31-Thu-T-DeepSeekHarness%E6%BA%90%E7%A0%81%E9%98%85%E8%AF%BB/" title="DeepSeek Harness 源码阅读">DeepSeek Harness 源码阅读</a>
+    </li>
+    <li class="links-of-blogroll-item">
+      <a href="/2026/06/14/2026-06-14-Sun-T-MCP%E6%90%AD%E5%BB%BA%E4%B8%8E%E4%BD%BF%E7%94%A8%E6%8C%87%E5%8C%97/" title="MCP 搭建与使用指北">MCP 搭建与使用指北</a>
+    </li>
+    <li class="links-of-blogroll-item">
+      <a href="/2026/04/19/2026-04-19-Sun-T-RAG%E5%BC%80%E5%8F%91/" title="RAG开发">RAG开发</a>
+    </li>
+    <li class="links-of-blogroll-item">
+      <a href="/2026/01/10/2026-01-10-Sat-T-AgentTool%E5%BC%80%E5%8F%91%E6%8C%87%E5%8C%97/" title="Agent Tool开发指北">Agent Tool开发指北</a>
+    </li>
+    <li class="links-of-blogroll-item">
+      <a href="/2025/12/24/2025-12-24-Wed-T-CPP%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0/" title="CPP学习笔记">CPP学习笔记</a>
+    </li>
+  </ul>
+</div>
+
+        </div>
+      </div>
+        <div class="back-to-top animated" role="button" aria-label="返回顶部">
+          <i class="fa fa-arrow-up"></i>
+          <span>0%</span>
+        </div>
+    </div>
+
+    
+    <div class="sidebar-inner sidebar-blogroll">
+      <div class="links-of-blogroll animated">
+        <div class="links-of-blogroll-title"><i class="fa fa-globe fa-fw"></i>
+          链接
+        </div>
+        <ul class="links-of-blogroll-list">
+            <li class="links-of-blogroll-item">
+              <a href="https://www.bilibili.com/" title="https:&#x2F;&#x2F;www.bilibili.com" rel="noopener" target="_blank">bilibili</a>
+            </li>
+            <li class="links-of-blogroll-item">
+              <a href="https://www.cnblogs.com/fei1010" title="https:&#x2F;&#x2F;www.cnblogs.com&#x2F;fei1010" rel="noopener" target="_blank">博客园</a>
+            </li>
+        </ul>
+      </div>
+    </div>
+        <div class="sidebar-inner sidebar-post-related">
+          <div class="animated">
+              <div class="links-of-blogroll-title"><i class="fa fa-signs-post fa-fw"></i>
+    相关文章
+  </div>
+  <ul class="popular-posts">
+    <li class="popular-posts-item">
+      <a class="popular-posts-link" href="/2025/10/28/2025-10-28-Tue-T-ReActAgent%E5%AE%9E%E6%88%98/" rel="bookmark">
+        <time class="popular-posts-time">2025-10-28</time>
+        <br>
+      ReAct Agent 实战：手写一个会搜索的智能体
+      </a>
+    </li>
+  </ul>
+
+          </div>
+        </div>
+  </aside>
+
+
+    </div>
+
+    <div class="main-inner post posts-expand">
+
+
+  
+
+
+<div class="post-block">
+  
+  
+
+  <article itemscope itemtype="http://schema.org/Article" class="post-content" lang="zh-CN">
+    <link itemprop="mainEntityOfPage" href="https://fei-cn-xie.github.io/2026/01/10/2026-01-10-Sat-T-AgentTool%E5%BC%80%E5%8F%91%E6%8C%87%E5%8C%97/">
+
+    <span hidden itemprop="author" itemscope itemtype="http://schema.org/Person">
+      <meta itemprop="image" content="/img/avatar.png">
+      <meta itemprop="name" content="Fei">
+    </span>
+
+    <span hidden itemprop="publisher" itemscope itemtype="http://schema.org/Organization">
+      <meta itemprop="name" content="Fei">
+      <meta itemprop="description" content="">
+    </span>
+
+    <span hidden itemprop="post" itemscope itemtype="http://schema.org/CreativeWork">
+      <meta itemprop="name" content="Agent Tool开发指北 | Fei">
+      <meta itemprop="description" content="">
+    </span>
+      <header class="post-header">
+        <h1 class="post-title" itemprop="name headline">
+          Agent Tool开发指北
+        </h1>
+
+        <div class="post-meta-container">
+          <div class="post-meta">
+    <span class="post-meta-item">
+      <span class="post-meta-item-icon">
+        <i class="far fa-calendar"></i>
+      </span>
+      <span class="post-meta-item-text">发表于</span>
+
+      <time title="创建时间：2026-01-10 10:30:00" itemprop="dateCreated datePublished" datetime="2026-01-10T10:30:00+00:00">2026-01-10</time>
+    </span>
+    <span class="post-meta-item">
+      <span class="post-meta-item-icon">
+        <i class="far fa-folder"></i>
+      </span>
+      <span class="post-meta-item-text">分类于</span>
+        <span itemprop="about" itemscope itemtype="http://schema.org/Thing">
+          <a href="/categories/Tech/" itemprop="url" rel="index"><span itemprop="name">Tech</span></a>
+        </span>
+    </span>
+
+  
+    <span class="post-meta-item" title="阅读次数" id="busuanzi_container_page_pv">
+      <span class="post-meta-item-icon">
+        <i class="far fa-eye"></i>
+      </span>
+      <span class="post-meta-item-text">阅读次数：</span>
+      <span id="busuanzi_value_page_pv"></span>
+    </span>
+</div>
+
+        </div>
+      </header>
+
+    
+    
+    
+    <div class="post-body" itemprop="articleBody"><h1 id="Agent-Tool开发指北"><a href="#Agent-Tool开发指北" class="headerlink" title="Agent Tool开发指北"></a>Agent Tool开发指北</h1><h2 id="引言"><a href="#引言" class="headerlink" title="引言"></a>引言</h2><p>先说结论：路由器 Coding Agent 好不好用，主要不取决于模型有多强，而取决于 Tool 把多少不确定性挡在了设备之外。模型负责理解意图、选择工具、解释结果；参数是否合法、命令是否危险、变更能否回滚、过程能否审计，这些必须由 Tool 用确定性的代码兜住。</p>
+<p>“路由器 Coding”指 Agent 根据自然语言意图或工单，完成配置生成、配置审查、语法与语义校验、下发执行、回滚、诊断查询等任务。Tool 则是 Agent 可调用的结构化能力：它有明确的输入契约、受控的执行过程和可解析的返回，而不是一堆可以随意拼命令的脚本。</p>
+<p>本文面向有后端开发经验、了解 Tool Calling 基本概念、具备基础网络知识的工程师。读完应该能回答三个问题：一个路由器能力怎么设计成 Tool，怎么开发和测试，怎么上线以及哪里容易出事。</p>
+<p>文中不涉及任何厂商的私有 API。设备交互部分以某主流厂商为例或用伪代码表示，标记【待确认】的地方需要按实际设备和版本验证。</p>
+<h2 id="一、路由器-Coding-Agent-的-Tool-边界"><a href="#一、路由器-Coding-Agent-的-Tool-边界" class="headerlink" title="一、路由器 Coding Agent 的 Tool 边界"></a>一、路由器 Coding Agent 的 Tool 边界</h2><h3 id="为什么需要-Tool"><a href="#为什么需要-Tool" class="headerlink" title="为什么需要 Tool"></a>为什么需要 Tool</h3><p>让模型直接生成 CLI 文本再丢给设备执行，看起来省事，实际有四个问题：</p>
+<ul>
+<li><strong>命令不可控</strong>：模型可能拼出语法错误、越权甚至危险的命令。</li>
+<li><strong>结果不可解析</strong>：设备回显是自由文本，模型和程序都难以稳定判断成功与否。</li>
+<li><strong>过程不可审计</strong>：谁在什么时间对哪台设备做了什么，没有结构化记录。</li>
+<li><strong>失败不可恢复</strong>：下发到一半失败，没有快照和回滚路径。</li>
+</ul>
+<p>Tool 的作用是在模型和设备之间加一层确定性的闸门：模型只能提交符合 schema 的参数，Tool 负责渲染、校验、加锁、快照、下发、解析回显，再把结果整理成结构化 JSON 交还给模型。</p>
+<h3 id="Tool-和普通脚本、API-的区别"><a href="#Tool-和普通脚本、API-的区别" class="headerlink" title="Tool 和普通脚本、API 的区别"></a>Tool 和普通脚本、API 的区别</h3><table>
+<thead>
+<tr>
+<th>维度</th>
+<th>普通脚本 &#x2F; API</th>
+<th>Agent Tool</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>调用方</td>
+<td>人或程序，输入可信</td>
+<td>模型，输入不可信，必须按 schema 校验</td>
+</tr>
+<tr>
+<td>输入</td>
+<td>固定参数或命令串</td>
+<td>结构化参数，不接受自由文本命令</td>
+</tr>
+<tr>
+<td>输出</td>
+<td>文本、退出码</td>
+<td>字段固定的 JSON，含错误码和下一步建议</td>
+</tr>
+<tr>
+<td>失败语义</td>
+<td>抛异常或返回非零</td>
+<td>区分可重试、不可重试、需要人工</td>
+</tr>
+<tr>
+<td>权限</td>
+<td>凭据常驻环境</td>
+<td>最小权限，高危操作单独隔离</td>
+</tr>
+<tr>
+<td>审计</td>
+<td>可选</td>
+<td>必须：调用方、参数、设备、变更前后差异、结果</td>
+</tr>
+</tbody></table>
+<h3 id="典型场景与粒度"><a href="#典型场景与粒度" class="headerlink" title="典型场景与粒度"></a>典型场景与粒度</h3><p>按”是否改变设备状态”和”是否需要人工确认”两个维度切分，比按业务场景切分更清晰：</p>
+<table>
+<thead>
+<tr>
+<th>Tool</th>
+<th>读&#x2F;写</th>
+<th>作用</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>config_render</code></td>
+<td>读</td>
+<td>模板加参数生成候选配置，不碰设备</td>
+</tr>
+<tr>
+<td><code>config_validate</code></td>
+<td>读</td>
+<td>候选配置做语法和语义检查</td>
+</tr>
+<tr>
+<td><code>config_apply</code></td>
+<td>写</td>
+<td>预检、快照、下发、校验结果</td>
+</tr>
+<tr>
+<td><code>config_rollback</code></td>
+<td>写</td>
+<td>按快照恢复配置</td>
+</tr>
+<tr>
+<td><code>device_query</code></td>
+<td>读</td>
+<td>结构化查询：接口状态、路由表、邻居等</td>
+</tr>
+</tbody></table>
+<p>不要做一个万能 Tool 把查询、变更、重启都塞进去。粒度太粗，权限、审计、评测和灰度都无从下手。</p>
+<h2 id="二、Tool-设计原则与接口契约"><a href="#二、Tool-设计原则与接口契约" class="headerlink" title="二、Tool 设计原则与接口契约"></a>二、Tool 设计原则与接口契约</h2><p>先写契约，再写实现。契约包括三样东西：参数 schema、返回结构、错误码表。</p>
+<h3 id="设计原则"><a href="#设计原则" class="headerlink" title="设计原则"></a>设计原则</h3><ol>
+<li><strong>单一职责</strong>。一个 Tool 只做一件事，并且只落在一个权限级别上。查询和变更不要混在一起。</li>
+<li><strong>参数 schema 清晰</strong>。必填、可选、枚举、范围、格式都写进 schema，并关闭 <code>additionalProperties</code>。不要提供”原始命令”这类自由文本参数。</li>
+<li><strong>返回结构化</strong>。字段固定，机器读的字段和给人读的摘要分开：模型读摘要，程序读字段。</li>
+<li><strong>错误可恢复</strong>。错误要告诉调用方下一步该做什么：改参数、等一等，还是转人工。</li>
+<li><strong>幂等</strong>。写操作用”目标状态”描述，而不是”增量动作”。下发前先比较当前配置和目标配置，没有差异就直接返回成功。</li>
+<li><strong>可审计</strong>。每次调用记录请求 ID、调用方、参数（脱敏）、设备、变更前后差异和结果。</li>
+<li><strong>最小权限</strong>。只读 Tool 用只读账号，写操作单独账号。</li>
+<li><strong>危险操作隔离</strong>。重启、删除、刷写、批量下发做成独立 Tool，强制人工确认，不进入 Agent 的自动循环。</li>
+<li><strong>dry-run</strong>。写 Tool 默认只预览，返回将要下发的差异和风险点，确认后才真正执行。预览和执行必须走同一套渲染、校验、快照代码，避免预览一套、执行一套。</li>
+</ol>
+<h3 id="Tool-描述怎么写"><a href="#Tool-描述怎么写" class="headerlink" title="Tool 描述怎么写"></a>Tool 描述怎么写</h3><p>描述是给模型看的使用说明书，不是功能清单。合格的描述至少说清五件事：做什么、不做什么、前置条件、返回结构、常见错误及处理。</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><span class="line">config_apply：把一组配置变更下发到指定路由器。</span><br><span class="line">- 只做配置下发，不做重启、删除、保存配置等操作。</span><br><span class="line">- 调用前应先用 config_validate 校验候选配置。</span><br><span class="line">- dry_run 默认为 true，只返回将要下发的差异；确认后再用相同参数、dry_run=false 调用。</span><br><span class="line">- 返回 code=VALIDATION_FAILED 时不要重试，先看 data.issues。</span><br><span class="line">- 返回 code=PARTIAL_APPLIED 时立即停止后续变更，并调用 config_rollback。</span><br></pre></td></tr></table></figure>
+
+<h3 id="参数如何约束"><a href="#参数如何约束" class="headerlink" title="参数如何约束"></a>参数如何约束</h3><ul>
+<li>设备标识用正则约束格式，不接受自由文本。</li>
+<li>模板名、查询名用枚举，不在参数里传模板路径。</li>
+<li>批量操作限制数组长度，并在描述里写明上限。</li>
+<li>互斥参数用 <code>oneOf</code> 表达，不要靠描述口头约定。</li>
+</ul>
+<h3 id="返回格式"><a href="#返回格式" class="headerlink" title="返回格式"></a>返回格式</h3><p>成功和失败的字段保持一致，模型才容易学会读结果：</p>
+<figure class="highlight json"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br></pre></td><td class="code"><pre><span class="line"><span class="punctuation">&#123;</span></span><br><span class="line">  <span class="attr">&quot;ok&quot;</span><span class="punctuation">:</span> <span class="literal"><span class="keyword">true</span></span><span class="punctuation">,</span></span><br><span class="line">  <span class="attr">&quot;code&quot;</span><span class="punctuation">:</span> <span class="string">&quot;OK&quot;</span><span class="punctuation">,</span></span><br><span class="line">  <span class="attr">&quot;summary&quot;</span><span class="punctuation">:</span> <span class="string">&quot;dry-run：将在 bj-core-01 下发 2 处变更，未实际执行&quot;</span><span class="punctuation">,</span></span><br><span class="line">  <span class="attr">&quot;data&quot;</span><span class="punctuation">:</span> <span class="punctuation">&#123;</span></span><br><span class="line">    <span class="attr">&quot;changed&quot;</span><span class="punctuation">:</span> <span class="literal"><span class="keyword">false</span></span><span class="punctuation">,</span></span><br><span class="line">    <span class="attr">&quot;diff&quot;</span><span class="punctuation">:</span> <span class="punctuation">[</span><span class="string">&quot;+ interface Gi0/1&quot;</span><span class="punctuation">,</span> <span class="string">&quot;+  description To-PE-01&quot;</span><span class="punctuation">]</span></span><br><span class="line">  <span class="punctuation">&#125;</span><span class="punctuation">,</span></span><br><span class="line">  <span class="attr">&quot;next_actions&quot;</span><span class="punctuation">:</span> <span class="punctuation">[</span><span class="string">&quot;确认无误后用相同参数、dry_run=false 重新调用&quot;</span><span class="punctuation">]</span><span class="punctuation">,</span></span><br><span class="line">  <span class="attr">&quot;request_id&quot;</span><span class="punctuation">:</span> <span class="string">&quot;9f2c1ab4e7d0&quot;</span></span><br><span class="line"><span class="punctuation">&#125;</span></span><br></pre></td></tr></table></figure>
+
+<h3 id="错误码与重试策略"><a href="#错误码与重试策略" class="headerlink" title="错误码与重试策略"></a>错误码与重试策略</h3><table>
+<thead>
+<tr>
+<th>code</th>
+<th>含义</th>
+<th>Agent 应该做什么</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>INVALID_ARGUMENT</code></td>
+<td>参数不合法</td>
+<td>不重试，按提示修正</td>
+</tr>
+<tr>
+<td><code>VALIDATION_FAILED</code></td>
+<td>配置未通过校验</td>
+<td>不下发，先看校验详情</td>
+</tr>
+<tr>
+<td><code>DEVICE_BUSY</code></td>
+<td>设备正在变更</td>
+<td>等待后可用原参数重试</td>
+</tr>
+<tr>
+<td><code>DEVICE_UNREACHABLE</code></td>
+<td>设备不可达</td>
+<td>限次重试，失败转人工</td>
+</tr>
+<tr>
+<td><code>PARTIAL_APPLIED</code></td>
+<td>部分下发成功或状态未知</td>
+<td>停止后续变更，调用回滚</td>
+</tr>
+<tr>
+<td><code>NEEDS_CONFIRMATION</code></td>
+<td>需要人工确认</td>
+<td>升级给人工，不自动继续</td>
+</tr>
+</tbody></table>
+<p>只有幂等且瞬时的错误才允许自动重试，重试次数和退避时间写进 Tool 契约，不要让模型自己决定。</p>
+<h3 id="超时、并发与锁"><a href="#超时、并发与锁" class="headerlink" title="超时、并发与锁"></a>超时、并发与锁</h3><ul>
+<li>每台设备一把变更锁，写操作串行；只读查询可以并发，但要限流。</li>
+<li>超时分三层：连接超时、单条命令读取超时、整体超时。整体超时到了要能判断下发了多少。</li>
+<li>用变更单号做幂等键，同一单号重复提交不会重复下发。</li>
+</ul>
+<h3 id="事务与回滚"><a href="#事务与回滚" class="headerlink" title="事务与回滚"></a>事务与回滚</h3><p>路由器没有跨命令的事务，只能用”变更前快照、逐条下发、失败即停、回滚”来逼近。快照至少包含 running-config 和关键状态，并记录哈希。回滚前先校验快照完整性；回滚本身失败时立即升级人工，不要再自动尝试。</p>
+<h3 id="厂商差异抽象"><a href="#厂商差异抽象" class="headerlink" title="厂商差异抽象"></a>厂商差异抽象</h3><p>Tool 契约保持统一，设备差异放到驱动层。驱动接口定义取配置、下发配置、结构化查询三类方法，CLI 和 NETCONF&#x2F;YANG 各自实现。不要在 Tool 里写 <code>if vendor == ...</code>。能力差异用能力协商表达：设备不支持某个查询时返回 <code>UNSUPPORTED</code>，而不是在 Tool 里判断型号。</p>
+<h3 id="配置模板与渲染"><a href="#配置模板与渲染" class="headerlink" title="配置模板与渲染"></a>配置模板与渲染</h3><p>模板用严格模式渲染，缺变量直接报错而不是输出空串。模板里尽量不做复杂分支，差异交给参数和多个模板。渲染结果必须再过一遍校验器，模板和校验规则一起版本管理。</p>
+<h2 id="三、开发过程：从需求到可调用-Tool"><a href="#三、开发过程：从需求到可调用-Tool" class="headerlink" title="三、开发过程：从需求到可调用 Tool"></a>三、开发过程：从需求到可调用 Tool</h2><p>从工单里的真实意图出发，而不是从”设备有哪些命令”出发。</p>
+<ol>
+<li><strong>需求拆解</strong>。收集 20 到 50 条真实工单或意图，聚类成几类；每类写清输入、输出、前置条件和失败模式。产出物是一张意图清单。</li>
+<li><strong>Tool 粒度划分</strong>。对每个意图问三个问题：是否改变设备状态？是否需要人工确认？是否跨设备？据此决定只读、写入、危险三个级别。</li>
+<li><strong>接口与 schema 定义</strong>。先写 JSON Schema、返回结构和错误码表，再和 Agent 侧一起评审：模型能不能只看描述就正确调用？产出物是契约文档。</li>
+<li><strong>执行器实现</strong>。按固定顺序串起来：参数校验、渲染、校验、预检（连通性、锁、变更窗口）、快照、下发、解析回显、审计。执行器不直接碰设备，通过驱动接口操作。</li>
+<li><strong>沙箱与仿真验证</strong>。先用离线解析器和 Mock 设备跑通全流程，再到仿真环境验证协议行为【待确认：仿真工具、镜像和版本需按实际环境选择和验证】。</li>
+<li><strong>评测</strong>。评测集是”意图、期望的调用序列、期望结果”。指标至少包括工具选择正确率、参数正确率、危险操作拦截率、回滚成功率、端到端成功率。</li>
+<li><strong>灰度上线</strong>。先只读，再只跑 dry-run，然后单设备、单区域，最后批量。每个阶段都要有明确的退出标准。</li>
+<li><strong>监控与迭代</strong>。每周复盘失败用例，判断问题出在描述、schema、返回格式还是设备差异，优先改契约而不是只改提示词。</li>
+</ol>
+<h2 id="四、核心实现示例"><a href="#四、核心实现示例" class="headerlink" title="四、核心实现示例"></a>四、核心实现示例</h2><p>下面给出 <code>config_apply</code> 的骨架，包含 schema、参数校验、执行入口、结构化返回和错误处理。示例代码，需按实际环境验证；设备交互部分是伪代码。</p>
+<figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br><span class="line">36</span><br><span class="line">37</span><br><span class="line">38</span><br><span class="line">39</span><br><span class="line">40</span><br><span class="line">41</span><br><span class="line">42</span><br><span class="line">43</span><br><span class="line">44</span><br><span class="line">45</span><br><span class="line">46</span><br><span class="line">47</span><br><span class="line">48</span><br><span class="line">49</span><br><span class="line">50</span><br><span class="line">51</span><br><span class="line">52</span><br><span class="line">53</span><br><span class="line">54</span><br><span class="line">55</span><br><span class="line">56</span><br><span class="line">57</span><br><span class="line">58</span><br><span class="line">59</span><br><span class="line">60</span><br><span class="line">61</span><br><span class="line">62</span><br><span class="line">63</span><br><span class="line">64</span><br><span class="line">65</span><br><span class="line">66</span><br><span class="line">67</span><br><span class="line">68</span><br><span class="line">69</span><br><span class="line">70</span><br><span class="line">71</span><br><span class="line">72</span><br><span class="line">73</span><br><span class="line">74</span><br><span class="line">75</span><br><span class="line">76</span><br><span class="line">77</span><br><span class="line">78</span><br><span class="line">79</span><br><span class="line">80</span><br><span class="line">81</span><br><span class="line">82</span><br><span class="line">83</span><br><span class="line">84</span><br><span class="line">85</span><br><span class="line">86</span><br><span class="line">87</span><br><span class="line">88</span><br><span class="line">89</span><br><span class="line">90</span><br><span class="line">91</span><br><span class="line">92</span><br><span class="line">93</span><br><span class="line">94</span><br><span class="line">95</span><br><span class="line">96</span><br><span class="line">97</span><br><span class="line">98</span><br><span class="line">99</span><br><span class="line">100</span><br><span class="line">101</span><br><span class="line">102</span><br><span class="line">103</span><br><span class="line">104</span><br><span class="line">105</span><br><span class="line">106</span><br><span class="line">107</span><br><span class="line">108</span><br><span class="line">109</span><br><span class="line">110</span><br><span class="line">111</span><br><span class="line">112</span><br><span class="line">113</span><br><span class="line">114</span><br><span class="line">115</span><br><span class="line">116</span><br><span class="line">117</span><br><span class="line">118</span><br><span class="line">119</span><br><span class="line">120</span><br><span class="line">121</span><br><span class="line">122</span><br><span class="line">123</span><br><span class="line">124</span><br><span class="line">125</span><br><span class="line">126</span><br><span class="line">127</span><br><span class="line">128</span><br><span class="line">129</span><br><span class="line">130</span><br><span class="line">131</span><br><span class="line">132</span><br><span class="line">133</span><br><span class="line">134</span><br><span class="line">135</span><br><span class="line">136</span><br><span class="line">137</span><br><span class="line">138</span><br><span class="line">139</span><br><span class="line">140</span><br><span class="line">141</span><br><span class="line">142</span><br><span class="line">143</span><br><span class="line">144</span><br><span class="line">145</span><br><span class="line">146</span><br><span class="line">147</span><br><span class="line">148</span><br><span class="line">149</span><br><span class="line">150</span><br><span class="line">151</span><br><span class="line">152</span><br><span class="line">153</span><br><span class="line">154</span><br><span class="line">155</span><br><span class="line">156</span><br><span class="line">157</span><br><span class="line">158</span><br><span class="line">159</span><br><span class="line">160</span><br><span class="line">161</span><br><span class="line">162</span><br><span class="line">163</span><br><span class="line">164</span><br><span class="line">165</span><br><span class="line">166</span><br><span class="line">167</span><br><span class="line">168</span><br><span class="line">169</span><br><span class="line">170</span><br><span class="line">171</span><br><span class="line">172</span><br><span class="line">173</span><br><span class="line">174</span><br><span class="line">175</span><br><span class="line">176</span><br><span class="line">177</span><br><span class="line">178</span><br><span class="line">179</span><br><span class="line">180</span><br><span class="line">181</span><br><span class="line">182</span><br><span class="line">183</span><br><span class="line">184</span><br><span class="line">185</span><br><span class="line">186</span><br><span class="line">187</span><br><span class="line">188</span><br><span class="line">189</span><br><span class="line">190</span><br><span class="line">191</span><br><span class="line">192</span><br><span class="line">193</span><br><span class="line">194</span><br><span class="line">195</span><br><span class="line">196</span><br><span class="line">197</span><br><span class="line">198</span><br><span class="line">199</span><br><span class="line">200</span><br><span class="line">201</span><br><span class="line">202</span><br><span class="line">203</span><br><span class="line">204</span><br><span class="line">205</span><br><span class="line">206</span><br><span class="line">207</span><br><span class="line">208</span><br><span class="line">209</span><br><span class="line">210</span><br><span class="line">211</span><br><span class="line">212</span><br><span class="line">213</span><br><span class="line">214</span><br><span class="line">215</span><br><span class="line">216</span><br><span class="line">217</span><br><span class="line">218</span><br><span class="line">219</span><br><span class="line">220</span><br><span class="line">221</span><br><span class="line">222</span><br><span class="line">223</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment"># 示例代码，需按实际环境验证</span></span><br><span class="line"><span class="keyword">from</span> __future__ <span class="keyword">import</span> annotations</span><br><span class="line"></span><br><span class="line"><span class="keyword">import</span> json</span><br><span class="line"><span class="keyword">import</span> re</span><br><span class="line"><span class="keyword">import</span> uuid</span><br><span class="line"><span class="keyword">from</span> dataclasses <span class="keyword">import</span> asdict, dataclass, field</span><br><span class="line"><span class="keyword">from</span> typing <span class="keyword">import</span> <span class="type">Any</span>, Protocol</span><br><span class="line"></span><br><span class="line"><span class="keyword">import</span> jsonschema  <span class="comment"># 第三方库：pip install jsonschema</span></span><br><span class="line"></span><br><span class="line"><span class="comment"># ---------- 参数契约：给模型看的 schema ----------</span></span><br><span class="line">APPLY_SCHEMA = &#123;</span><br><span class="line">    <span class="string">&quot;type&quot;</span>: <span class="string">&quot;object&quot;</span>,</span><br><span class="line">    <span class="string">&quot;additionalProperties&quot;</span>: <span class="literal">False</span>,</span><br><span class="line">    <span class="string">&quot;required&quot;</span>: [<span class="string">&quot;device_id&quot;</span>, <span class="string">&quot;ticket_id&quot;</span>, <span class="string">&quot;changes&quot;</span>],</span><br><span class="line">    <span class="string">&quot;properties&quot;</span>: &#123;</span><br><span class="line">        <span class="string">&quot;device_id&quot;</span>: &#123;</span><br><span class="line">            <span class="string">&quot;type&quot;</span>: <span class="string">&quot;string&quot;</span>,</span><br><span class="line">            <span class="string">&quot;pattern&quot;</span>: <span class="string">&quot;^[a-z]&#123;2,3&#125;-[a-z0-9-]&#123;3,30&#125;$&quot;</span>,</span><br><span class="line">            <span class="string">&quot;description&quot;</span>: <span class="string">&quot;设备唯一标识，例如 bj-core-01&quot;</span>,</span><br><span class="line">        &#125;,</span><br><span class="line">        <span class="string">&quot;ticket_id&quot;</span>: &#123;</span><br><span class="line">            <span class="string">&quot;type&quot;</span>: <span class="string">&quot;string&quot;</span>,</span><br><span class="line">            <span class="string">&quot;minLength&quot;</span>: <span class="number">4</span>,</span><br><span class="line">            <span class="string">&quot;maxLength&quot;</span>: <span class="number">32</span>,</span><br><span class="line">            <span class="string">&quot;description&quot;</span>: <span class="string">&quot;变更单号，同时用作幂等键&quot;</span>,</span><br><span class="line">        &#125;,</span><br><span class="line">        <span class="string">&quot;changes&quot;</span>: &#123;</span><br><span class="line">            <span class="string">&quot;type&quot;</span>: <span class="string">&quot;array&quot;</span>,</span><br><span class="line">            <span class="string">&quot;minItems&quot;</span>: <span class="number">1</span>,</span><br><span class="line">            <span class="string">&quot;maxItems&quot;</span>: <span class="number">20</span>,</span><br><span class="line">            <span class="string">&quot;items&quot;</span>: &#123;</span><br><span class="line">                <span class="string">&quot;type&quot;</span>: <span class="string">&quot;object&quot;</span>,</span><br><span class="line">                <span class="string">&quot;additionalProperties&quot;</span>: <span class="literal">False</span>,</span><br><span class="line">                <span class="string">&quot;required&quot;</span>: [<span class="string">&quot;template&quot;</span>, <span class="string">&quot;params&quot;</span>],</span><br><span class="line">                <span class="string">&quot;properties&quot;</span>: &#123;</span><br><span class="line">                    <span class="string">&quot;template&quot;</span>: &#123;</span><br><span class="line">                        <span class="string">&quot;type&quot;</span>: <span class="string">&quot;string&quot;</span>,</span><br><span class="line">                        <span class="string">&quot;enum&quot;</span>: [<span class="string">&quot;iface_desc&quot;</span>, <span class="string">&quot;static_route&quot;</span>, <span class="string">&quot;ntp_server&quot;</span>],</span><br><span class="line">                    &#125;,</span><br><span class="line">                    <span class="string">&quot;params&quot;</span>: &#123;<span class="string">&quot;type&quot;</span>: <span class="string">&quot;object&quot;</span>&#125;,</span><br><span class="line">                &#125;,</span><br><span class="line">            &#125;,</span><br><span class="line">        &#125;,</span><br><span class="line">        <span class="string">&quot;dry_run&quot;</span>: &#123;</span><br><span class="line">            <span class="string">&quot;type&quot;</span>: <span class="string">&quot;boolean&quot;</span>,</span><br><span class="line">            <span class="string">&quot;default&quot;</span>: <span class="literal">True</span>,</span><br><span class="line">            <span class="string">&quot;description&quot;</span>: <span class="string">&quot;为 true 时只返回将要下发的差异，不改动设备&quot;</span>,</span><br><span class="line">        &#125;,</span><br><span class="line">    &#125;,</span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line"></span><br><span class="line"><span class="comment"># ---------- 返回结构：字段固定，成功失败一致 ----------</span></span><br><span class="line"><span class="meta">@dataclass</span></span><br><span class="line"><span class="keyword">class</span> <span class="title class_">ToolResult</span>:</span><br><span class="line">    ok: <span class="built_in">bool</span></span><br><span class="line">    code: <span class="built_in">str</span>  <span class="comment"># 机器可读的错误码，成功为 OK</span></span><br><span class="line">    summary: <span class="built_in">str</span>  <span class="comment"># 给模型和人的一句话结论</span></span><br><span class="line">    data: <span class="built_in">dict</span>[<span class="built_in">str</span>, <span class="type">Any</span>] = field(default_factory=<span class="built_in">dict</span>)</span><br><span class="line">    next_actions: <span class="built_in">list</span>[<span class="built_in">str</span>] = field(default_factory=<span class="built_in">list</span>)</span><br><span class="line">    request_id: <span class="built_in">str</span> = field(default_factory=<span class="keyword">lambda</span>: uuid.uuid4().<span class="built_in">hex</span>[:<span class="number">12</span>])</span><br><span class="line"></span><br><span class="line">    <span class="keyword">def</span> <span class="title function_">to_json</span>(<span class="params">self</span>) -&gt; <span class="built_in">str</span>:</span><br><span class="line">        <span class="keyword">return</span> json.dumps(asdict(self), ensure_ascii=<span class="literal">False</span>)</span><br><span class="line"></span><br><span class="line"></span><br><span class="line"><span class="comment"># ---------- 驱动接口：屏蔽厂商差异 ----------</span></span><br><span class="line"><span class="keyword">class</span> <span class="title class_">DeviceDriver</span>(<span class="title class_ inherited__">Protocol</span>):</span><br><span class="line">    <span class="keyword">def</span> <span class="title function_">get_running_config</span>(<span class="params">self</span>) -&gt; <span class="built_in">str</span>: ...</span><br><span class="line">    <span class="keyword">def</span> <span class="title function_">push_config</span>(<span class="params">self, lines: <span class="built_in">list</span>[<span class="built_in">str</span>]</span>) -&gt; <span class="built_in">list</span>[<span class="built_in">str</span>]: ...  <span class="comment"># 返回逐条回显</span></span><br><span class="line">    <span class="keyword">def</span> <span class="title function_">query</span>(<span class="params">self, name: <span class="built_in">str</span>, params: <span class="built_in">dict</span>[<span class="built_in">str</span>, <span class="type">Any</span>]</span>) -&gt; <span class="built_in">dict</span>[<span class="built_in">str</span>, <span class="type">Any</span>]: ...</span><br><span class="line"></span><br><span class="line"></span><br><span class="line"><span class="comment"># 以某主流厂商为例的 CLI 驱动骨架，命令为伪代码，需按实际设备/版本验证</span></span><br><span class="line"><span class="keyword">class</span> <span class="title class_">CliDriver</span>:</span><br><span class="line">    BLOCKED = re.<span class="built_in">compile</span>(<span class="string">r&quot;\b(reload|write\s+erase|delete\s+flash:|boot\s+system)\b&quot;</span>)</span><br><span class="line">    QUERIES = &#123;  <span class="comment"># 只允许按名字查询，不接受原始命令</span></span><br><span class="line">        <span class="string">&quot;iface_status&quot;</span>: <span class="string">&quot;show ip interface brief&quot;</span>,</span><br><span class="line">        <span class="string">&quot;route_table&quot;</span>: <span class="string">&quot;show ip route&quot;</span>,</span><br><span class="line">    &#125;</span><br><span class="line"></span><br><span class="line">    <span class="keyword">def</span> <span class="title function_">__init__</span>(<span class="params">self, session: <span class="type">Any</span></span>) -&gt; <span class="literal">None</span>:</span><br><span class="line">        self.session = session</span><br><span class="line"></span><br><span class="line">    <span class="keyword">def</span> <span class="title function_">get_running_config</span>(<span class="params">self</span>) -&gt; <span class="built_in">str</span>:</span><br><span class="line">        <span class="keyword">return</span> self.session.send(<span class="string">&quot;show running-config&quot;</span>)</span><br><span class="line"></span><br><span class="line">    <span class="keyword">def</span> <span class="title function_">push_config</span>(<span class="params">self, lines: <span class="built_in">list</span>[<span class="built_in">str</span>]</span>) -&gt; <span class="built_in">list</span>[<span class="built_in">str</span>]:</span><br><span class="line">        <span class="keyword">for</span> line <span class="keyword">in</span> lines:</span><br><span class="line">            <span class="keyword">if</span> self.BLOCKED.search(line):  <span class="comment"># 危险命令在驱动层再拦一道</span></span><br><span class="line">                <span class="keyword">raise</span> PermissionError(<span class="string">f&quot;blocked command: <span class="subst">&#123;line&#125;</span>&quot;</span>)</span><br><span class="line">        <span class="keyword">return</span> [self.session.send(line) <span class="keyword">for</span> line <span class="keyword">in</span> lines]</span><br><span class="line"></span><br><span class="line">    <span class="keyword">def</span> <span class="title function_">query</span>(<span class="params">self, name: <span class="built_in">str</span>, params: <span class="built_in">dict</span>[<span class="built_in">str</span>, <span class="type">Any</span>]</span>) -&gt; <span class="built_in">dict</span>[<span class="built_in">str</span>, <span class="type">Any</span>]:</span><br><span class="line">        <span class="keyword">if</span> name <span class="keyword">not</span> <span class="keyword">in</span> self.QUERIES:</span><br><span class="line">            <span class="keyword">raise</span> PermissionError(<span class="string">f&quot;query not allowed: <span class="subst">&#123;name&#125;</span>&quot;</span>)</span><br><span class="line">        <span class="keyword">return</span> &#123;<span class="string">&quot;raw&quot;</span>: self.session.send(self.QUERIES[name])&#125;</span><br><span class="line"></span><br><span class="line"></span><br><span class="line"><span class="keyword">def</span> <span class="title function_">make_diff</span>(<span class="params">before: <span class="built_in">str</span>, candidate: <span class="built_in">list</span>[<span class="built_in">str</span>]</span>) -&gt; <span class="built_in">list</span>[<span class="built_in">str</span>]:</span><br><span class="line">    <span class="string">&quot;&quot;&quot;示意：返回候选配置中尚未出现在 running-config 里的行。</span></span><br><span class="line"><span class="string"></span></span><br><span class="line"><span class="string">    真实实现应按配置块做语义比较，不能只按行比较。</span></span><br><span class="line"><span class="string">    &quot;&quot;&quot;</span></span><br><span class="line">    existing = &#123;line.strip() <span class="keyword">for</span> line <span class="keyword">in</span> before.splitlines()&#125;</span><br><span class="line">    <span class="keyword">return</span> [line <span class="keyword">for</span> line <span class="keyword">in</span> candidate <span class="keyword">if</span> line.strip() <span class="keyword">and</span> line.strip() <span class="keyword">not</span> <span class="keyword">in</span> existing]</span><br><span class="line"></span><br><span class="line"></span><br><span class="line"><span class="comment"># ---------- 执行器 ----------</span></span><br><span class="line"><span class="keyword">class</span> <span class="title class_">ConfigApplyTool</span>:</span><br><span class="line">    name = <span class="string">&quot;config_apply&quot;</span></span><br><span class="line">    description = <span class="string">&quot;把一组配置变更下发到指定路由器；默认只预览，不改动设备。&quot;</span></span><br><span class="line"></span><br><span class="line">    <span class="keyword">def</span> <span class="title function_">__init__</span>(<span class="params">self, drivers, renderer, validator, locks, snapshots, audit</span>):</span><br><span class="line">        self.drivers = drivers      <span class="comment"># device_id -&gt; DeviceDriver</span></span><br><span class="line">        self.renderer = renderer    <span class="comment"># 模板渲染</span></span><br><span class="line">        self.validator = validator  <span class="comment"># 语法/语义校验</span></span><br><span class="line">        self.locks = locks          <span class="comment"># 设备级变更锁</span></span><br><span class="line">        self.snapshots = snapshots  <span class="comment"># 配置快照</span></span><br><span class="line">        self.audit = audit          <span class="comment"># 审计日志</span></span><br><span class="line"></span><br><span class="line">    <span class="keyword">def</span> <span class="title function_">run</span>(<span class="params">self, args: <span class="built_in">dict</span>[<span class="built_in">str</span>, <span class="type">Any</span>]</span>) -&gt; ToolResult:</span><br><span class="line">        <span class="string">&quot;&quot;&quot;执行入口：统一记录审计，再返回结构化结果。&quot;&quot;&quot;</span></span><br><span class="line">        result = self._run(args)</span><br><span class="line">        self.audit.record(</span><br><span class="line">            request_id=result.request_id,</span><br><span class="line">            device_id=args.get(<span class="string">&quot;device_id&quot;</span>),</span><br><span class="line">            ticket_id=args.get(<span class="string">&quot;ticket_id&quot;</span>),</span><br><span class="line">            code=result.code,</span><br><span class="line">            data=result.data,  <span class="comment"># 落库前需要脱敏</span></span><br><span class="line">        )</span><br><span class="line">        <span class="keyword">return</span> result</span><br><span class="line"></span><br><span class="line">    <span class="keyword">def</span> <span class="title function_">_run</span>(<span class="params">self, args: <span class="built_in">dict</span>[<span class="built_in">str</span>, <span class="type">Any</span>]</span>) -&gt; ToolResult:</span><br><span class="line">        <span class="comment"># 1) 参数校验：不合法直接返回，不抛异常给模型</span></span><br><span class="line">        <span class="keyword">try</span>:</span><br><span class="line">            jsonschema.validate(args, APPLY_SCHEMA)</span><br><span class="line">        <span class="keyword">except</span> jsonschema.ValidationError <span class="keyword">as</span> exc:</span><br><span class="line">            <span class="keyword">return</span> ToolResult(</span><br><span class="line">                <span class="literal">False</span>, <span class="string">&quot;INVALID_ARGUMENT&quot;</span>, <span class="string">f&quot;参数不合法：<span class="subst">&#123;exc.message&#125;</span>&quot;</span>,</span><br><span class="line">                data=&#123;<span class="string">&quot;path&quot;</span>: <span class="built_in">list</span>(exc.absolute_path)&#125;,</span><br><span class="line">                next_actions=[<span class="string">&quot;按 data.path 修正参数后重新调用，不要原样重试&quot;</span>],</span><br><span class="line">            )</span><br><span class="line"></span><br><span class="line">        device_id = args[<span class="string">&quot;device_id&quot;</span>]</span><br><span class="line">        dry_run = args.get(<span class="string">&quot;dry_run&quot;</span>, <span class="literal">True</span>)</span><br><span class="line"></span><br><span class="line">        <span class="comment"># 2) 渲染候选配置</span></span><br><span class="line">        <span class="keyword">try</span>:</span><br><span class="line">            candidate = self.renderer.render(args[<span class="string">&quot;changes&quot;</span>])</span><br><span class="line">        <span class="keyword">except</span> (KeyError, ValueError) <span class="keyword">as</span> exc:</span><br><span class="line">            <span class="keyword">return</span> ToolResult(<span class="literal">False</span>, <span class="string">&quot;RENDER_FAILED&quot;</span>, <span class="string">f&quot;模板渲染失败：<span class="subst">&#123;exc&#125;</span>&quot;</span>,</span><br><span class="line">                              next_actions=[<span class="string">&quot;检查参数是否与模板要求一致&quot;</span>])</span><br><span class="line"></span><br><span class="line">        <span class="comment"># 3) 校验：没过校验的配置不允许下发</span></span><br><span class="line">        report = self.validator.check(candidate)</span><br><span class="line">        <span class="keyword">if</span> <span class="keyword">not</span> report.ok:</span><br><span class="line">            <span class="keyword">return</span> ToolResult(<span class="literal">False</span>, <span class="string">&quot;VALIDATION_FAILED&quot;</span>, <span class="string">&quot;配置未通过校验&quot;</span>,</span><br><span class="line">                              data=&#123;<span class="string">&quot;issues&quot;</span>: report.issues&#125;,</span><br><span class="line">                              next_actions=[<span class="string">&quot;不要下发，先根据 data.issues 修改配置&quot;</span>])</span><br><span class="line"></span><br><span class="line">        <span class="comment"># 4) 设备锁：同一台设备的变更串行</span></span><br><span class="line">        <span class="keyword">if</span> <span class="keyword">not</span> self.locks.acquire(device_id, timeout=<span class="number">5</span>):</span><br><span class="line">            <span class="keyword">return</span> ToolResult(<span class="literal">False</span>, <span class="string">&quot;DEVICE_BUSY&quot;</span>, <span class="string">&quot;设备正在变更中&quot;</span>,</span><br><span class="line">                              next_actions=[<span class="string">&quot;等待几分钟后用相同参数重试&quot;</span>])</span><br><span class="line"></span><br><span class="line">        <span class="keyword">try</span>:</span><br><span class="line">            driver = self.drivers.get(device_id)</span><br><span class="line">            <span class="keyword">if</span> driver <span class="keyword">is</span> <span class="literal">None</span>:</span><br><span class="line">                <span class="keyword">return</span> ToolResult(<span class="literal">False</span>, <span class="string">&quot;DEVICE_UNREACHABLE&quot;</span>, <span class="string">&quot;设备不存在或未纳管&quot;</span>,</span><br><span class="line">                                  next_actions=[<span class="string">&quot;确认 device_id 是否正确，不要重试&quot;</span>])</span><br><span class="line">            before = driver.get_running_config()</span><br><span class="line">            diff = make_diff(before, candidate)</span><br><span class="line"></span><br><span class="line">            <span class="comment"># 5) 幂等：没有差异就不下发</span></span><br><span class="line">            <span class="keyword">if</span> <span class="keyword">not</span> diff:</span><br><span class="line">                <span class="keyword">return</span> ToolResult(<span class="literal">True</span>, <span class="string">&quot;OK&quot;</span>, <span class="string">&quot;设备配置已与目标一致，无需变更&quot;</span>,</span><br><span class="line">                                  data=&#123;<span class="string">&quot;changed&quot;</span>: <span class="literal">False</span>&#125;)</span><br><span class="line"></span><br><span class="line">            <span class="comment"># 6) dry-run：预览和真实执行共用前面的全部逻辑</span></span><br><span class="line">            <span class="keyword">if</span> dry_run:</span><br><span class="line">                <span class="keyword">return</span> ToolResult(</span><br><span class="line">                    <span class="literal">True</span>, <span class="string">&quot;OK&quot;</span>,</span><br><span class="line">                    <span class="string">f&quot;dry-run：将在 <span class="subst">&#123;device_id&#125;</span> 下发 <span class="subst">&#123;<span class="built_in">len</span>(diff)&#125;</span> 处变更，未实际执行&quot;</span>,</span><br><span class="line">                    data=&#123;<span class="string">&quot;changed&quot;</span>: <span class="literal">False</span>, <span class="string">&quot;diff&quot;</span>: diff&#125;,</span><br><span class="line">                    next_actions=[<span class="string">&quot;确认无误后用相同参数、dry_run=false 重新调用&quot;</span>],</span><br><span class="line">                )</span><br><span class="line"></span><br><span class="line">            <span class="comment"># 7) 快照、下发、逐条确认</span></span><br><span class="line">            snapshot_id = self.snapshots.save(device_id, before)</span><br><span class="line">            <span class="keyword">try</span>:</span><br><span class="line">                echoes = driver.push_config(candidate)</span><br><span class="line">            <span class="keyword">except</span> TimeoutError:</span><br><span class="line">                <span class="keyword">return</span> ToolResult(</span><br><span class="line">                    <span class="literal">False</span>, <span class="string">&quot;PARTIAL_APPLIED&quot;</span>, <span class="string">&quot;下发超时，设备状态未知&quot;</span>,</span><br><span class="line">                    data=&#123;<span class="string">&quot;snapshot_id&quot;</span>: snapshot_id&#125;,</span><br><span class="line">                    next_actions=[<span class="string">&quot;立即停止后续变更，先查询设备当前配置，再决定是否调用 config_rollback&quot;</span>],</span><br><span class="line">                )</span><br><span class="line"></span><br><span class="line">            failed = [line <span class="keyword">for</span> line, echo <span class="keyword">in</span> <span class="built_in">zip</span>(candidate, echoes) <span class="keyword">if</span> self._is_error(echo)]</span><br><span class="line">            <span class="keyword">if</span> failed:</span><br><span class="line">                <span class="keyword">return</span> ToolResult(</span><br><span class="line">                    <span class="literal">False</span>, <span class="string">&quot;PARTIAL_APPLIED&quot;</span>, <span class="string">f&quot;部分下发失败：<span class="subst">&#123;<span class="built_in">len</span>(failed)&#125;</span> 条&quot;</span>,</span><br><span class="line">                    data=&#123;<span class="string">&quot;failed&quot;</span>: failed, <span class="string">&quot;snapshot_id&quot;</span>: snapshot_id&#125;,</span><br><span class="line">                    next_actions=[<span class="string">&quot;立即停止后续变更，并调用 config_rollback&quot;</span>],</span><br><span class="line">                )</span><br><span class="line"></span><br><span class="line">            <span class="keyword">return</span> ToolResult(<span class="literal">True</span>, <span class="string">&quot;OK&quot;</span>, <span class="string">f&quot;已在 <span class="subst">&#123;device_id&#125;</span> 下发 <span class="subst">&#123;<span class="built_in">len</span>(diff)&#125;</span> 处变更&quot;</span>,</span><br><span class="line">                              data=&#123;<span class="string">&quot;changed&quot;</span>: <span class="literal">True</span>, <span class="string">&quot;snapshot_id&quot;</span>: snapshot_id&#125;,</span><br><span class="line">                              next_actions=[<span class="string">&quot;建议调用 device_query 验证生效情况&quot;</span>])</span><br><span class="line"></span><br><span class="line">        <span class="keyword">except</span> TimeoutError:  <span class="comment"># 下发之前的超时：设备不可达，可限次重试</span></span><br><span class="line">            <span class="keyword">return</span> ToolResult(<span class="literal">False</span>, <span class="string">&quot;DEVICE_UNREACHABLE&quot;</span>, <span class="string">&quot;设备响应超时&quot;</span>,</span><br><span class="line">                              next_actions=[<span class="string">&quot;可重试一次；仍失败则转人工&quot;</span>])</span><br><span class="line">        <span class="keyword">finally</span>:</span><br><span class="line">            self.locks.release(device_id)</span><br><span class="line"></span><br><span class="line"><span class="meta">    @staticmethod</span></span><br><span class="line">    <span class="keyword">def</span> <span class="title function_">_is_error</span>(<span class="params">echo: <span class="built_in">str</span></span>) -&gt; <span class="built_in">bool</span>:</span><br><span class="line">        <span class="comment"># 不同厂商的错误回显不同，这里以伪代码表示，需按实际设备/版本验证</span></span><br><span class="line">        <span class="keyword">return</span> <span class="built_in">bool</span>(re.search(<span class="string">r&quot;%\s*(Invalid|Incomplete|Ambiguous)&quot;</span>, echo))</span><br></pre></td></tr></table></figure>
+
+<p>这段代码里有几处是刻意的取舍：</p>
+<ul>
+<li>校验失败、渲染失败都返回结构化结果而不是抛异常，模型才能读懂并纠正。</li>
+<li>预览和真实执行共用渲染、校验和快照前的全部逻辑，避免预览和实际不一致。</li>
+<li>下发之前的超时算”设备不可达”，可以重试；下发过程中的超时算”状态未知”，只能回滚或转人工。两者不能混为一谈。</li>
+<li>危险命令在驱动层再拦一道，不只依赖 Tool 层的白名单。</li>
+<li>失败时返回快照 ID，让 Agent 有明确的回滚路径。</li>
+</ul>
+<h2 id="五、测试、评测与安全防线"><a href="#五、测试、评测与安全防线" class="headerlink" title="五、测试、评测与安全防线"></a>五、测试、评测与安全防线</h2><p>Tool 的测试分四层，越往上越慢、越接近真实：</p>
+<ol>
+<li><strong>单元测试</strong>：schema 的合法、非法和边界输入；模板渲染；差异计算；错误码映射。</li>
+<li><strong>Mock 设备</strong>：实现一个假的驱动，脚本化各种回显：正常、命令报错、超时、半成功。Tool 的分支逻辑应该在这一层全部覆盖。</li>
+<li><strong>仿真环境</strong>：在容器化网络仿真里验证协议行为和配置效果【待确认：仿真工具、镜像和版本需按实际环境验证】。</li>
+<li><strong>真机灰度</strong>：只在限定设备上验证，不作为常规回归手段。</li>
+</ol>
+<p>另外两类测试必须单独做：</p>
+<ul>
+<li><strong>危险命令拦截测试</strong>：用表驱动覆盖重启、清空配置、删除文件、批量超限、越权模板等输入，确认都被拦截且错误码明确。</li>
+<li><strong>回滚测试</strong>：做一次快照，故意改坏配置，执行回滚，校验配置恢复一致。回滚自身失败的路径也要测，确认会升级人工。</li>
+</ul>
+<p>Agent 端到端评测和 Tool 的单元测试是两回事。评测集给的是自然语言意图，期望的是”调用了哪些 Tool、参数是什么、最终结果是什么”。Tool 的描述或 schema 一改，模型的行为就可能变，所以描述和 schema 要纳入版本管理，每次改动都跑一遍评测回归。</p>
+<p>安全防线至少包括：</p>
+<ul>
+<li><strong>命令白名单优先</strong>，黑名单只作补充；参数化调用，不做字符串拼接。</li>
+<li><strong>敏感信息脱敏</strong>：口令、密钥、公网地址在日志和返回里都要脱敏。</li>
+<li><strong>审计</strong>：谁、什么时间、哪台设备、改了什么、结果如何，缺一不可。</li>
+<li><strong>人工确认</strong>：高危操作和超出阈值的批量变更必须人工确认。</li>
+<li><strong>变更窗口</strong>：写操作只在维护窗口内允许执行。</li>
+<li><strong>失败熔断</strong>：连续失败或回滚失败达到阈值时，全局停止写操作。</li>
+</ul>
+<h2 id="六、上线、监控与迭代"><a href="#六、上线、监控与迭代" class="headerlink" title="六、上线、监控与迭代"></a>六、上线、监控与迭代</h2><p>写 Tool 的上线，本质是逐步放开权限的过程。推荐四个阶段：</p>
+<ol>
+<li>只读 Tool 全量上线。</li>
+<li>写 Tool 只跑 dry-run，真实设备上只做预检和快照。</li>
+<li>写 Tool 在少量设备上真实下发。</li>
+<li>按区域或设备类型逐步放量。</li>
+</ol>
+<p>每个阶段都要有退出标准，比如 dry-run 阶段的预览结果和人工确认的一致率达到多少才进入下一阶段。</p>
+<p>监控至少看这些指标：调用量、失败码分布、P95 耗时、dry-run 到真实下发的转化率、回滚率、人工接管率、熔断次数。回滚率突增、部分成功、拦截量激增都应该告警。</p>
+<p>迭代时把失败用例归因到四类：描述不清、schema 太宽、返回难读、设备差异。优先改契约，提示词只是最后一道补丁。</p>
+<h2 id="七、常见坑与-Checklist"><a href="#七、常见坑与-Checklist" class="headerlink" title="七、常见坑与 Checklist"></a>七、常见坑与 Checklist</h2><h3 id="常见坑"><a href="#常见坑" class="headerlink" title="常见坑"></a>常见坑</h3><ol>
+<li><strong>把 CLI 原文透传给模型执行</strong>。参数里留一个 <code>raw_command</code>，模型什么都敢填。改为结构化查询加白名单，确需开放的能力也按查询名枚举。</li>
+<li><strong>Tool 描述写成功能清单</strong>。只写”配置路由器”，模型不知道边界和前置条件。描述里写清不做什么、调用前先做什么、每种错误码该怎么处理。</li>
+<li><strong>schema 太宽</strong>。设备标识是自由文本、变更项是任意对象，结果是参数错、设备指错。收紧正则和枚举，关闭 <code>additionalProperties</code>。</li>
+<li><strong>dry-run 和真实执行走两条代码路径</strong>。预览看着没问题，实际下发却是另一套逻辑。让两者共用渲染、校验和快照前的一切代码。</li>
+<li><strong>只看退出码，不看回显</strong>。设备返回了错误提示但连接正常，退出码仍是零。必须逐条解析回显，失败即停。</li>
+<li><strong>没有设备锁</strong>。两个会话同时对一台设备下发，互相覆盖。按设备加锁，并用变更单号做幂等键。</li>
+<li><strong>快照存了但没验证过</strong>。真要回滚时才发现快照不可用。定期做回滚演练，把”能恢复”当成验收标准。</li>
+<li><strong>厂商差异写进 Tool 层</strong>。每加一个厂商就改一遍 Tool，测试用例翻倍。差异下沉到驱动层，Tool 只认统一契约。</li>
+<li><strong>把大段原始回显塞进返回值</strong>。上下文被撑爆，模型还会误读。返回摘要和结构化字段，原始输出存到对象存储，只给 ID 或链接。</li>
+<li><strong>改了描述不跑评测</strong>。Tool 行为悄悄回退。描述和 schema 一律纳入版本管理和评测回归。</li>
+</ol>
+<h3 id="Agent-Tool-开发-Checklist"><a href="#Agent-Tool-开发-Checklist" class="headerlink" title="Agent Tool 开发 Checklist"></a>Agent Tool 开发 Checklist</h3><p><strong>设计</strong></p>
+<ul>
+<li><input disabled="" type="checkbox"> 每个 Tool 单一职责，权限级别明确</li>
+<li><input disabled="" type="checkbox"> 参数 schema 完整，关闭 <code>additionalProperties</code></li>
+<li><input disabled="" type="checkbox"> 返回结构固定，含错误码、摘要和下一步建议</li>
+<li><input disabled="" type="checkbox"> 错误码表写明每种错误 Agent 该做什么</li>
+<li><input disabled="" type="checkbox"> 写操作幂等，默认 dry-run</li>
+</ul>
+<p><strong>实现</strong></p>
+<ul>
+<li><input disabled="" type="checkbox"> 参数校验失败返回结构化错误，不抛异常</li>
+<li><input disabled="" type="checkbox"> 渲染、校验、快照、下发顺序固定，失败即停</li>
+<li><input disabled="" type="checkbox"> 设备级锁和幂等键</li>
+<li><input disabled="" type="checkbox"> 厂商差异在驱动层，Tool 层无厂商判断</li>
+<li><input disabled="" type="checkbox"> 危险命令在 Tool 和驱动两层拦截</li>
+<li><input disabled="" type="checkbox"> 审计记录完整，敏感信息脱敏</li>
+</ul>
+<p><strong>测试</strong></p>
+<ul>
+<li><input disabled="" type="checkbox"> schema 的合法、非法、边界用例</li>
+<li><input disabled="" type="checkbox"> Mock 设备覆盖成功、报错、超时、半成功</li>
+<li><input disabled="" type="checkbox"> 危险命令拦截用例</li>
+<li><input disabled="" type="checkbox"> 回滚演练，含回滚失败路径</li>
+<li><input disabled="" type="checkbox"> Agent 端到端评测集，描述改动后跑回归</li>
+</ul>
+<p><strong>上线</strong></p>
+<ul>
+<li><input disabled="" type="checkbox"> 按只读、dry-run、单设备、批量分阶段放量</li>
+<li><input disabled="" type="checkbox"> 监控失败码、回滚率、人工接管率</li>
+<li><input disabled="" type="checkbox"> 熔断开关可用，告警已配置</li>
+</ul>
+<h2 id="八、总结"><a href="#八、总结" class="headerlink" title="八、总结"></a>八、总结</h2><p>路由器 Coding Agent 的可靠性，是靠 Tool 一层层兜出来的：schema 挡住不合法的参数，校验器挡住不合理的配置，锁和快照挡住并发与误操作，结构化返回和审计让每一步都可解释、可追溯。开发这类 Tool 的顺序应该是先契约、后实现，先只读、后写入，先预览、后下发。把握住这三条，剩下的就是按 Checklist 逐项打勾。</p>
+
+    </div>
+
+    
+    
+    
+
+    <footer class="post-footer">
+          
+
+<div class="post-copyright">
+<ul>
+  <li class="post-copyright-author">
+      <strong>本文作者： </strong>Fei
+  </li>
+  <li class="post-copyright-link">
+      <strong>本文链接：</strong>
+      <a href="https://fei-cn-xie.github.io/2026/01/10/2026-01-10-Sat-T-AgentTool%E5%BC%80%E5%8F%91%E6%8C%87%E5%8C%97/" title="Agent Tool开发指北">https://fei-cn-xie.github.io/2026/01/10/2026-01-10-Sat-T-AgentTool开发指北/</a>
+  </li>
+  <li class="post-copyright-license">
+      <strong>版权声明： </strong>本博客所有文章除特别声明外，均采用 <a href="https://creativecommons.org/licenses/by-nc-nd/4.0/deed.zh" rel="noopener" target="_blank"><i class="fab fa-fw fa-creative-commons"></i>BY-NC-ND</a> 许可协议。转载请注明出处！
+  </li>
+</ul>
+</div>
+
+          <div class="post-tags">
+              <a href="/tags/Tech/" rel="tag"># Tech</a>
+              <a href="/tags/Agent/" rel="tag"># Agent</a>
+              <a href="/tags/agent/" rel="tag"># agent</a>
+              <a href="/tags/Python/" rel="tag"># Python</a>
+              <a href="/tags/Tool/" rel="tag"># Tool</a>
+              <a href="/tags/tool/" rel="tag"># tool</a>
+              <a href="/tags/%E8%B7%AF%E7%94%B1%E5%99%A8/" rel="tag"># 路由器</a>
+              <a href="/tags/%E7%BD%91%E7%BB%9C%E8%87%AA%E5%8A%A8%E5%8C%96/" rel="tag"># 网络自动化</a>
+              <a href="/tags/NETCONF/" rel="tag"># NETCONF</a>
+          </div>
+
+        
+
+          <div class="post-nav">
+            <div class="post-nav-item">
+                <a href="/2025/12/24/2025-12-24-Wed-T-CPP%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0/" rel="prev" title="CPP学习笔记">
+                  <i class="fa fa-angle-left"></i> CPP学习笔记
+                </a>
+            </div>
+            <div class="post-nav-item">
+                <a href="/2026/04/19/2026-04-19-Sun-T-RAG%E5%BC%80%E5%8F%91/" rel="next" title="RAG开发">
+                  RAG开发 <i class="fa fa-angle-right"></i>
+                </a>
+            </div>
+          </div>
+    </footer>
+  </article>
+</div>
+
+
+
+
+
+
+    <div class="comments utterances-container"></div>
+</div>
+  </main>
+
+  <footer class="footer">
+    <div class="footer-inner">
+
+  <div class="copyright">
+    &copy; 2020 – 
+    <span itemprop="copyrightYear">2025</span>
+    <span class="with-love">
+      <i class="fa fa-heart"></i>
+    </span>
+    <span class="author" itemprop="copyrightHolder">Fei</span>
+  </div>
+<div class="busuanzi-count">
+    <span class="post-meta-item" id="busuanzi_container_site_uv">
+      <span class="post-meta-item-icon">
+        <i class="fa fa-user"></i>
+      </span>
+      <span class="site-uv" title="总访客量">
+        <span id="busuanzi_value_site_uv"></span>
+      </span>
+    </span>
+    <span class="post-meta-item" id="busuanzi_container_site_pv">
+      <span class="post-meta-item-icon">
+        <i class="fa fa-eye"></i>
+      </span>
+      <span class="site-pv" title="总访问量">
+        <span id="busuanzi_value_site_pv"></span>
+      </span>
+    </span>
+</div>
+  <div class="powered-by">由 <a href="https://hexo.io/" rel="noopener" target="_blank">Hexo</a> & <a href="https://theme-next.js.org/" rel="noopener" target="_blank">NexT.Gemini</a> 强力驱动
+  </div>
+
+    </div>
+  </footer>
+
+  
+  <div class="toggle sidebar-toggle" role="button">
+    <span class="toggle-line"></span>
+    <span class="toggle-line"></span>
+    <span class="toggle-line"></span>
+  </div>
+  <div class="sidebar-dimmer"></div>
+  <div class="reading-progress-bar"></div>
+
+  <a href="https://github.com/fei-cn-xie" class="github-corner" title="在 GitHub 上关注我" aria-label="在 GitHub 上关注我" rel="noopener" target="_blank"><svg width="80" height="80" viewBox="0 0 250 250" aria-hidden="true"><path d="M0,0 L115,115 L130,115 L142,142 L250,250 L250,0 Z"></path><path d="M128.3,109.0 C113.8,99.7 119.0,89.6 119.0,89.6 C122.0,82.7 120.5,78.6 120.5,78.6 C119.2,72.0 123.4,76.3 123.4,76.3 C127.3,80.9 125.5,87.3 125.5,87.3 C122.9,97.6 130.6,101.9 134.4,103.2" fill="currentColor" style="transform-origin: 130px 106px;" class="octo-arm"></path><path d="M115.0,115.0 C114.9,115.1 118.7,116.5 119.8,115.4 L133.7,101.6 C136.9,99.2 139.9,98.4 142.2,98.6 C133.8,88.0 127.5,74.4 143.8,58.0 C148.5,53.4 154.0,51.2 159.7,51.0 C160.3,49.4 163.2,43.6 171.4,40.1 C171.4,40.1 176.1,42.5 178.8,56.2 C183.1,58.6 187.2,61.8 190.9,65.4 C194.5,69.0 197.7,73.2 200.1,77.6 C213.8,80.2 216.3,84.9 216.3,84.9 C212.7,93.1 206.9,96.0 205.4,96.6 C205.1,102.4 203.0,107.8 198.3,112.5 C181.9,128.9 168.3,122.5 157.7,114.1 C157.9,116.9 156.7,120.9 152.7,124.9 L141.0,136.5 C139.8,137.7 141.6,141.9 141.8,141.8 Z" fill="currentColor" class="octo-body"></path></svg></a>
+
+<noscript>
+  <div class="noscript-warning">Theme NexT works best with JavaScript enabled</div>
+</noscript>
+<script class="next-config" data-name="utterances" type="application/json">{"enable":true,"repo":"fei-cn-xie/fei-cn-xie.github.io","issue_term":"pathname","theme":"github-dark","label":"utterances","theme_dark":"github-dark"}</script>
+<script src="/js/third-party/comments/utterances.js" defer></script>
+
+</body>
+</html>

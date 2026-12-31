@@ -1,0 +1,852 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+<meta name="viewport" content="width=device-width">
+<meta name="theme-color" content="#20233E" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#20233E" media="(prefers-color-scheme: dark)"><meta name="generator" content="Hexo 8.1.1">
+
+  <link rel="apple-touch-icon" sizes="180x180" href="/img/F.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="/img/F.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/img/F.png">
+  <link rel="mask-icon" href="/img/F.png" color="#20233E">
+
+<link rel="stylesheet" href="/css/main.css">
+
+<link rel="stylesheet" href="https://fonts.loli.net/css2?family=Noto+Serif+SC:ital,wght@0,300;0,400;0,700;1,300;1,400;1,700&display=swap&subset=latin,latin-ext">
+
+<link rel="stylesheet" href="/lib/font-awesome/7.0.0/css/all.min.css" integrity="sha256-VHqXKFhhMxcpubYf9xiWdCiojEbY9NexQ4jh8AxbvcM=" crossorigin="anonymous">
+  <link rel="stylesheet" href="/lib/animate.css/3.1.1/animate.min.css" integrity="sha256-PR7ttpcvz8qrF57fur/yAx1qXMFJeJFiA6pSzWi0OIE=" crossorigin="anonymous">
+
+<script class="next-config" data-name="main" type="application/json">{"hostname":"fei-cn-xie.github.io","root":"/","images":"/images","scheme":"Gemini","darkmode":true,"version":"8.26.0","exturl":false,"sidebar":{"position":"left","width_expanded":320,"width_dual_column":240,"display":"always","padding":18,"offset":12},"hljswrap":true,"codeblock":{"theme":{"light":"default","dark":"stackoverflow-dark"},"prism":{"light":"prism","dark":"prism-dark"},"copy_button":{"enable":true,"style":"flat"},"fold":{"enable":false,"height":500},"language":false},"bookmark":{"enable":false,"color":"#7010be","save":"manual"},"mediumzoom":false,"lazyload":false,"pangu":false,"comments":{"style":"tabs","active":"utterances","storage":true,"lazyload":false,"nav":null,"activeClass":"utterances"},"stickytabs":false,"motion":{"enable":true,"async":false,"duration":200,"transition":{"menu_item":"fadeInDown","post_block":"fadeIn","post_header":"fadeInDown","post_body":"fadeInDown","coll_header":"fadeInLeft","sidebar":"fadeInUp"}},"i18n":{"placeholder":"搜索...","empty":"没有找到任何搜索结果：${query}","hits_time":"找到 ${hits} 个搜索结果（用时 ${time} 毫秒）","hits":"找到 ${hits} 个搜索结果"},"path":"/search.xml","localsearch":{"enable":true,"top_n_per_article":1,"unescape":false,"preload":false,"trigger":"auto"}}</script><script src="/js/config.js" defer></script>
+
+    <meta name="description" content="DeepSeek Harness 源码阅读摘要DeepSeek Harness（下文称 dsh）是 DeepSeek AI 开源的 Agent 运行时（harness）。它的核心主张是”一切皆插件”：模型适配、工具注册表、会话日志、Agent 循环本身都是 Cordis 插件，靠配置组合成不同的产品形态，而不是一个写死的框架。README 把这套设计归于论文《A Programming Parad">
+<meta property="og:type" content="blog">
+<meta property="og:title" content="DeepSeek Harness 源码阅读">
+<meta property="og:url" content="https://fei-cn-xie.github.io/2026/12/31/2026-12-31-Thu-T-DeepSeekHarness%E6%BA%90%E7%A0%81%E9%98%85%E8%AF%BB/index.html">
+<meta property="og:site_name" content="Fei">
+<meta property="og:description" content="DeepSeek Harness 源码阅读摘要DeepSeek Harness（下文称 dsh）是 DeepSeek AI 开源的 Agent 运行时（harness）。它的核心主张是”一切皆插件”：模型适配、工具注册表、会话日志、Agent 循环本身都是 Cordis 插件，靠配置组合成不同的产品形态，而不是一个写死的框架。README 把这套设计归于论文《A Programming Parad">
+<meta property="og:locale" content="zh_CN">
+<meta property="article:published_time" content="2026-12-31T15:45:00.000Z">
+<meta property="article:modified_time" content="2026-12-31T15:45:00.000Z">
+<meta property="article:author" content="Fei">
+<meta property="article:tag" content="Agent">
+<meta property="article:tag" content="Cordis">
+<meta property="article:tag" content="DeepSeek">
+<meta property="article:tag" content="Harness">
+<meta property="article:tag" content="LLM">
+<meta property="article:tag" content="Tech">
+<meta property="article:tag" content="TypeScript">
+<meta property="article:tag" content="agent">
+<meta property="article:tag" content="源码阅读">
+<meta name="twitter:card" content="summary">
+
+
+<link rel="canonical" href="https://fei-cn-xie.github.io/2026/12/31/2026-12-31-Thu-T-DeepSeekHarness%E6%BA%90%E7%A0%81%E9%98%85%E8%AF%BB/">
+
+
+<script class="next-config" data-name="page" type="application/json">{"sidebar":"","isHome":false,"isPost":true,"lang":"zh-CN","comments":true,"permalink":"https://fei-cn-xie.github.io/2026/12/31/2026-12-31-Thu-T-DeepSeekHarness%E6%BA%90%E7%A0%81%E9%98%85%E8%AF%BB/","path":"2026/12/31/2026-12-31-Thu-T-DeepSeekHarness源码阅读/","title":"DeepSeek Harness 源码阅读"}</script>
+
+<script class="next-config" data-name="calendar" type="application/json">""</script>
+<title>DeepSeek Harness 源码阅读 | Fei</title>
+  
+
+
+
+
+
+
+
+
+  
+  <script src="/lib/animejs/3.2.1/anime.min.js" integrity="sha256-XL2inqUJaslATFnHdJOi9GfQ60on8Wx1C2H8DYiN1xY=" crossorigin="anonymous" defer></script>
+<script src="/js/utils.js" defer></script><script src="/js/motion.js" defer></script><script src="/js/sidebar.js" defer></script><script src="/js/next-boot.js" defer></script>
+
+  <script src="/lib/hexo-generator-searchdb/1.5.0/search.js" integrity="sha256-xFC6PJ82SL9b3WkGjFavNiA9gm5z6UBxWPiu4CYjptg=" crossorigin="anonymous" defer></script>
+<script src="/js/third-party/search/local-search.js" defer></script>
+
+
+  <script class="next-config" data-name="mermaid" type="application/json">{"enable":true,"theme":{"light":"default","dark":"dark"},"js":{"url":"/lib/mermaid/11.10.1/mermaid.min.js","integrity":"sha256-BmQmdWDS8X2OTbrwELWK366LV6escyWhHHe0XCTU/Hk="}}</script>
+  <script src="/js/third-party/tags/mermaid.js" defer></script>
+
+
+
+
+
+  
+  <script async src="https://busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js"></script>
+
+
+
+
+
+  <noscript>
+    <link rel="stylesheet" href="/css/noscript.css">
+  </noscript>
+<link rel="alternate" href="/atom.xml" title="Fei" type="application/atom+xml">
+</head>
+
+<body itemscope itemtype="http://schema.org/WebPage" class="use-motion">
+  <div class="headband"></div>
+
+  <main class="main">
+    <div class="column">
+      <header class="header" itemscope itemtype="http://schema.org/WPHeader"><div class="site-brand-container">
+  <div class="site-nav-toggle">
+    <div class="toggle" aria-label="切换导航栏" role="button">
+        <span class="toggle-line"></span>
+        <span class="toggle-line"></span>
+        <span class="toggle-line"></span>
+    </div>
+  </div>
+
+  <div class="site-meta">
+
+    <a href="/" class="brand" rel="start">
+      <i class="logo-line"></i>
+      <p class="site-title">Fei</p>
+      <i class="logo-line"></i>
+    </a>
+      <p class="site-subtitle" itemprop="description">非淡泊无以明志，非宁静无以致远</p>
+  </div>
+
+  <div class="site-nav-right">
+    <div class="toggle popup-trigger" aria-label="搜索" role="button">
+        <i class="fa fa-search fa-fw fa-lg"></i>
+    </div>
+  </div>
+</div>
+
+
+
+<nav class="site-nav">
+  <ul class="main-menu menu"><li class="menu-item menu-item-home"><a href="/" rel="section"><i class="fa fa-home fa-fw"></i>首页</a></li><li class="menu-item menu-item-tags"><a href="/tags/" rel="section"><i class="fa fa-tags fa-fw"></i>标签</a></li><li class="menu-item menu-item-categories"><a href="/categories/" rel="section"><i class="fa fa-th fa-fw"></i>分类</a></li><li class="menu-item menu-item-archives"><a href="/archives/" rel="section"><i class="fa fa-archive fa-fw"></i>归档</a></li><li class="menu-item menu-item-schedule"><a href="/schedule/" rel="section"><i class="fa fa-calendar fa-fw"></i>日程表</a></li><li class="menu-item menu-item-friends"><a href="/friends/" rel="section"><i class="far fa-comments fa-fw"></i>友链</a></li><li class="menu-item menu-item-about"><a href="/about/" rel="section"><i class="fa fa-user fa-fw"></i>关于</a></li>
+      <li class="menu-item menu-item-search">
+        <a role="button" class="popup-trigger"><i class="fa fa-search fa-fw"></i>搜索
+        </a>
+      </li>
+  </ul>
+</nav>
+
+
+
+  <div class="search-pop-overlay">
+    <div class="popup search-popup">
+      <div class="search-header">
+        <span class="search-icon">
+          <i class="fa fa-search"></i>
+        </span>
+        <div class="search-input-container">
+          <input autocomplete="off" autocapitalize="off" maxlength="80"
+                placeholder="搜索..." spellcheck="false"
+                type="search" class="search-input">
+        </div>
+        <span class="popup-btn-close" role="button">
+          <i class="fa fa-times-circle"></i>
+        </span>
+      </div>
+      <div class="search-result-container">
+        <div class="search-result-icon">
+          <i class="fa fa-spinner fa-pulse fa-5x"></i>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</header>
+        
+  
+  <aside class="sidebar">
+
+    <div class="sidebar-inner sidebar-nav-active sidebar-toc-active">
+      <ul class="sidebar-nav">
+        <li class="sidebar-nav-toc">
+          文章目录
+        </li>
+        <li class="sidebar-nav-overview">
+          站点概览
+        </li>
+      </ul>
+
+      <div class="sidebar-panel-container">
+        <!--noindex-->
+        <div class="post-toc-wrap sidebar-panel">
+            <div class="post-toc animated"><ol class="nav"><li class="nav-item nav-level-1"><a class="nav-link" href="#DeepSeek-Harness-%E6%BA%90%E7%A0%81%E9%98%85%E8%AF%BB"><span class="nav-number">1.</span> <span class="nav-text">DeepSeek Harness 源码阅读</span></a><ol class="nav-child"><li class="nav-item nav-level-2"><a class="nav-link" href="#%E6%91%98%E8%A6%81"><span class="nav-number">1.1.</span> <span class="nav-text">摘要</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E4%B8%80%E3%80%81%E4%B8%BA%E4%BB%80%E4%B9%88%E8%AF%BB-DeepSeek-Harness"><span class="nav-number">1.2.</span> <span class="nav-text">一、为什么读 DeepSeek Harness</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#%E5%AE%83%E8%A7%A3%E5%86%B3%E4%BB%80%E4%B9%88%E9%97%AE%E9%A2%98"><span class="nav-number">1.2.1.</span> <span class="nav-text">它解决什么问题</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E5%92%8C%E5%87%A0%E7%A7%8D%E5%B8%B8%E8%A7%81%E5%81%9A%E6%B3%95%E7%9B%B8%E6%AF%94"><span class="nav-number">1.2.2.</span> <span class="nav-text">和几种常见做法相比</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E9%80%82%E5%90%88%E5%93%AA%E4%BA%9B%E5%B7%A5%E7%A8%8B%E5%9C%BA%E6%99%AF"><span class="nav-number">1.2.3.</span> <span class="nav-text">适合哪些工程场景</span></a></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E4%BA%8C%E3%80%81%E6%BA%90%E7%A0%81%E5%9C%B0%E5%9B%BE%E4%B8%8E%E5%85%A5%E5%8F%A3"><span class="nav-number">1.3.</span> <span class="nav-text">二、源码地图与入口</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#%E7%9B%AE%E5%BD%95"><span class="nav-number">1.3.1.</span> <span class="nav-text">目录</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E7%A8%8B%E5%BA%8F%E5%85%A5%E5%8F%A3"><span class="nav-number">1.3.2.</span> <span class="nav-text">程序入口</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#profile%E3%80%81bundle-%E4%B8%8E-patch"><span class="nav-number">1.3.3.</span> <span class="nav-text">profile、bundle 与 patch</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E6%9E%B6%E6%9E%84%E5%9B%BE"><span class="nav-number">1.3.4.</span> <span class="nav-text">架构图</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#Web%E3%80%81%E6%A1%8C%E9%9D%A2%E4%B8%8E-SDK-%E5%A6%82%E4%BD%95%E6%8E%A5%E5%85%A5"><span class="nav-number">1.3.5.</span> <span class="nav-text">Web、桌面与 SDK 如何接入</span></a></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E4%B8%89%E3%80%81%E6%A0%B8%E5%BF%83%E6%8A%BD%E8%B1%A1%E4%B8%8E%E6%95%B0%E6%8D%AE%E7%BB%93%E6%9E%84"><span class="nav-number">1.4.</span> <span class="nav-text">三、核心抽象与数据结构</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#%E4%B8%89%E7%B1%BB%E4%BA%8B%E4%BB%B6"><span class="nav-number">1.4.1.</span> <span class="nav-text">三类事件</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E4%BA%8B%E4%BB%B6%E4%BF%A1%E5%B0%81%E4%B8%8E%E6%A0%BC%E5%BC%8F%E7%89%88%E6%9C%AC"><span class="nav-number">1.4.2.</span> <span class="nav-text">事件信封与格式版本</span></a></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E5%9B%9B%E3%80%81%E4%B8%80%E6%AC%A1%E6%89%A7%E8%A1%8C%E7%9A%84%E5%AE%8C%E6%95%B4%E8%B0%83%E7%94%A8%E9%93%BE"><span class="nav-number">1.5.</span> <span class="nav-text">四、一次执行的完整调用链</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#%E5%BC%82%E5%B8%B8%E5%88%86%E6%94%AF"><span class="nav-number">1.5.1.</span> <span class="nav-text">异常分支</span></a></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E4%BA%94%E3%80%81%E5%85%B3%E9%94%AE%E6%A8%A1%E5%9D%97%E9%80%90%E5%B1%82%E6%8B%86%E8%A7%A3"><span class="nav-number">1.6.</span> <span class="nav-text">五、关键模块逐层拆解</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#5-1-%E9%85%8D%E7%BD%AE%E5%8A%A0%E8%BD%BD%E4%B8%8E%E6%A0%A1%E9%AA%8C"><span class="nav-number">1.6.1.</span> <span class="nav-text">5.1 配置加载与校验</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#5-2-%E8%BF%90%E8%A1%8C%E5%99%A8%EF%BC%9AAgentLoop-%E4%B8%8E-turn-step"><span class="nav-number">1.6.2.</span> <span class="nav-text">5.2 运行器：AgentLoop 与 turn&#x2F;step</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#5-3-%E6%A8%A1%E5%9E%8B%E8%B0%83%E7%94%A8%E4%B8%8E%E9%80%82%E9%85%8D%E5%B1%82"><span class="nav-number">1.6.3.</span> <span class="nav-text">5.3 模型调用与适配层</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#5-4-%E5%B7%A5%E5%85%B7%E3%80%81%E6%8F%92%E4%BB%B6%E4%B8%8E%E6%89%A9%E5%B1%95%E6%9C%BA%E5%88%B6"><span class="nav-number">1.6.4.</span> <span class="nav-text">5.4 工具、插件与扩展机制</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#5-5-%E7%BB%93%E6%9E%9C%E6%94%B6%E9%9B%86%E3%80%81%E6%97%A5%E5%BF%97%E3%80%81%E6%8C%87%E6%A0%87%E4%B8%8E%E5%8F%AF%E8%A7%82%E6%B5%8B%E6%80%A7"><span class="nav-number">1.6.5.</span> <span class="nav-text">5.5 结果收集、日志、指标与可观测性</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#5-6-%E9%94%99%E8%AF%AF%E5%A4%84%E7%90%86%E3%80%81%E9%87%8D%E8%AF%95%E3%80%81%E8%B6%85%E6%97%B6%E3%80%81%E5%B9%B6%E5%8F%91%E4%B8%8E%E8%B5%84%E6%BA%90%E7%AE%A1%E7%90%86"><span class="nav-number">1.6.6.</span> <span class="nav-text">5.6 错误处理、重试、超时、并发与资源管理</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#5-7-%E6%B5%8B%E8%AF%95%E4%B8%8E%E8%B0%83%E8%AF%95%E6%94%AF%E6%8C%81"><span class="nav-number">1.6.7.</span> <span class="nav-text">5.7 测试与调试支持</span></a></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E5%85%AD%E3%80%81%E6%89%A9%E5%B1%95%E4%B8%8E%E4%BA%8C%E6%AC%A1%E5%BC%80%E5%8F%91"><span class="nav-number">1.7.</span> <span class="nav-text">六、扩展与二次开发</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E4%B8%83%E3%80%81%E5%B7%A5%E7%A8%8B%E8%B4%A8%E9%87%8F%E4%B8%8E%E8%AE%BE%E8%AE%A1%E5%8F%96%E8%88%8D"><span class="nav-number">1.8.</span> <span class="nav-text">七、工程质量与设计取舍</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E5%85%AB%E3%80%81%E6%BA%90%E7%A0%81%E9%98%85%E8%AF%BB%E6%96%B9%E6%B3%95%E6%80%BB%E7%BB%93"><span class="nav-number">1.9.</span> <span class="nav-text">八、源码阅读方法总结</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E4%B9%9D%E3%80%81%E5%B1%80%E9%99%90%E3%80%81%E9%A3%8E%E9%99%A9%E4%B8%8E%E7%BB%93%E8%AE%BA"><span class="nav-number">1.10.</span> <span class="nav-text">九、局限、风险与结论</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#%E5%BD%93%E5%89%8D%E7%89%88%E6%9C%AC%E7%9A%84%E9%99%90%E5%88%B6"><span class="nav-number">1.10.1.</span> <span class="nav-text">当前版本的限制</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E6%9C%AC%E6%96%87%E6%B2%A1%E6%9C%89%E8%A6%86%E7%9B%96%E7%9A%84"><span class="nav-number">1.10.2.</span> <span class="nav-text">本文没有覆盖的</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E7%BB%93%E8%AE%BA"><span class="nav-number">1.10.3.</span> <span class="nav-text">结论</span></a></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E9%99%84%E5%BD%95-A%EF%BC%9A%E6%BA%90%E7%A0%81%E5%BC%95%E7%94%A8%E5%88%97%E8%A1%A8"><span class="nav-number">1.11.</span> <span class="nav-text">附录 A：源码引用列表</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E9%99%84%E5%BD%95-B%EF%BC%9A%E5%BE%85%E7%A1%AE%E8%AE%A4%E9%97%AE%E9%A2%98%E6%B8%85%E5%8D%95"><span class="nav-number">1.12.</span> <span class="nav-text">附录 B：待确认问题清单</span></a></li></ol></li></ol></div>
+        </div>
+        <!--/noindex-->
+
+        <div class="site-overview-wrap sidebar-panel">
+          <div class="site-author animated" itemprop="author" itemscope itemtype="http://schema.org/Person">
+    <img class="site-author-image" itemprop="image" alt="Fei"
+      src="/img/avatar.png">
+  <p class="site-author-name" itemprop="name">Fei</p>
+  <div class="site-description" itemprop="description"></div>
+</div>
+<div class="site-state-wrap animated">
+  <nav class="site-state">
+      <div class="site-state-item site-state-posts">
+        <a href="/archives/">
+          <span class="site-state-item-count">49</span>
+          <span class="site-state-item-name">日志</span>
+        </a>
+      </div>
+      <div class="site-state-item site-state-categories">
+          <a href="/categories/">
+        <span class="site-state-item-count">4</span>
+        <span class="site-state-item-name">分类</span></a>
+      </div>
+      <div class="site-state-item site-state-tags">
+          <a href="/tags/">
+        <span class="site-state-item-count">76</span>
+        <span class="site-state-item-name">标签</span></a>
+      </div>
+  </nav>
+</div>
+  <div class="links-of-author animated">
+      <span class="links-of-author-item">
+        <a href="https://github.com/fei-cn-xie" title="GitHub → https:&#x2F;&#x2F;github.com&#x2F;fei-cn-xie" rel="noopener me" target="_blank"><i class="fab fa-github fa-fw"></i>GitHub</a>
+      </span>
+      <span class="links-of-author-item">
+        <a href="mailto:fei.cn.xie@gmail.com" title="E-Mail → mailto:fei.cn.xie@gmail.com" rel="noopener me" target="_blank"><i class="fa fa-envelope fa-fw"></i>E-Mail</a>
+      </span>
+      <span class="links-of-author-item">
+        <a href="https://www.cnblogs.com/fei1010" title="CNBlogs → https:&#x2F;&#x2F;www.cnblogs.com&#x2F;fei1010" rel="noopener me" target="_blank"><i class="fa fa-blog fa-fw"></i>CNBlogs</a>
+      </span>
+  </div>
+  <div class="cc-license animated" itemprop="license">
+    <a href="https://creativecommons.org/licenses/by-nc-nd/4.0/deed.zh" class="cc-opacity" rel="noopener" target="_blank"><img src="/lib/creativecommons-vocabulary/2020.11.3/assets/license_badges/small/by_nc_nd.svg" alt="Creative Commons"></a>
+  </div>
+
+<div class="links-of-blogroll animated">
+  <div class="links-of-blogroll-title"><i class="fa fa-fw fa-clock"></i>
+    近期更新文章
+  </div>
+  <ul class="links-of-blogroll-list">
+    <li class="links-of-blogroll-item">
+      <a href="/2026/12/31/2026-12-31-Thu-T-DeepSeekHarness%E6%BA%90%E7%A0%81%E9%98%85%E8%AF%BB/" title="DeepSeek Harness 源码阅读">DeepSeek Harness 源码阅读</a>
+    </li>
+    <li class="links-of-blogroll-item">
+      <a href="/2026/06/14/2026-06-14-Sun-T-MCP%E6%90%AD%E5%BB%BA%E4%B8%8E%E4%BD%BF%E7%94%A8%E6%8C%87%E5%8C%97/" title="MCP 搭建与使用指北">MCP 搭建与使用指北</a>
+    </li>
+    <li class="links-of-blogroll-item">
+      <a href="/2026/04/19/2026-04-19-Sun-T-RAG%E5%BC%80%E5%8F%91/" title="RAG开发">RAG开发</a>
+    </li>
+    <li class="links-of-blogroll-item">
+      <a href="/2026/01/10/2026-01-10-Sat-T-AgentTool%E5%BC%80%E5%8F%91%E6%8C%87%E5%8C%97/" title="Agent Tool开发指北">Agent Tool开发指北</a>
+    </li>
+    <li class="links-of-blogroll-item">
+      <a href="/2025/12/24/2025-12-24-Wed-T-CPP%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0/" title="CPP学习笔记">CPP学习笔记</a>
+    </li>
+  </ul>
+</div>
+
+        </div>
+      </div>
+        <div class="back-to-top animated" role="button" aria-label="返回顶部">
+          <i class="fa fa-arrow-up"></i>
+          <span>0%</span>
+        </div>
+    </div>
+
+    
+    <div class="sidebar-inner sidebar-blogroll">
+      <div class="links-of-blogroll animated">
+        <div class="links-of-blogroll-title"><i class="fa fa-globe fa-fw"></i>
+          链接
+        </div>
+        <ul class="links-of-blogroll-list">
+            <li class="links-of-blogroll-item">
+              <a href="https://www.bilibili.com/" title="https:&#x2F;&#x2F;www.bilibili.com" rel="noopener" target="_blank">bilibili</a>
+            </li>
+            <li class="links-of-blogroll-item">
+              <a href="https://www.cnblogs.com/fei1010" title="https:&#x2F;&#x2F;www.cnblogs.com&#x2F;fei1010" rel="noopener" target="_blank">博客园</a>
+            </li>
+        </ul>
+      </div>
+    </div>
+        <div class="sidebar-inner sidebar-post-related">
+          <div class="animated">
+              <div class="links-of-blogroll-title"><i class="fa fa-signs-post fa-fw"></i>
+    相关文章
+  </div>
+  <ul class="popular-posts">
+    <li class="popular-posts-item">
+      <a class="popular-posts-link" href="/2024/08/13/2024-08-13-Wed-T-NodeJS%E9%85%8D%E7%BD%AE/" rel="bookmark">
+        <time class="popular-posts-time">2024-08-13</time>
+        <br>
+      2024-08-13-Wed-T-NodeJS配置
+      </a>
+    </li>
+  </ul>
+
+          </div>
+        </div>
+  </aside>
+
+
+    </div>
+
+    <div class="main-inner post posts-expand">
+
+
+  
+
+
+<div class="post-block">
+  
+  
+
+  <article itemscope itemtype="http://schema.org/Article" class="post-content" lang="zh-CN">
+    <link itemprop="mainEntityOfPage" href="https://fei-cn-xie.github.io/2026/12/31/2026-12-31-Thu-T-DeepSeekHarness%E6%BA%90%E7%A0%81%E9%98%85%E8%AF%BB/">
+
+    <span hidden itemprop="author" itemscope itemtype="http://schema.org/Person">
+      <meta itemprop="image" content="/img/avatar.png">
+      <meta itemprop="name" content="Fei">
+    </span>
+
+    <span hidden itemprop="publisher" itemscope itemtype="http://schema.org/Organization">
+      <meta itemprop="name" content="Fei">
+      <meta itemprop="description" content="">
+    </span>
+
+    <span hidden itemprop="post" itemscope itemtype="http://schema.org/CreativeWork">
+      <meta itemprop="name" content="DeepSeek Harness 源码阅读 | Fei">
+      <meta itemprop="description" content="">
+    </span>
+      <header class="post-header">
+        <h1 class="post-title" itemprop="name headline">
+          DeepSeek Harness 源码阅读
+        </h1>
+
+        <div class="post-meta-container">
+          <div class="post-meta">
+    <span class="post-meta-item">
+      <span class="post-meta-item-icon">
+        <i class="far fa-calendar"></i>
+      </span>
+      <span class="post-meta-item-text">发表于</span>
+
+      <time title="创建时间：2026-12-31 15:45:00" itemprop="dateCreated datePublished" datetime="2026-12-31T15:45:00+00:00">2026-12-31</time>
+    </span>
+    <span class="post-meta-item">
+      <span class="post-meta-item-icon">
+        <i class="far fa-folder"></i>
+      </span>
+      <span class="post-meta-item-text">分类于</span>
+        <span itemprop="about" itemscope itemtype="http://schema.org/Thing">
+          <a href="/categories/Tech/" itemprop="url" rel="index"><span itemprop="name">Tech</span></a>
+        </span>
+    </span>
+
+  
+    <span class="post-meta-item" title="阅读次数" id="busuanzi_container_page_pv">
+      <span class="post-meta-item-icon">
+        <i class="far fa-eye"></i>
+      </span>
+      <span class="post-meta-item-text">阅读次数：</span>
+      <span id="busuanzi_value_page_pv"></span>
+    </span>
+</div>
+
+        </div>
+      </header>
+
+    
+    
+    
+    <div class="post-body" itemprop="articleBody"><h1 id="DeepSeek-Harness-源码阅读"><a href="#DeepSeek-Harness-源码阅读" class="headerlink" title="DeepSeek Harness 源码阅读"></a>DeepSeek Harness 源码阅读</h1><h2 id="摘要"><a href="#摘要" class="headerlink" title="摘要"></a>摘要</h2><p>DeepSeek Harness（下文称 dsh）是 DeepSeek AI 开源的 Agent 运行时（harness）。它的核心主张是”一切皆插件”：模型适配、工具注册表、会话日志、Agent 循环本身都是 Cordis 插件，靠配置组合成不同的产品形态，而不是一个写死的框架。README 把这套设计归于论文《A Programming Paradigm for Spatiotemporal Composability》。</p>
+<p>本文基于仓库 <code>https://github.com/deepseek-ai/deepseek-harness</code> 的 commit <code>29eacede</code>（2026-12-29，分支 <code>dsh-v0.4.0-rc.2-local</code>，根包 <code>@deepseek-ai/dsh-root</code> 版本 0.4.0-rc.2）。运行环境是 Node.js <code>^24.22.3 || &gt;=26.13.1</code>（根 <code>package.json</code> 的 <code>engines</code> 字段）。阅读范围是 <code>apps/cli</code>、<code>packages/boot</code>、<code>packages/core</code>、<code>packages/llm</code>、<code>packages/session</code>、<code>packages/shell</code>、<code>packages/sandbox</code>、<code>packages/subprocess</code>、<code>packages/mcp</code>、<code>packages/test-support</code> 等目录，不包含 <code>packages/client</code> 的 UI 细节和 <code>packages/experimental</code> 的实验包。</p>
+<p>结论先给：</p>
+<ul>
+<li><strong>没有特权内核</strong>。扩展方式是”在旁边再挂一个插件”，注册即效果（effect），插件卸载时自动回滚。</li>
+<li><strong>会话日志是唯一事实来源</strong>。模型看到的任何内容都必须能从日志重建，仓库里叫”model-visible means logged”。</li>
+<li><strong>一次 turn 被拆成若干 step</strong>。事件分两类：持久化的 session 事件和实时的 <code>agent/*</code>、<code>tools/*</code> 扩展点。</li>
+<li><strong>能力按”接缝”拆分</strong>：服务定义、服务提供者、消费者三个角色分开，换一个提供者就换掉整个产品的行为。</li>
+<li><strong>工程门禁很重</strong>：逐文件 100% 覆盖率、无 key 的录制回放、近百个 <code>verify-*</code> 脚本。</li>
+</ul>
+<p>文中的”源码事实”都给了文件路径，重要符号给了行号；推断会标注”（推断）”；无法确认的集中放在附录 B。</p>
+<p>阅读顺序是源码地图、核心概念、调用链、关键模块、工程实践。</p>
+<h2 id="一、为什么读-DeepSeek-Harness"><a href="#一、为什么读-DeepSeek-Harness" class="headerlink" title="一、为什么读 DeepSeek Harness"></a>一、为什么读 DeepSeek Harness</h2><h3 id="它解决什么问题"><a href="#它解决什么问题" class="headerlink" title="它解决什么问题"></a>它解决什么问题</h3><p>直接调用模型 API 写 Agent，通常会走向三种结局：工具越加越多、提示词越写越长、状态散落在各处。dsh 解决的是”把 LLM 应用当成一个可组合的运行时来对待”这个问题：能力以插件为单位注册，状态以事件日志为单位持久化，危险操作以沙箱和审批为单位隔离。</p>
+<h3 id="和几种常见做法相比"><a href="#和几种常见做法相比" class="headerlink" title="和几种常见做法相比"></a>和几种常见做法相比</h3><table>
+<thead>
+<tr>
+<th>做法</th>
+<th>状态管理</th>
+<th>扩展方式</th>
+<th>可审计性</th>
+<th>适合</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>直接调模型 API</td>
+<td>调用方自己维护</td>
+<td>改提示词和代码</td>
+<td>取决于实现</td>
+<td>一次性原型</td>
+</tr>
+<tr>
+<td>普通脚本集合</td>
+<td>文件、数据库</td>
+<td>加脚本</td>
+<td>弱</td>
+<td>固定流程自动化</td>
+</tr>
+<tr>
+<td>评测框架</td>
+<td>评测集加报告</td>
+<td>加评测用例</td>
+<td>面向指标</td>
+<td>离线评测</td>
+</tr>
+<tr>
+<td>dsh</td>
+<td>事件溯源会话日志</td>
+<td>挂插件、改配置</td>
+<td>每次调用都有事件</td>
+<td>需要长期演进、多端共用的 Agent 产品</td>
+</tr>
+</tbody></table>
+<h3 id="适合哪些工程场景"><a href="#适合哪些工程场景" class="headerlink" title="适合哪些工程场景"></a>适合哪些工程场景</h3><ul>
+<li>同一套 Agent 能力要同时暴露给 Web、桌面、SDK、ACP 等多个入口。</li>
+<li>需要严格审计：每次工具调用、每次模型请求都能回放。</li>
+<li>需要在不改主循环的前提下替换模型、替换 shell、替换持久化后端。</li>
+</ul>
+<p>反过来，只跑一次的任务、只有一个入口的内部工具，用 dsh 就太重了。</p>
+<p>本文只讨论 Harness 的工程实现，不讨论 DeepSeek 模型的能力、训练或推理服务；涉及模型 API 的地方，只讲适配器怎么发请求。</p>
+<h2 id="二、源码地图与入口"><a href="#二、源码地图与入口" class="headerlink" title="二、源码地图与入口"></a>二、源码地图与入口</h2><h3 id="目录"><a href="#目录" class="headerlink" title="目录"></a>目录</h3><figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br></pre></td><td class="code"><pre><span class="line">deepseek-harness/</span><br><span class="line">├─ apps/          cli（命令行入口）、web、desktop、desktop-host</span><br><span class="line">├─ packages/      57 个分组、400 多个 @deepseek-ai/dsh-* 包</span><br><span class="line">│  ├─ core/       agent、agent-loop、session、session-store、tools、system-prompt</span><br><span class="line">│  ├─ llm/        抽象 LLM 服务与 DeepSeek 等适配器</span><br><span class="line">│  ├─ session/    持久化后端、格式迁移、投影</span><br><span class="line">│  ├─ shell/ fs/ sandbox/ subprocess/   执行与隔离</span><br><span class="line">│  ├─ mcp/ skill/ subagent/ preset/    扩展机制</span><br><span class="line">│  └─ client/ host/ api/ typert/       Web 客户端与远程协议</span><br><span class="line">├─ vendor/        固定版本的 Cordis 与 loader</span><br><span class="line">├─ docs/          架构、子系统、cookbook</span><br><span class="line">├─ scripts/       门禁与生成器</span><br><span class="line">└─ snapshots/     录制回放用例</span><br></pre></td></tr></table></figure>
+
+<p><code>packages/README.md</code> 是分组地图：每个包只属于一个组，命名统一为 <code>@deepseek-ai/dsh-&lt;name&gt;</code>。这是读这个仓库的第一站。</p>
+<h3 id="程序入口"><a href="#程序入口" class="headerlink" title="程序入口"></a>程序入口</h3><p>根 <code>package.json</code> 的 <code>dsh</code> 脚本是 <code>node --import tsx/esm apps/cli/src/bin.ts</code>，入口是 <code>apps/cli/src/bin.ts</code> 第 26 行的 <code>runCli()</code>。它只做一件事：解析参数，按模式分派。</p>
+<figure class="highlight ts"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment">// apps/cli/src/bin.ts（节选）</span></span><br><span class="line"><span class="keyword">const</span> invocation = <span class="title function_">parseDshArgs</span>(process.<span class="property">argv</span>.<span class="title function_">slice</span>(<span class="number">2</span>), version, manageDesktopProfile);</span><br><span class="line"><span class="keyword">switch</span> (invocation.<span class="property">mode</span>) &#123;</span><br><span class="line">  <span class="keyword">case</span> <span class="string">&#x27;profile&#x27;</span>:      <span class="keyword">await</span> <span class="title function_">runProfile</span>(&#123; <span class="attr">environment</span>: <span class="title function_">loadLayeredEnv</span>(<span class="string">&#x27;dsh&#x27;</span>), ... &#125;);</span><br><span class="line">  <span class="keyword">case</span> <span class="string">&#x27;plugin&#x27;</span>:       <span class="keyword">await</span> <span class="title function_">runPlugin</span>(invocation.<span class="property">profile</span>, invocation.<span class="property">args</span>, options.<span class="property">packageManager</span>);</span><br><span class="line">  <span class="keyword">case</span> <span class="string">&#x27;dump-config&#x27;</span>:  <span class="title function_">runDumpConfig</span>(invocation.<span class="property">profile</span>, ...);</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<p>这段代码在调用链的最外层：它决定”这次启动是跑一个 profile、管插件，还是只打印配置”。<code>parseDshArgs</code>（<code>apps/cli/src/args.ts:146</code>）只解析启动器自己的 flag，其余参数原样交给应用，这样 <code>--help</code> 和参数错误都由应用自己负责。<code>runProfile</code>（<code>apps/cli/src/profile-boot.ts:281</code>）进入真正的启动：合成配置、创建 Loader、挂载根插件，最后在 <code>packages/boot/app-boot/src/index.ts:1356</code> 的 <code>boot()</code> 里完成。失败统一抛 <code>StartupError</code>，由 <code>startup-diagnostics.ts</code> 写日志并退出。</p>
+<h3 id="profile、bundle-与-patch"><a href="#profile、bundle-与-patch" class="headerlink" title="profile、bundle 与 patch"></a>profile、bundle 与 patch</h3><p>一个运行中的 dsh 是按顺序叠起来的一棵插件树：</p>
+<ul>
+<li><strong>bundle</strong>：发行单位。包自身 <code>package.json</code> 的 <code>dsh.bundle.patch</code> 指向它的 <code>cordis.patch.yml</code>。</li>
+<li><strong>profile</strong>：命名组合，放在 <code>$DSH_HOME/profiles/&lt;name&gt;/</code>，<code>dsh.profile.bundles</code> 列出它叠了哪些 bundle。</li>
+<li><strong>patch</strong>：顶层是 YAML 数组的 loader 补丁，用 <code>insert</code> 追加、按 <code>id</code> 覆盖。</li>
+</ul>
+<p>层叠顺序是 bundle 层、profile 层、home 层、<code>--patch</code>（按命令行顺序）。<code>dsh --profile web --dump-config</code> 可以打印合成后的配置，并用注释标出每一行来自哪一层。这是理解”这台机器到底跑的是什么”最快的办法。</p>
+<h3 id="架构图"><a href="#架构图" class="headerlink" title="架构图"></a>架构图</h3><pre>
+<code class="mermaid">
+flowchart TD
+  CLI[&quot;apps/cli bin.ts&lt;br/&gt;runCli → runProfile&quot;] --&gt; BOOT[&quot;boot/app-boot&lt;br/&gt;loadProfile → boot()&quot;]
+  BOOT --&gt; LOADER[&quot;vendor/loader&lt;br/&gt;Cordis 插件树&quot;]
+  LOADER --&gt; CORE[&quot;core/*&lt;br/&gt;ctx.agents / ctx.tools / ctx.sessions&quot;]
+  LOADER --&gt; LLM[&quot;llm/*&lt;br/&gt;ctx.llm 适配器&quot;]
+  LOADER --&gt; SESSION[&quot;session/*&lt;br/&gt;ctx.sessionPersistence&quot;]
+  LOADER --&gt; EXEC[&quot;shell / fs / sandbox / subprocess&lt;br/&gt;执行与隔离&quot;]
+  CORE --&gt; LLM
+  CORE --&gt; EXEC
+  CORE --&gt; SESSION
+  CORE --&gt; EVENTS[&quot;session/event 持久&lt;br/&gt;agent/* 与 tools/* 实时&quot;]
+  LOADER --&gt; HOST[&quot;host / api / typert&lt;br/&gt;Web 与远程协议&quot;]
+  HOST --&gt; CLIENT[&quot;client/*&lt;br/&gt;浏览器端&quot;]
+</code>
+</pre>
+
+
+<h3 id="Web、桌面与-SDK-如何接入"><a href="#Web、桌面与-SDK-如何接入" class="headerlink" title="Web、桌面与 SDK 如何接入"></a>Web、桌面与 SDK 如何接入</h3><p>Host 侧由 <code>packages/host/webserver</code> 提供一张 <code>node:http</code> 路由表（精确匹配、最长前缀、回退），<code>frontend-static</code> 占据唯一的回退席位，首页需要认证、其余资源匿名。首页的启动注入由 <code>collectIndexInjections</code> 和 <code>renderIndex</code> 完成（<code>packages/host/webserver/src/index.ts:849</code>）。</p>
+<p>浏览器端等 <code>__DSH_BOOT_READY__</code>（<code>packages/client/web/src/boot.ts:59</code>），再用 <code>window.__ModuleLoader__.create({ boot: __DSH_BOOT__ })</code> 启动模块图，这两个全局变量由 Host 注入。UI 插件通过 slot 注册：<code>SlotMap</code> 用声明合并描述渲染授权，<code>UiRenderer.mount</code> 之后只有一个 <code>renderSlot(&#39;root&#39;)</code> 入口。</p>
+<p>Host 与客户端之间的 RPC 叫 Typert：服务方法用 <code>@Remote</code> 标注，构建期生成 Host 和 Client 两侧产物；调用走 <code>POST /api/&lt;ns&gt;/&lt;m&gt;</code>，流走 WebSocket。网关的 <code>invoke</code>（<code>packages/api/gateway/src/index.ts:408</code>）负责校验并询问 <code>remote-access</code> 是否放行。</p>
+<p>桌面端由 Electron 主进程以子进程方式启动 desktop-host，IPC 依次传递”启动中”、私有凭据、”就绪”或”致命错误”。SDK 是换行分帧的 stdio JSON-RPC（<code>packages/sdk/protocol/src/transport.ts:65</code>），ACP 是标准的 Agent Client Protocol stdio 服务器，只服务自动化场景。</p>
+<h2 id="三、核心抽象与数据结构"><a href="#三、核心抽象与数据结构" class="headerlink" title="三、核心抽象与数据结构"></a>三、核心抽象与数据结构</h2><table>
+<thead>
+<tr>
+<th>抽象</th>
+<th>职责</th>
+<th>关键位置</th>
+<th>扩展方式</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>Agent</code> &#x2F; <code>AgentRegistry</code></td>
+<td>一次会话的运行句柄与注册表（<code>ctx.agents</code>）</td>
+<td><code>packages/core/agent/src/index.ts:207</code>、<code>runtime-types.ts</code></td>
+<td><code>setFactory</code> 换实现</td>
+</tr>
+<tr>
+<td><code>AgentLoop</code> &#x2F; <code>ReactLoopAgent</code></td>
+<td>默认循环：turn 与 step 驱动、请求准备、工具调度</td>
+<td><code>packages/core/agent-loop/src/index.ts:167</code>、<code>agent.ts:111</code></td>
+<td>监听 <code>agent/*</code> 事件</td>
+</tr>
+<tr>
+<td><code>Session</code> &#x2F; <code>SessionStore</code></td>
+<td>只追加的事件日志与内存存储</td>
+<td><code>packages/core/session/src/session.ts</code>、<code>core/session-store/src/index.ts</code></td>
+<td>扩展 <code>SessionEventMap</code></td>
+</tr>
+<tr>
+<td><code>SessionData</code></td>
+<td>会话数据视图</td>
+<td><code>packages/core/session-data/src/data.ts</code></td>
+<td>挂服务</td>
+</tr>
+<tr>
+<td><code>ToolsService</code> &#x2F; <code>ToolRegistry</code></td>
+<td>作用域化的工具注册表与执行管线（<code>ctx.tools</code>）</td>
+<td><code>packages/core/tools/src/index.ts:107</code>、<code>pipeline.ts</code></td>
+<td><code>register</code> 返回 disposer</td>
+</tr>
+<tr>
+<td><code>ToolStep</code></td>
+<td>一次 step 里模型可见的工具集合</td>
+<td><code>packages/core/tools/src/step.ts:15</code></td>
+<td>换 root registry</td>
+</tr>
+<tr>
+<td><code>SystemPrompt</code></td>
+<td>提示片段与工具 schema 的装配</td>
+<td><code>packages/core/system-prompt/src/index.ts</code></td>
+<td><code>section</code>、<code>variable</code>、<code>tools</code></td>
+</tr>
+<tr>
+<td><code>LlmRuntime</code></td>
+<td>厂商无关的 LLM 服务（<code>ctx.llm</code>）</td>
+<td><code>packages/llm/llm/src/index.ts:344</code></td>
+<td><code>registerAdapter</code></td>
+</tr>
+<tr>
+<td>接缝（seam）</td>
+<td>服务定义、服务提供者、消费者三个角色</td>
+<td><code>packages/shell</code>、<code>fs</code>、<code>sandbox</code>、<code>subprocess</code> 等</td>
+<td>新增提供者</td>
+</tr>
+<tr>
+<td><code>Scope</code></td>
+<td>把注册限制在某个 agent 内</td>
+<td><code>packages/core/scope/src/index.ts</code></td>
+<td>在 <code>agent.ctx</code> 内注册</td>
+</tr>
+</tbody></table>
+<p>接缝的三个角色值得展开：服务定义声明接口（例如 <code>ctx.shell</code>），服务提供者实现它（例如本地 bash 执行器、远程 SSH 执行器），消费者使用它（通常是面向模型的工具）。仓库规则要求扩展插件只依赖服务定义，不依赖具体提供者。所以把文件系统、shell、子进程指向同一个远程环境时，Bash、终端、LSP 会一起迁移，不需要为每个工具写分支。</p>
+<h3 id="三类事件"><a href="#三类事件" class="headerlink" title="三类事件"></a>三类事件</h3><ul>
+<li><strong>session 事件</strong>：持久化事实，追加到日志并通过 <code>session/event</code> 广播。需要”重载后还在”的事实就用它。</li>
+<li><strong>agent 事件</strong>（<code>agent/*</code>）：携带运行中的 Agent，用于观察或拦截在途工作。</li>
+<li><strong>能力事件</strong>（<code>fs/*</code>、<code>tools/*</code>、<code>telemetry/*</code>）：给接缝挂策略和适配器，不需要动主循环。</li>
+</ul>
+<h3 id="事件信封与格式版本"><a href="#事件信封与格式版本" class="headerlink" title="事件信封与格式版本"></a>事件信封与格式版本</h3><p><code>SessionEventMap</code> 在 <code>packages/core/session/src/types.ts:283</code>，通过声明合并扩展。事件信封是 <code>type</code>、<code>seq</code>、<code>time</code>、<code>data</code>，可选 <code>ignorable</code>。当前 <code>SESSION_FORMAT_VERSION</code> 是 4（同文件第 93 行）。未知事件类型默认 fail-closed，除非信封标了 <code>ignorable</code>。</p>
+<h2 id="四、一次执行的完整调用链"><a href="#四、一次执行的完整调用链" class="headerlink" title="四、一次执行的完整调用链"></a>四、一次执行的完整调用链</h2><p>turn 是”零个或多个 step”，step 是”一次模型请求加上它调用的工具”。下面的步骤对应 <code>packages/core/agent-loop/src/agent.ts</code> 里的 <code>ReactLoopAgent</code>。</p>
+<ol>
+<li>用户消息进入 <code>followup()</code>，唤醒驱动。</li>
+<li>追加 <code>turn/start</code>，从 inbox 认领输入，捕获本次 step 的 <code>ToolStep</code>，装配系统提示。</li>
+<li>触发 <code>agent/pre-step</code> 瀑布。监听器可以改写或拒绝；如果拒绝或首批为空，turn 不产生 step 就关闭。</li>
+<li>追加 <code>step/start</code>，准备请求：先过 <code>agent/request</code> 瀑布，再由 <code>ctx.llm.prepareCall</code> 绑定适配器。</li>
+<li>追加 <code>system/message</code>、<code>user/message</code>，按需追加 <code>request/header</code>、<code>request/context</code>，从日志派生并冻结模型历史（<code>deriveMessages</code>）。</li>
+<li>调用 <code>ctx.llm.stream</code>，同时发出 <code>agent/assistant-stream</code> 实时分片。</li>
+<li>触发 <code>agent/request-finish</code> 瀑布。监听器可以要求重试；不重试则追加 <code>assistant/message</code>，失败或被重试的尝试记为 <code>assistant/attempt</code>。</li>
+<li>调用 <code>ctx.tools.execute</code>：追加 <code>tool/call</code>，经过 <code>tools/pre-execute</code>、<code>tools/execute</code>、<code>tools/post-execute</code>，追加 <code>tool/result</code>。</li>
+<li>追加 <code>step/end</code>。如果还有欠着的工具结果或新的输入，认领后进入下一个 step。</li>
+<li>触发 <code>agent/turn-stopping</code>（串行），追加 <code>turn/end</code>。</li>
+</ol>
+<pre>
+<code class="mermaid">
+sequenceDiagram
+  participant U as 用户
+  participant A as ReactLoopAgent
+  participant S as Session 日志
+  participant L as ctx.llm
+  participant T as ctx.tools
+  U-&gt;&gt;A: followup(消息)
+  A-&gt;&gt;S: turn/start
+  A-&gt;&gt;A: agent/pre-step 瀑布
+  A-&gt;&gt;S: step/start
+  A-&gt;&gt;L: prepareCall → stream
+  L--&gt;&gt;A: StreamChunk
+  A-&gt;&gt;S: assistant/message
+  A-&gt;&gt;T: execute（pre → execute → post）
+  T-&gt;&gt;S: tool/call、tool/result
+  A-&gt;&gt;S: step/end
+  A-&gt;&gt;S: turn/end
+</code>
+</pre>
+
+
+<p>第 1、3、5、6、8、9、10 步写进日志，其余是实时扩展点。把”准备”和”提交”分开，是为了取消发生在准备阶段时，既不提交系统消息也不提交用户消息，日志不会留下半截状态。</p>
+<p>工具调用的调度也有讲究（据 <code>docs/agent-lifecycle.md</code>）：循环先按执行模式给待处理的调用分类，用有界的滚动池并发执行，结果按模型顺序提交；能否并行由工具定义的 <code>isConcurrencySafe</code> 决定。</p>
+<h3 id="异常分支"><a href="#异常分支" class="headerlink" title="异常分支"></a>异常分支</h3><ul>
+<li><strong>取消</strong>：<code>cancel()</code> 发出中止信号，先把认领的消息退回 inbox，再追加 <code>turn/end { kind: &#39;aborted&#39; }</code>。工具还没派发记 <code>ABORTED_BEFORE_DISPATCH</code>，已派发记 <code>ABORTED</code>。</li>
+<li><strong>重试</strong>：<code>agent/request-finish</code> 返回 <code>{ kind: &#39;retry&#39; }</code> 时，在同一个 step 内重新准备请求，不重复 pre-step 和用户消息。</li>
+<li><strong>失败</strong>：抛错时发 <code>agent/error</code>，追加 <code>turn/end { kind: &#39;error&#39; }</code>。失败的 step 由 <code>packages/core/session/src/repair.ts</code> 的 <code>ToolCallRecovery</code> 给没有应答的调用补上 <code>TOOL_OUTCOME_UNKNOWN</code> 或 <code>TOOL_NOT_STARTED</code>，保证日志自洽。</li>
+</ul>
+<h2 id="五、关键模块逐层拆解"><a href="#五、关键模块逐层拆解" class="headerlink" title="五、关键模块逐层拆解"></a>五、关键模块逐层拆解</h2><h3 id="5-1-配置加载与校验"><a href="#5-1-配置加载与校验" class="headerlink" title="5.1 配置加载与校验"></a>5.1 配置加载与校验</h3><p>插件配置用 Schemastery 声明：<code>static Config = z.object({...})</code>。行级字段（<code>id</code>、<code>name</code>、<code>config</code>、<code>disabled</code>、<code>group</code>、<code>inject</code>）由 <code>vendor/loader/src/config/utils.ts:119</code> 的 <code>validateOptions()</code> 校验，<code>config</code> 由 <code>vendor/cordis/src/fiber.ts</code> 的 <code>resolveConfig()</code> 校验，失败抛 <code>ValidationError</code>。</p>
+<p>“失败要响”的边界很清楚：patch 文件存在但解析不了、必选 <code>id</code> 缺失、根 Include 没激活，都直接 <code>StartupError</code>；其余情况只警告。<code>dsh-hmr</code> 默认在 base bundle 里挂载，监听 profile 和 patch 文件并调用 <code>reconcileProfile()</code>（<code>packages/boot/hmr/src/index.ts:937</code>）；headless、sdk、acp 这些 profile 关掉它，配置变更只在下次启动生效。</p>
+<p><code>plugin</code> 子命令把参数原样转给 profile 目录里的 pnpm，成功后按 <code>dsh.bundle</code> 声明重整 bundle 列表，所以插件管理本质上是在 profile 目录里做包管理。启动诊断会把失败原因写到 <code>$DSH_HOME/logs/startup-*.log</code>（权限 0600）。退出时先给 5 秒宽限做优雅关闭，SIGTERM 的退出码为 0，SIGINT 为 130，第二次信号立即强退。环境变量分层加载，bootstrap 专用变量不允许出现在应用层。</p>
+<h3 id="5-2-运行器：AgentLoop-与-turn-step"><a href="#5-2-运行器：AgentLoop-与-turn-step" class="headerlink" title="5.2 运行器：AgentLoop 与 turn&#x2F;step"></a>5.2 运行器：AgentLoop 与 turn&#x2F;step</h3><p><code>AgentLoop</code>（<code>packages/core/agent-loop/src/index.ts:167</code>）是服务类，向 <code>ctx.agents</code> 注册工厂。真正的循环在 <code>ReactLoopAgent</code>，它把”准备请求”和”提交到日志”分成两个阶段，中间用 <code>prepareCall</code> 绑定适配器。</p>
+<p>inbox 是一个投影（<code>packages/core/agent-loop/src/inbox.ts</code>），负责排队、认领和退回。<code>core/scope</code> 让注册沿父链向下继承、事件沿父链向上投递，于是一个工具可以只对某个 agent 可见，dispose 时回滚。</p>
+<p><code>Agent</code> 接口本身很薄：标识、<code>session</code>、<code>model</code>、<code>inbox</code>、<code>status</code>、<code>ctx</code>，加上 <code>followup</code>、<code>steer</code>、<code>inject</code>、<code>wake</code>、<code>cancel</code>、<code>whenIdle</code>、<code>runMaintenance</code> 几个动作。<code>AgentLoop</code> 初始化失败会回滚，启动时串行等待 <code>agent/created</code> 监听器，关闭时取消并排空在跑的 Agent。<code>withInitiator</code> 给进程内调用做归因，子代理树靠它找到”是谁发起的”。</p>
+<h3 id="5-3-模型调用与适配层"><a href="#5-3-模型调用与适配层" class="headerlink" title="5.3 模型调用与适配层"></a>5.3 模型调用与适配层</h3><p><code>ctx.llm</code> 的服务类是 <code>LlmRuntime</code>（<code>packages/llm/llm/src/index.ts:344</code>），主要方法是第 963 行的 <code>prepareCall()</code> 和第 1184 行的 <code>stream()</code>。适配器只需要实现 <code>stream</code>，请求构造和协议细节都归适配器。</p>
+<p>以 <code>llm-deepseek</code> 为例：<code>serialize()</code> 组装请求体，把 reasoning effort 映射成请求字段，POST 到 <code>{baseURL}/v1/messages</code>，再用 <code>parseSse</code> 和 <code>translate</code> 把 SSE 事件转成中立的 <code>StreamChunk</code>，最后用 <code>usage</code> 和 <code>finish</code> 收尾。错误映射在 <code>transport.ts</code>：401 和 403 归 AUTH，402 归 QUOTA，429 归 RATE_LIMIT，5xx 归 SERVER。</p>
+<p>重试不放在适配器里，而是 <code>llm-retry</code> 插件监听 <code>agent/request-finish</code>（<code>packages/llm/llm-retry/src/index.ts:243</code>）：默认 5 次、500ms 起指数退避、封顶 10s、带抖动，只重试命中白名单的错误码，计数在 <code>step/start</code> 和 <code>turn/end</code> 清零。</p>
+<p><code>token-meter</code> 通过回放日志估算 token 压力，不发模型调用，所以结果是确定的。</p>
+<p>另一个适配器 <code>llm-pi-ai</code> 把请求委托给第三方库 <code>@earendil-works/pi-ai</code>：<code>toPiContext</code> 转换历史，调用库的流式接口，再把结果转回 <code>StreamChunk</code>；库自带的重试被关掉，统一由 <code>llm-retry</code> 负责。<code>deepseek-llm-api-extensions</code> 让插件给官方请求追加顶层字段和 <code>x-deepseek-harness-*</code> 头，而不用改适配器：适配器发请求前合并，收到 2xx 后统一确认。辅助任务（例如生成会话标题）通过 <code>auxiliary-model</code> 选模型，再走同一个 <code>prepareCall</code>。</p>
+<p>这一层的边界值得说清楚：Harness 自身不含推理服务。适配器通过 HTTP 和 SSE 访问模型 API；API key 版和账号登录版的 DeepSeek 插件，差别只在凭据和模型目录。provider 路由、模型目录、<code>StreamChunk</code>、重试策略是 Harness 自己的概念。</p>
+<h3 id="5-4-工具、插件与扩展机制"><a href="#5-4-工具、插件与扩展机制" class="headerlink" title="5.4 工具、插件与扩展机制"></a>5.4 工具、插件与扩展机制</h3><p>工具用 <code>defineTool()</code> 定义（<code>packages/core/tools/src/schema.ts:559</code>），声明 <code>parameters</code>、<code>output</code> 和 <code>execute</code>，再用 <code>ctx.tools.register()</code> 注册，返回值就是 disposer。执行管线在 <code>packages/core/tools/src/pipeline.ts</code>，三个阶段对应三个瀑布：</p>
+<ul>
+<li><code>prepare()</code>（第 305 行）：快照参数，触发 <code>tools/pre-execute</code>，处理审批和 guard。</li>
+<li><code>dispatch()</code>（第 416 行）：触发 <code>tools/execute</code>，包裹真正的工具体。</li>
+<li><code>complete()</code>（第 466 行）：投影内容，触发 <code>tools/post-execute</code>，发出 <code>tools/result</code>。</li>
+</ul>
+<p>插件有两种形态：函数式具名导出 <code>name</code>、<code>inject</code>、<code>Config</code>、<code>apply</code>；服务类用 default export 继承 <code>Service</code>。混用会让 Loader 丢掉函数插件的命名空间，仓库里有一条 <code>verify-plugin-entry-exports</code> 专门守这个形状。</p>
+<p>底层的 Cordis 提供的是插件、上下文、服务、事件和 fiber。<code>ctx.effect()</code> 把一次注册变成可回滚的效果，fiber 是插件的生命周期单元，卸载插件会逆序撤销它注册的一切；Loader 负责按配置把插件挂到树上，并校验行级字段。</p>
+<p>其余扩展点：</p>
+<ul>
+<li><strong>Agent preset</strong>：在 <code>cordis.yml</code> 里写一行 <code>@deepseek-ai/dsh-agent-preset</code>，<code>config.plugins</code> 列出这次会话要挂的插件。</li>
+<li><strong>MCP</strong>：<code>mcp-client</code> 每个实例连一台服务器，<code>syncTools</code> 先 <code>listTools</code> 建下一代，再整体换注册；工具名是 <code>mcp__&lt;server&gt;__&lt;raw&gt;</code>（<code>packages/mcp/mcp-client/src/tools.ts:148</code>）。</li>
+<li><strong>技能</strong>：<code>ctx.skills</code> 是分层 provider registry，<code>tool-skill</code> 把技能内容渲染成 <code>&lt;skill_content&gt;</code> 交给模型。</li>
+<li><strong>子代理</strong>：<code>SubagentProvider</code>（<code>packages/subagent/subagent/src/types.ts:281</code>）定义 <code>inheritsParentContext</code> 等能力，进程内 spawn 和 fork 是两个后端，进程外的 SDK 后端自己实现 <code>start()</code>。</li>
+</ul>
+<p>工具定义里还有几个影响调度的字段：<code>isConcurrencySafe</code> 决定能否并行，<code>timeoutMs</code> 给超时策略用，<code>output.render</code> 负责把结果渲染成模型可读的文本。注册表提供 <code>restrict</code> 和 <code>guard</code> 两个入口，前者收窄可见范围，后者挂执行前的检查。</p>
+<p>工具注册表的 root 可以替换：<code>tool-registry-native</code> 把全部工具直接暴露给模型；<code>tool-registry-ptc</code> 只暴露一个 <code>run_code</code>，其余工具变成程序内的绑定，模型直接调用未暴露的工具会在执行前被判为 <code>UNKNOWN_TOOL</code>，同时额外注入两段提示说明这种模式。</p>
+<h3 id="5-5-结果收集、日志、指标与可观测性"><a href="#5-5-结果收集、日志、指标与可观测性" class="headerlink" title="5.5 结果收集、日志、指标与可观测性"></a>5.5 结果收集、日志、指标与可观测性</h3><p>会话日志是模型上下文的唯一来源。<code>Session.append</code>（<code>packages/core/session-store/src/index.ts:367</code>）校验、落库、同步发 <code>session/event</code>；<code>deriveMessages()</code>（同文件第 583 行）沿 surface 节点增量派生模型历史。</p>
+<p>仓库里有一条硬规则：模型可见即入库。任何进入模型请求的内容都必须能从日志重建；插件如果改了已有消息的内容，要注册纯函数的消息投影，离线读取器也要显式提供同样的定义。这条规则让回放、压缩和审计看到的是同一份事实。</p>
+<p>持久化在 <code>packages/session/</code>：<code>ctx.sessionPersistence</code>（<code>session-persistence/src/index.ts:229</code>）定义 <code>create</code>、<code>open</code>、<code>flush</code>、<code>stat</code>、<code>list</code>，默认后端是 JSONL，每个会话一个目录，文件按代命名 <code>session[.vN].jsonl[.zstd]</code>，另有 <code>session.lock</code> 写锁。SQLite 后端每事件一行，用触发器禁止删除事件和修改信封。格式迁移是相邻的 <code>vN → vN+1</code> 包，由 <code>session-format/src/chain.ts:41</code> 编译成链；新代用 <code>link()</code> 独占发布，遇到 <code>EEXIST</code> 就放弃，所以已提交的代永远不会被改写。</p>
+<p>派生视图走投影接缝 <code>ctx.sessionProjections</code>（<code>packages/session/session-projection/src/index.ts:294</code>）：注册单元提供 <code>init</code> 和纯同步的 <code>apply(state, event)</code>，读取时取一致切面。工具结果过大时，<code>spill-policy</code> 在 <code>tools/post-execute</code> 里把全文存到旁路，返回”头、省略号、尾”加一句提示。</p>
+<p>遥测走 <code>packages/telemetry/otel</code> 的两个通道，默认只允许 <code>FEEDBACK_ONLY</code>，<code>FULL</code> 被拒绝，单次请求上限 4 MB。调试运行中的 Host 用 <code>packages/experimental/inspector</code>：它在 Worker 侧把观测记录翻译成 CDP 域，Chrome DevTools 可以直接连上来。</p>
+<p>四个相邻迁移各自只做一件事：v0 到 v1 冻结解码加有限归一，v1 到 v2 把流式分片嵌进消息，v2 到 v3 把系统提示提升为消息并规范信封，v3 到 v4 提升工具结果的来源信息。迁移链只接受相邻的边，缺边或重复都会抛错。</p>
+<p>投影缓存存放在 storage 的 <code>session_projcache</code> 域，写入点是会话创建、<code>turn/end</code> 和销毁，带计数和间隔节流，并且先刷日志再写缓存。附件按内容寻址：ID 是 <code>sha256:&lt;hex&gt;</code>，对象放在 <code>DSH_HOME/attachments/v1/objects/</code> 下，发布用 <code>link()</code> 独占，重复内容靠摘要去重。全文检索由 SQLite FTS5 提供，持久表加临时表，查询整体加引号当作短语。</p>
+<h3 id="5-6-错误处理、重试、超时、并发与资源管理"><a href="#5-6-错误处理、重试、超时、并发与资源管理" class="headerlink" title="5.6 错误处理、重试、超时、并发与资源管理"></a>5.6 错误处理、重试、超时、并发与资源管理</h3><p>以一次 bash 调用为例，分层是这样的：</p>
+<ol>
+<li><code>ctx.tools.execute()</code> 进入管线，<code>tools/pre-execute</code> 可以拒绝或要求审批。</li>
+<li>bash 工具体解析沙箱策略，必要时请求升级审批，收集环境变量，调用 <code>ctx.shell.resolve(request)</code> 得到 <code>ShellExecSpec</code>，再 <code>ctx.shell.execute(spec)</code>。</li>
+<li>本地执行器 <code>executeArgv</code>（<code>packages/shell/bash-local/src/index.ts:206</code>）融合超时与取消，交给 <code>ctx.subprocess.spawn</code>（<code>packages/subprocess/subprocess-local/src/index.ts:210</code>）。</li>
+<li>沙箱执行器先 <code>ctx.sandbox.confine()</code> 包装 argv，再走同一条路径。</li>
+<li>子进程层按平台选择进程范围：Windows 用 Job Object，Linux 用 <code>systemd-run --user --scope</code>，macOS 退回 detached 进程组。</li>
+</ol>
+<p>这里有一个贯穿全仓的设计：request 与 spec 分离。<code>ShellExecRequest</code> 的字段可以省略，<code>ShellExecSpec</code> 全部必填（<code>packages/shell/shell/src/types.ts:72</code> 和 <code>:122</code>）；默认值和封顶只发生在 <code>resolve()</code>，<code>execute()</code> 不再兜底。这样”默认值是什么”只有一个答案，测试也不用为每个调用方重复准备。</p>
+<p>沙箱策略由 <code>ctx.sandboxPolicy.resolve()</code>（<code>packages/sandbox/sandbox-policy/src/index.ts:225</code>）决定，优先级是显式 mode、父执行令牌升级、session 事件、部署默认，默认 <code>read-only</code>。后端按平台选链：Linux 是 bwrap 或 Landlock，macOS 是 Seatbelt，Windows 是 ACL 受限令牌。沙箱不可用时直接拒绝执行，宁可误报也不放行。Windows ACL 后端自述完整度是 <code>partial</code>：硬链接别名和读隔离没有覆盖。</p>
+<p>审批接缝 <code>ctx.approval.request()</code> 返回 <code>allowed-once</code>、<code>rejected</code>、<code>cancelled</code>、<code>unavailable</code> 四种结果。权限预设就是 <code>{ sandbox, approval }</code> 的组合，切换预设时写三个 session 事件。</p>
+<p>超时有两层：<code>timeout-policy</code> 插件在 <code>tools/execute</code> 瀑布里包一个 deadline（<code>packages/guard/timeout-policy/src/index.ts:56</code>），执行器自己还有一层。后台作业由 <code>ctx.jobs</code> 管理，每个 owner 并发上限 10，前台等待超时后可以转成后台。</p>
+<p>PTC 运行时把”状态保留”做成了值拷贝：<code>packages/ptc-runtime/ptc-runtime-node/src/evaluator/scoped-repl.ts</code> 用 acorn 扫描顶层声明，给每个程序生成一个函数，上一个程序的绑定通过 getter 读出，下一个程序按值拷贝，第 263 行 <code>runInContext</code>。</p>
+<p>沙箱后端包装 argv 的方式是 <code>[runner, profile…, &#39;--&#39;, 原 argv]</code>。bwrap 的典型参数是 <code>--ro-bind / / --dev /dev --unshare-pid --proc /proc --die-with-parent</code>，再按写权限逐个 <code>--bind</code>；Seatbelt 生成一段 SBPL 策略；Windows ACL 用一个 Node 运行器在受限令牌下启动子进程。子进程终止顺序是先 TERM、等宽限期、再 KILL；服务销毁时会终止并等待子进程退出，<code>process.on(&#39;exit&#39;)</code> 里同步强杀兜底。</p>
+<h3 id="5-7-测试与调试支持"><a href="#5-7-测试与调试支持" class="headerlink" title="5.7 测试与调试支持"></a>5.7 测试与调试支持</h3><p>测试分六层，各有一个 vitest 配置：</p>
+<table>
+<thead>
+<tr>
+<th>层</th>
+<th>命令</th>
+<th>范围</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>单元</td>
+<td><code>pnpm run test</code></td>
+<td><code>packages/*/*/tests/**/*.spec.ts</code></td>
+</tr>
+<tr>
+<td>覆盖率门禁</td>
+<td><code>pnpm run test:coverage</code></td>
+<td>逐文件 100%</td>
+</tr>
+<tr>
+<td>真实 API e2e</td>
+<td><code>pnpm run test:e2e</code></td>
+<td>无 key 自动跳过</td>
+</tr>
+<tr>
+<td>录制回放</td>
+<td><code>pnpm run test:snapshot</code></td>
+<td><code>snapshots/**</code></td>
+</tr>
+<tr>
+<td>owner-local 期望</td>
+<td><code>pnpm run test:expected</code></td>
+<td><code>*.expected.e2e.ts</code></td>
+</tr>
+<tr>
+<td>Web</td>
+<td><code>pnpm run test:web</code></td>
+<td><code>apps/web/tests/**</code></td>
+</tr>
+</tbody></table>
+<p>核心机制是”无 key 的录制回放”：<code>snapshots/</code> 里的 session JSONL 既是回放输入也是期望输出；<code>llm-replay</code> 从 assistant 事件展开每次调用的分片（<code>packages/test-support/llm-replay/src/index.ts:468</code> 的 <code>deriveReplayScript</code>），回放时零写入，少跑一次就硬失败。<code>llm-mock-server</code> 能脚本化 24 种故障（<code>packages/test-support/llm-mock-server/src/index.ts:16</code>），包括连接重置、半途断开、429、上下文溢出。</p>
+<p>门禁由 <code>scripts/run-gates.ts</code> 的 24 个聚合模式调度（<code>Mode</code> 定义在第 21 行），单个检查是近百个 <code>verify-*.ts</code>：比如禁止新增 <code>as unknown</code>、空 catch 必须命名错误、每个导出都要 JSDoc、实验包不得进入默认安装。</p>
+<p><code>test-support</code> 里还有几个配套件：<code>agent-loop-testkit</code> 提供前置挂载和生产循环驱动，<code>tool-testkit</code> 提供工具夹具，<code>loader-smoke</code> 用真实 Loader 做无 key 的入口冒烟，<code>remote-mock</code> 模拟远程流量。快照在比较前会做归一化（<code>packages/test-support/session-snapshot/src/normalize.ts:471</code>）：剥掉序号和时间，把工作目录、身份、系统提示换成占位符，这样用例不依赖机器环境。<code>DSH_SNAPSHOT=record</code> 调真实模型写回夹具，<code>refresh</code> 是无 key 重放并更新期望。覆盖率按分区和分片跑完再合并判阈值。</p>
+<p>真实 API 的 e2e 用例在检测到没有 key 时自动跳过，所以本地跑单元测试不会因为缺密钥而失败。</p>
+<h2 id="六、扩展与二次开发"><a href="#六、扩展与二次开发" class="headerlink" title="六、扩展与二次开发"></a>六、扩展与二次开发</h2><p>下面三个例子都基于真实接口（commit <code>29eacede</code>），但省略了 import 和类型细节，需按实际环境验证。</p>
+<p>新增一个工具：</p>
+<figure class="highlight ts"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment">// 示意：基于 defineTool 与 ctx.tools.register</span></span><br><span class="line"><span class="keyword">const</span> ping = <span class="title function_">defineTool</span>(&#123;</span><br><span class="line">  <span class="attr">name</span>: <span class="string">&#x27;ping_host&#x27;</span>,</span><br><span class="line">  <span class="attr">description</span>: <span class="string">&#x27;对目标主机执行一次 ping，返回是否可达。&#x27;</span>,</span><br><span class="line">  <span class="attr">parameters</span>: &#123; <span class="attr">type</span>: <span class="string">&#x27;object&#x27;</span>, <span class="attr">properties</span>: &#123; <span class="attr">host</span>: &#123; <span class="attr">type</span>: <span class="string">&#x27;string&#x27;</span> &#125; &#125;, <span class="attr">required</span>: [<span class="string">&#x27;host&#x27;</span>] &#125;,</span><br><span class="line">  <span class="attr">execute</span>: <span class="keyword">async</span> (&#123; host &#125;) =&gt; (&#123; <span class="attr">reachable</span>: <span class="literal">true</span>, host &#125;),</span><br><span class="line">&#125;);</span><br><span class="line">ctx.<span class="property">tools</span>.<span class="title function_">register</span>(ping); <span class="comment">// 返回 disposer</span></span><br></pre></td></tr></table></figure>
+
+<p>它出现在调用链的第 8 步：模型发出 <code>tool/call</code> 后，管线按 schema 校验参数，再调用这里的 <code>execute</code>。<code>register</code> 返回 disposer，所以插件卸载时工具自动消失，不需要额外的清理代码。</p>
+<p>新增一个插件（函数式）：</p>
+<figure class="highlight ts"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment">// 示意：函数式插件的四个具名导出</span></span><br><span class="line"><span class="keyword">export</span> <span class="keyword">const</span> name = <span class="string">&#x27;my-plugin&#x27;</span>;</span><br><span class="line"><span class="keyword">export</span> <span class="keyword">const</span> inject = [<span class="string">&#x27;tools&#x27;</span>];</span><br><span class="line"><span class="keyword">export</span> <span class="keyword">function</span> <span class="title function_">apply</span>(<span class="params">ctx</span>) &#123;</span><br><span class="line">  ctx.<span class="title function_">effect</span>(<span class="function">() =&gt;</span> ctx.<span class="property">tools</span>.<span class="title function_">register</span>(ping));</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<p><code>ctx.effect()</code> 立即执行并收集 disposer，fiber 卸载时逆序回滚。函数式和服务类两种形态不能混用，否则 Loader 会丢掉函数插件的命名空间。</p>
+<p>新增一个模型适配器：实现 <code>LlmAdapter</code> 的 <code>stream</code>，在插件里调用 <code>ctx.llm.registerAdapter()</code>。新增一个配置项：在插件的 <code>static Config</code> 里加字段，仓库规则明确要求部署相关的可调项必须是 Config 字段，常量或测试钩子不算可配置。</p>
+<p>新增包和工具还要过几道门禁：入口导出形状、工具目录（<code>gen-tool-catalog --check</code>）、README 契约（必须写 Model Experience 和已知限制）、JSDoc。</p>
+<p>架构文档里有一张”新行为放哪里”的表：加模型提供方注册到 <code>ctx.llm</code>；加面向模型的能力注册到 <code>ctx.tools</code>；给某个会话换能力集合用 agent preset；拦截请求、工具或 turn 用对应的 <code>agent/*</code>、<code>tools/*</code> 事件；新增持久化后端实现 <code>SessionPersistence</code>。原则是新行为挂在已文档化的扩展点上，改主循环要同步更新架构文档。</p>
+<h2 id="七、工程质量与设计取舍"><a href="#七、工程质量与设计取舍" class="headerlink" title="七、工程质量与设计取舍"></a>七、工程质量与设计取舍</h2><ul>
+<li><strong>并发模型</strong>：单线程事件循环加子进程。真正的并发在进程边界上，进程范围由平台原语保证。这样做的代价是跨进程通信和 teardown 复杂，收益是崩溃隔离。</li>
+<li><strong>隔离性</strong>：沙箱不可用就拒绝执行。文件写入靠 staging 加 rename 和版本 CAS，没有文件锁，TOCTOU 窗口被缩小但没有消除。</li>
+<li><strong>可测试性</strong>：只 mock 模型、网络和时钟，其余走真实路径。逐文件 100% 覆盖率让未覆盖代码优先被当作死代码删掉。</li>
+<li><strong>可观测性</strong>：实时分片走 <code>agent/assistant-stream</code>，持久结果走 session 事件。UI 增量用前者，回放用后者。</li>
+<li><strong>安全性</strong>：审批、沙箱、权限预设三层叠加，遥测默认不外发。</li>
+<li><strong>性能</strong>：JSONL 每个会话一个文件，fork 会复制整段；SQLite 后端用 Segment 共享 fork 前缀。投影缓存按 <code>turn/end</code> 和间隔节流写入。</li>
+</ul>
+<p>值得注意的取舍和风险：</p>
+<ul>
+<li>沙箱拒绝识别依赖各后端的 stderr 字符串签名，命令自带相同文本时会误判。</li>
+<li>jobs 的并发上限和 ring 容量是常量，和仓库自己”不硬编码可调项”的规则有张力。</li>
+<li>bash 和 pwsh 两套沙箱执行器几乎是逐行镜像（推断），一致性靠人工维持。</li>
+<li>Windows ACL 沙箱的 <code>partial</code> 是自述：硬链接别名和读隔离没有覆盖。</li>
+<li>文件沙箱的路径检查只在进程内复查，TOCTOU 窗口被缩小但没有消除。</li>
+<li>PTC 运行时的”状态保留”是值拷贝，不是引用共享；策略变化会销毁进程并发 <code>state-lost</code> 事件。</li>
+<li>门禁把可机械检查的规则写成脚本，而不是只写在文档里；连常设文档的篇幅都有预算，超出上限会被 <code>verify-doc-budgets</code> 拒绝。</li>
+<li>这些取舍大多不是缺陷，而是”失败关闭”和”可用性”之间反复权衡的结果。</li>
+</ul>
+<h2 id="八、源码阅读方法总结"><a href="#八、源码阅读方法总结" class="headerlink" title="八、源码阅读方法总结"></a>八、源码阅读方法总结</h2><ol>
+<li><strong>先看地图</strong>：<code>packages/README.md</code> 找到包组，再到具体包的 README。每个包的 README 都按统一契约写：用途、配置、扩展点、Model Experience、已知限制。</li>
+<li><strong>从入口追调用链</strong>：<code>apps/cli/src/bin.ts</code> 到 <code>profile-boot.ts</code> 再到 <code>app-boot</code> 的 <code>boot()</code>；运行期从 <code>ReactLoopAgent.followup()</code> 追到 <code>ctx.tools.execute()</code>。用 <code>dsh --profile web --dump-config</code> 确认这台机器实际挂了什么。</li>
+<li><strong>用事件做横切</strong>：想知道”谁在什么时候被调用”，搜 <code>ctx.on(&#39;agent/</code>、<code>ctx.on(&#39;tools/</code>、<code>ctx.on(&#39;session/</code>。三类事件把扩展点标得很清楚。</li>
+<li><strong>验证理解</strong>：跑 <code>pnpm run test:snapshot -t &lt;name&gt;</code> 看回放；在源码树里 <code>pnpm dsh --profile headless &quot;task&quot;</code> 跑一次最小任务；改一行再跑对应的 <code>verify-*</code>。</li>
+<li><strong>读文档的顺序</strong>：<code>docs/architecture.md</code>、<code>docs/subsystems/</code> 对应页、包 README、源码。文档负责”当前状态”，决策理由在 <code>.agents/notes/</code>。</li>
+<li><strong>用测试验证理解</strong>：<code>packages/*/*/tests/</code> 下的用例按行为命名，读一个用例比读实现更快知道这个包”应该”做什么；<code>snapshots/</code> 里的快照用例直接给出模型可见的最终形态。</li>
+</ol>
+<h2 id="九、局限、风险与结论"><a href="#九、局限、风险与结论" class="headerlink" title="九、局限、风险与结论"></a>九、局限、风险与结论</h2><h3 id="当前版本的限制"><a href="#当前版本的限制" class="headerlink" title="当前版本的限制"></a>当前版本的限制</h3><ul>
+<li>项目处于开发者预览阶段，公开 API 标为 pre-stable，README 明确说会有破坏兼容性的变更。</li>
+<li>代码量大：57 个分组、400 多个包，全量阅读不现实，必须按包组切入。</li>
+<li>文档和代码偶有不同步：JSONL 后端 README 的目录树仍把 v3 标为当前，代码里已经是 v4。</li>
+<li>平台覆盖不均：macOS 没有 Job Object 或 systemd scope 的等价物；Windows ACL 沙箱自述为 <code>partial</code>。</li>
+<li>一些数值是常量而非配置，例如 jobs 的并发上限。</li>
+<li>会话格式升级是单向的：相邻迁移只追加新代，不提供降级或回退，升级前要确认下游读取方都支持。</li>
+</ul>
+<h3 id="本文没有覆盖的"><a href="#本文没有覆盖的" class="headerlink" title="本文没有覆盖的"></a>本文没有覆盖的</h3><ul>
+<li><code>packages/client</code> 下 84 个 UI 包的细节，以及 <code>packages/experimental</code> 的 80 个实验包。</li>
+<li><code>native/</code>、<code>python/</code> SDK、<code>benchmarks/</code> 的实现。</li>
+<li>Typert 生成器、API 抽取器的内部算法。</li>
+</ul>
+<h3 id="结论"><a href="#结论" class="headerlink" title="结论"></a>结论</h3><p>dsh 的设计价值不在于”又一套 Agent 框架”，而在于它把三件事做成了硬约束：扩展只能通过插件和事件，状态只能通过事件日志，危险操作只能通过沙箱和审批。这三条约束让”换模型、换 shell、换存储”都变成配置问题，也让每一次执行都可以回放和审计。代价是入门成本高、门禁重、代码量巨大。对需要长期演进的 Agent 产品来说，这套取舍是值得的；对一次性脚本来说，它太重了。</p>
+<h2 id="附录-A：源码引用列表"><a href="#附录-A：源码引用列表" class="headerlink" title="附录 A：源码引用列表"></a>附录 A：源码引用列表</h2><ul>
+<li>入口与启动：<code>apps/cli/src/bin.ts:26</code>、<code>apps/cli/src/args.ts:146</code>、<code>apps/cli/src/profile-boot.ts:281</code>、<code>packages/boot/app-boot/src/index.ts:1356</code>、<code>packages/boot/app-boot/src/profile.ts:819</code>、<code>packages/boot/hmr/src/index.ts:937</code></li>
+<li>核心：<code>packages/core/agent/src/index.ts:207</code>、<code>packages/core/agent-loop/src/index.ts:167</code>、<code>packages/core/agent-loop/src/agent.ts:111</code>、<code>packages/core/agent-loop/src/inbox.ts</code>、<code>packages/core/session/src/types.ts:283</code>、<code>packages/core/session-store/src/index.ts:367</code> 与 <code>:583</code>、<code>packages/core/tools/src/index.ts:107</code>、<code>packages/core/tools/src/schema.ts:559</code>、<code>packages/core/tools/src/pipeline.ts:305</code>、<code>:416</code>、<code>:466</code></li>
+<li>LLM：<code>packages/llm/llm/src/index.ts:344</code>、<code>:963</code>、<code>:1184</code>、<code>packages/llm/llm-deepseek/src/adapter.ts</code>、<code>packages/llm/llm-retry/src/index.ts:243</code></li>
+<li>持久化：<code>packages/session/session-persistence/src/index.ts:229</code>、<code>packages/session/session-format/src/chain.ts:41</code>、<code>packages/session/session-projection/src/index.ts:294</code>、<code>packages/spill/spill-policy/src/index.ts</code></li>
+<li>执行与隔离：<code>packages/shell/shell/src/types.ts:72</code> 与 <code>:122</code>、<code>packages/shell/bash-local/src/index.ts:206</code>、<code>packages/subprocess/subprocess-local/src/index.ts:210</code>、<code>packages/sandbox/sandbox-policy/src/index.ts:225</code>、<code>packages/interaction/user-approval/src/types.ts</code>、<code>packages/jobs/jobs-local/src/index.ts</code></li>
+<li>扩展：<code>vendor/cordis/src/fiber.ts:479</code>、<code>vendor/loader/src/config/utils.ts:119</code>、<code>packages/mcp/mcp-client/src/tools.ts:148</code>、<code>packages/subagent/subagent/src/types.ts:281</code></li>
+<li>测试与可观测性：<code>vitest.config.ts:14</code>、<code>scripts/run-gates.ts:21</code>、<code>packages/test-support/llm-replay/src/index.ts:468</code>、<code>packages/test-support/llm-mock-server/src/index.ts:16</code>、<code>packages/telemetry/otel/src/session-log.ts:12</code>、<code>packages/experimental/inspector/src/worker/bridge/hub.ts:78</code></li>
+<li>宿主与客户端：<code>packages/host/webserver/src/index.ts:849</code>、<code>packages/client/web/src/boot.ts:59</code>、<code>packages/typert/protocol/src/index.ts:296</code>、<code>packages/api/gateway/src/index.ts:408</code>、<code>packages/client/ui-slots/src/client/index.ts:26</code>、<code>packages/sdk/protocol/src/transport.ts:65</code></li>
+</ul>
+<h2 id="附录-B：待确认问题清单"><a href="#附录-B：待确认问题清单" class="headerlink" title="附录 B：待确认问题清单"></a>附录 B：待确认问题清单</h2><ul>
+<li>DeepSeek 官方 API 是否正式兼容 Anthropic Messages 协议：仓库只能证明适配器这样发请求。</li>
+<li>跨适配器统一的 reasoning effort 词汇：llm 包的 README 称”尚未决定”。</li>
+<li><code>app-boot</code> 里的 <code>reconcileProfilePlugins()</code> 在 plugin-manager 下没有找到调用点。</li>
+<li><code>dsh web</code> 到 <code>bundle/web-app</code> 的装配文件没有逐行核对。</li>
+<li>JSONL 后端 README 把 v3 标为当前，与代码的 v4 不一致，是否文档滞后未确认。</li>
+<li>macOS 是否计划补上进程范围原语；Windows ACL 常驻的 workspace ACE 是否有清理策略。</li>
+</ul>
+
+    </div>
+
+    
+    
+    
+
+    <footer class="post-footer">
+          
+
+<div class="post-copyright">
+<ul>
+  <li class="post-copyright-author">
+      <strong>本文作者： </strong>Fei
+  </li>
+  <li class="post-copyright-link">
+      <strong>本文链接：</strong>
+      <a href="https://fei-cn-xie.github.io/2026/12/31/2026-12-31-Thu-T-DeepSeekHarness%E6%BA%90%E7%A0%81%E9%98%85%E8%AF%BB/" title="DeepSeek Harness 源码阅读">https://fei-cn-xie.github.io/2026/12/31/2026-12-31-Thu-T-DeepSeekHarness源码阅读/</a>
+  </li>
+  <li class="post-copyright-license">
+      <strong>版权声明： </strong>本博客所有文章除特别声明外，均采用 <a href="https://creativecommons.org/licenses/by-nc-nd/4.0/deed.zh" rel="noopener" target="_blank"><i class="fab fa-fw fa-creative-commons"></i>BY-NC-ND</a> 许可协议。转载请注明出处！
+  </li>
+</ul>
+</div>
+
+          <div class="post-tags">
+              <a href="/tags/Tech/" rel="tag"># Tech</a>
+              <a href="/tags/Agent/" rel="tag"># Agent</a>
+              <a href="/tags/agent/" rel="tag"># agent</a>
+              <a href="/tags/LLM/" rel="tag"># LLM</a>
+              <a href="/tags/DeepSeek/" rel="tag"># DeepSeek</a>
+              <a href="/tags/Harness/" rel="tag"># Harness</a>
+              <a href="/tags/%E6%BA%90%E7%A0%81%E9%98%85%E8%AF%BB/" rel="tag"># 源码阅读</a>
+              <a href="/tags/Cordis/" rel="tag"># Cordis</a>
+              <a href="/tags/TypeScript/" rel="tag"># TypeScript</a>
+          </div>
+
+        
+
+          <div class="post-nav">
+            <div class="post-nav-item">
+                <a href="/2026/06/14/2026-06-14-Sun-T-MCP%E6%90%AD%E5%BB%BA%E4%B8%8E%E4%BD%BF%E7%94%A8%E6%8C%87%E5%8C%97/" rel="prev" title="MCP 搭建与使用指北">
+                  <i class="fa fa-angle-left"></i> MCP 搭建与使用指北
+                </a>
+            </div>
+            <div class="post-nav-item">
+            </div>
+          </div>
+    </footer>
+  </article>
+</div>
+
+
+
+
+
+
+    <div class="comments utterances-container"></div>
+</div>
+  </main>
+
+  <footer class="footer">
+    <div class="footer-inner">
+
+  <div class="copyright">
+    &copy; 2020 – 
+    <span itemprop="copyrightYear">2025</span>
+    <span class="with-love">
+      <i class="fa fa-heart"></i>
+    </span>
+    <span class="author" itemprop="copyrightHolder">Fei</span>
+  </div>
+<div class="busuanzi-count">
+    <span class="post-meta-item" id="busuanzi_container_site_uv">
+      <span class="post-meta-item-icon">
+        <i class="fa fa-user"></i>
+      </span>
+      <span class="site-uv" title="总访客量">
+        <span id="busuanzi_value_site_uv"></span>
+      </span>
+    </span>
+    <span class="post-meta-item" id="busuanzi_container_site_pv">
+      <span class="post-meta-item-icon">
+        <i class="fa fa-eye"></i>
+      </span>
+      <span class="site-pv" title="总访问量">
+        <span id="busuanzi_value_site_pv"></span>
+      </span>
+    </span>
+</div>
+  <div class="powered-by">由 <a href="https://hexo.io/" rel="noopener" target="_blank">Hexo</a> & <a href="https://theme-next.js.org/" rel="noopener" target="_blank">NexT.Gemini</a> 强力驱动
+  </div>
+
+    </div>
+  </footer>
+
+  
+  <div class="toggle sidebar-toggle" role="button">
+    <span class="toggle-line"></span>
+    <span class="toggle-line"></span>
+    <span class="toggle-line"></span>
+  </div>
+  <div class="sidebar-dimmer"></div>
+  <div class="reading-progress-bar"></div>
+
+  <a href="https://github.com/fei-cn-xie" class="github-corner" title="在 GitHub 上关注我" aria-label="在 GitHub 上关注我" rel="noopener" target="_blank"><svg width="80" height="80" viewBox="0 0 250 250" aria-hidden="true"><path d="M0,0 L115,115 L130,115 L142,142 L250,250 L250,0 Z"></path><path d="M128.3,109.0 C113.8,99.7 119.0,89.6 119.0,89.6 C122.0,82.7 120.5,78.6 120.5,78.6 C119.2,72.0 123.4,76.3 123.4,76.3 C127.3,80.9 125.5,87.3 125.5,87.3 C122.9,97.6 130.6,101.9 134.4,103.2" fill="currentColor" style="transform-origin: 130px 106px;" class="octo-arm"></path><path d="M115.0,115.0 C114.9,115.1 118.7,116.5 119.8,115.4 L133.7,101.6 C136.9,99.2 139.9,98.4 142.2,98.6 C133.8,88.0 127.5,74.4 143.8,58.0 C148.5,53.4 154.0,51.2 159.7,51.0 C160.3,49.4 163.2,43.6 171.4,40.1 C171.4,40.1 176.1,42.5 178.8,56.2 C183.1,58.6 187.2,61.8 190.9,65.4 C194.5,69.0 197.7,73.2 200.1,77.6 C213.8,80.2 216.3,84.9 216.3,84.9 C212.7,93.1 206.9,96.0 205.4,96.6 C205.1,102.4 203.0,107.8 198.3,112.5 C181.9,128.9 168.3,122.5 157.7,114.1 C157.9,116.9 156.7,120.9 152.7,124.9 L141.0,136.5 C139.8,137.7 141.6,141.9 141.8,141.8 Z" fill="currentColor" class="octo-body"></path></svg></a>
+
+<noscript>
+  <div class="noscript-warning">Theme NexT works best with JavaScript enabled</div>
+</noscript>
+<script class="next-config" data-name="utterances" type="application/json">{"enable":true,"repo":"fei-cn-xie/fei-cn-xie.github.io","issue_term":"pathname","theme":"github-dark","label":"utterances","theme_dark":"github-dark"}</script>
+<script src="/js/third-party/comments/utterances.js" defer></script>
+
+</body>
+</html>

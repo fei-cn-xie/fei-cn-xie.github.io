@@ -1,0 +1,1179 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+<meta name="viewport" content="width=device-width">
+<meta name="theme-color" content="#20233E" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#20233E" media="(prefers-color-scheme: dark)"><meta name="generator" content="Hexo 8.1.1">
+
+  <link rel="apple-touch-icon" sizes="180x180" href="/img/F.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="/img/F.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/img/F.png">
+  <link rel="mask-icon" href="/img/F.png" color="#20233E">
+
+<link rel="stylesheet" href="/css/main.css">
+
+<link rel="stylesheet" href="https://fonts.loli.net/css2?family=Noto+Serif+SC:ital,wght@0,300;0,400;0,700;1,300;1,400;1,700&display=swap&subset=latin,latin-ext">
+
+<link rel="stylesheet" href="/lib/font-awesome/7.0.0/css/all.min.css" integrity="sha256-VHqXKFhhMxcpubYf9xiWdCiojEbY9NexQ4jh8AxbvcM=" crossorigin="anonymous">
+  <link rel="stylesheet" href="/lib/animate.css/3.1.1/animate.min.css" integrity="sha256-PR7ttpcvz8qrF57fur/yAx1qXMFJeJFiA6pSzWi0OIE=" crossorigin="anonymous">
+
+<script class="next-config" data-name="main" type="application/json">{"hostname":"fei-cn-xie.github.io","root":"/","images":"/images","scheme":"Gemini","darkmode":true,"version":"8.26.0","exturl":false,"sidebar":{"position":"left","width_expanded":320,"width_dual_column":240,"display":"always","padding":18,"offset":12},"hljswrap":true,"codeblock":{"theme":{"light":"default","dark":"stackoverflow-dark"},"prism":{"light":"prism","dark":"prism-dark"},"copy_button":{"enable":true,"style":"flat"},"fold":{"enable":false,"height":500},"language":false},"bookmark":{"enable":false,"color":"#7010be","save":"manual"},"mediumzoom":false,"lazyload":false,"pangu":false,"comments":{"style":"tabs","active":"utterances","storage":true,"lazyload":false,"nav":null,"activeClass":"utterances"},"stickytabs":false,"motion":{"enable":true,"async":false,"duration":200,"transition":{"menu_item":"fadeInDown","post_block":"fadeIn","post_header":"fadeInDown","post_body":"fadeInDown","coll_header":"fadeInLeft","sidebar":"fadeInUp"}},"i18n":{"placeholder":"搜索...","empty":"没有找到任何搜索结果：${query}","hits_time":"找到 ${hits} 个搜索结果（用时 ${time} 毫秒）","hits":"找到 ${hits} 个搜索结果"},"path":"/search.xml","localsearch":{"enable":true,"top_n_per_article":1,"unescape":false,"preload":false,"trigger":"auto"}}</script><script src="/js/config.js" defer></script>
+
+    <meta name="description" content="规则引擎 Drools1. 简介业务规则引擎，业务规则管理系统， BRMS。 规则引擎的主要思想是将应用程序中的业务决策部分分离出来，并使用预定义的语义模块编写业务决策（业务规则），由用户或者开发者在需要时进行配置管理。 规则引擎并不是一个具体的技术框架，而是指一类系统，即业务规则管理系统。市面上常见产品有drools，VisualRules，iLog等 规则引擎实现了将业务规则从程序代码中分离出">
+<meta property="og:type" content="blog">
+<meta property="og:title" content="2025-08-16-Sat-T-Drools规则引擎">
+<meta property="og:url" content="https://fei-cn-xie.github.io/2025/08/16/2025-08-16-Sat-T-Drools%E8%A7%84%E5%88%99%E5%BC%95%E6%93%8E/index.html">
+<meta property="og:site_name" content="Fei">
+<meta property="og:description" content="规则引擎 Drools1. 简介业务规则引擎，业务规则管理系统， BRMS。 规则引擎的主要思想是将应用程序中的业务决策部分分离出来，并使用预定义的语义模块编写业务决策（业务规则），由用户或者开发者在需要时进行配置管理。 规则引擎并不是一个具体的技术框架，而是指一类系统，即业务规则管理系统。市面上常见产品有drools，VisualRules，iLog等 规则引擎实现了将业务规则从程序代码中分离出">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:image" content="https://raw.githubusercontent.com/fei-cn-xie/blogimage/main/image-20250825192409884.png">
+<meta property="og:image" content="https://raw.githubusercontent.com/fei-cn-xie/blogimage/main/image-20250901104358086.png">
+<meta property="og:image" content="https://raw.githubusercontent.com/fei-cn-xie/blogimage/main/image-20250826163829635.png">
+<meta property="og:image" content="https://raw.githubusercontent.com/fei-cn-xie/blogimage/main/image-20250901104411752.png">
+<meta property="og:image" content="https://raw.githubusercontent.com/fei-cn-xie/blogimage/main/image-20250902132037926.png">
+<meta property="og:image" content="https://raw.githubusercontent.com/fei-cn-xie/blogimage/main/image-20250902154431628.png">
+<meta property="og:image" content="https://raw.githubusercontent.com/fei-cn-xie/blogimage/main/image-20250902182730510.png">
+<meta property="article:published_time" content="2025-08-16T11:38:05.000Z">
+<meta property="article:modified_time" content="2025-08-16T11:38:05.000Z">
+<meta property="article:author" content="Fei">
+<meta property="article:tag" content="Tech">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:image" content="https://raw.githubusercontent.com/fei-cn-xie/blogimage/main/image-20250825192409884.png">
+
+
+<link rel="canonical" href="https://fei-cn-xie.github.io/2025/08/16/2025-08-16-Sat-T-Drools%E8%A7%84%E5%88%99%E5%BC%95%E6%93%8E/">
+
+
+<script class="next-config" data-name="page" type="application/json">{"sidebar":"","isHome":false,"isPost":true,"lang":"zh-CN","comments":true,"permalink":"https://fei-cn-xie.github.io/2025/08/16/2025-08-16-Sat-T-Drools%E8%A7%84%E5%88%99%E5%BC%95%E6%93%8E/","path":"2025/08/16/2025-08-16-Sat-T-Drools规则引擎/","title":"2025-08-16-Sat-T-Drools规则引擎"}</script>
+
+<script class="next-config" data-name="calendar" type="application/json">""</script>
+<title>2025-08-16-Sat-T-Drools规则引擎 | Fei</title>
+  
+
+
+
+
+
+
+
+
+  
+  <script src="/lib/animejs/3.2.1/anime.min.js" integrity="sha256-XL2inqUJaslATFnHdJOi9GfQ60on8Wx1C2H8DYiN1xY=" crossorigin="anonymous" defer></script>
+<script src="/js/utils.js" defer></script><script src="/js/motion.js" defer></script><script src="/js/sidebar.js" defer></script><script src="/js/next-boot.js" defer></script>
+
+  <script src="/lib/hexo-generator-searchdb/1.5.0/search.js" integrity="sha256-xFC6PJ82SL9b3WkGjFavNiA9gm5z6UBxWPiu4CYjptg=" crossorigin="anonymous" defer></script>
+<script src="/js/third-party/search/local-search.js" defer></script>
+
+
+  <script class="next-config" data-name="mermaid" type="application/json">{"enable":true,"theme":{"light":"default","dark":"dark"},"js":{"url":"/lib/mermaid/11.10.1/mermaid.min.js","integrity":"sha256-BmQmdWDS8X2OTbrwELWK366LV6escyWhHHe0XCTU/Hk="}}</script>
+  <script src="/js/third-party/tags/mermaid.js" defer></script>
+
+
+
+
+
+  
+  <script async src="https://busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js"></script>
+
+
+
+
+
+  <noscript>
+    <link rel="stylesheet" href="/css/noscript.css">
+  </noscript>
+<link rel="alternate" href="/atom.xml" title="Fei" type="application/atom+xml">
+</head>
+
+<body itemscope itemtype="http://schema.org/WebPage" class="use-motion">
+  <div class="headband"></div>
+
+  <main class="main">
+    <div class="column">
+      <header class="header" itemscope itemtype="http://schema.org/WPHeader"><div class="site-brand-container">
+  <div class="site-nav-toggle">
+    <div class="toggle" aria-label="切换导航栏" role="button">
+        <span class="toggle-line"></span>
+        <span class="toggle-line"></span>
+        <span class="toggle-line"></span>
+    </div>
+  </div>
+
+  <div class="site-meta">
+
+    <a href="/" class="brand" rel="start">
+      <i class="logo-line"></i>
+      <p class="site-title">Fei</p>
+      <i class="logo-line"></i>
+    </a>
+      <p class="site-subtitle" itemprop="description">非淡泊无以明志，非宁静无以致远</p>
+  </div>
+
+  <div class="site-nav-right">
+    <div class="toggle popup-trigger" aria-label="搜索" role="button">
+        <i class="fa fa-search fa-fw fa-lg"></i>
+    </div>
+  </div>
+</div>
+
+
+
+<nav class="site-nav">
+  <ul class="main-menu menu"><li class="menu-item menu-item-home"><a href="/" rel="section"><i class="fa fa-home fa-fw"></i>首页</a></li><li class="menu-item menu-item-tags"><a href="/tags/" rel="section"><i class="fa fa-tags fa-fw"></i>标签</a></li><li class="menu-item menu-item-categories"><a href="/categories/" rel="section"><i class="fa fa-th fa-fw"></i>分类</a></li><li class="menu-item menu-item-archives"><a href="/archives/" rel="section"><i class="fa fa-archive fa-fw"></i>归档</a></li><li class="menu-item menu-item-schedule"><a href="/schedule/" rel="section"><i class="fa fa-calendar fa-fw"></i>日程表</a></li><li class="menu-item menu-item-friends"><a href="/friends/" rel="section"><i class="far fa-comments fa-fw"></i>友链</a></li><li class="menu-item menu-item-about"><a href="/about/" rel="section"><i class="fa fa-user fa-fw"></i>关于</a></li>
+      <li class="menu-item menu-item-search">
+        <a role="button" class="popup-trigger"><i class="fa fa-search fa-fw"></i>搜索
+        </a>
+      </li>
+  </ul>
+</nav>
+
+
+
+  <div class="search-pop-overlay">
+    <div class="popup search-popup">
+      <div class="search-header">
+        <span class="search-icon">
+          <i class="fa fa-search"></i>
+        </span>
+        <div class="search-input-container">
+          <input autocomplete="off" autocapitalize="off" maxlength="80"
+                placeholder="搜索..." spellcheck="false"
+                type="search" class="search-input">
+        </div>
+        <span class="popup-btn-close" role="button">
+          <i class="fa fa-times-circle"></i>
+        </span>
+      </div>
+      <div class="search-result-container">
+        <div class="search-result-icon">
+          <i class="fa fa-spinner fa-pulse fa-5x"></i>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</header>
+        
+  
+  <aside class="sidebar">
+
+    <div class="sidebar-inner sidebar-nav-active sidebar-toc-active">
+      <ul class="sidebar-nav">
+        <li class="sidebar-nav-toc">
+          文章目录
+        </li>
+        <li class="sidebar-nav-overview">
+          站点概览
+        </li>
+      </ul>
+
+      <div class="sidebar-panel-container">
+        <!--noindex-->
+        <div class="post-toc-wrap sidebar-panel">
+            <div class="post-toc animated"><ol class="nav"><li class="nav-item nav-level-1"><a class="nav-link" href="#%E8%A7%84%E5%88%99%E5%BC%95%E6%93%8E-Drools"><span class="nav-number">1.</span> <span class="nav-text">规则引擎 Drools</span></a><ol class="nav-child"><li class="nav-item nav-level-2"><a class="nav-link" href="#1-%E7%AE%80%E4%BB%8B"><span class="nav-number">1.1.</span> <span class="nav-text">1. 简介</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#1-1-%E4%BC%98%E7%82%B9"><span class="nav-number">1.1.1.</span> <span class="nav-text">1.1 优点</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#1-2-%E5%BA%94%E7%94%A8%E5%9C%BA%E6%99%AF"><span class="nav-number">1.1.2.</span> <span class="nav-text">1.2 应用场景</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#1-3-%E5%BF%AB%E9%80%9F%E6%A1%88%E4%BE%8B"><span class="nav-number">1.1.3.</span> <span class="nav-text">1.3 快速案例</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#1-4-%E8%A7%84%E5%88%99%E5%BC%95%E6%93%8E%E7%9A%84%E6%9E%84%E6%88%90"><span class="nav-number">1.1.4.</span> <span class="nav-text">1.4  规则引擎的构成</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#1-5-%E8%A7%84%E5%88%99%E5%BC%95%E6%93%8E%E7%9B%B8%E5%85%B3%E6%A6%82%E5%BF%B5%E8%AF%B4%E6%98%8E"><span class="nav-number">1.1.5.</span> <span class="nav-text">1.5 规则引擎相关概念说明</span></a><ol class="nav-child"><li class="nav-item nav-level-4"><a class="nav-link" href="#1-5-1-Working-memory"><span class="nav-number">1.1.5.1.</span> <span class="nav-text">1.5.1 Working memory</span></a></li><li class="nav-item nav-level-4"><a class="nav-link" href="#1-5-2-Fact"><span class="nav-number">1.1.5.2.</span> <span class="nav-text">1.5.2 Fact</span></a></li><li class="nav-item nav-level-4"><a class="nav-link" href="#1-5-3-Rule-Base"><span class="nav-number">1.1.5.3.</span> <span class="nav-text">1.5.3 Rule Base</span></a></li><li class="nav-item nav-level-4"><a class="nav-link" href="#1-5-4-Pattern-Matcher"><span class="nav-number">1.1.5.4.</span> <span class="nav-text">1.5.4 Pattern Matcher</span></a></li><li class="nav-item nav-level-4"><a class="nav-link" href="#1-5-5-Agenda"><span class="nav-number">1.1.5.5.</span> <span class="nav-text">1.5.5 Agenda</span></a></li><li class="nav-item nav-level-4"><a class="nav-link" href="#1-5-6-Execution-Engine"><span class="nav-number">1.1.5.6.</span> <span class="nav-text">1.5.6 Execution Engine</span></a></li></ol></li><li class="nav-item nav-level-3"><a class="nav-link" href="#1-6-%E8%A7%84%E5%88%99%E5%BC%95%E6%93%8E%E6%89%A7%E8%A1%8C%E7%9A%84%E8%BF%87%E7%A8%8B"><span class="nav-number">1.1.6.</span> <span class="nav-text">1.6 规则引擎执行的过程</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#1-7-Kie%E4%BB%8B%E7%BB%8D"><span class="nav-number">1.1.7.</span> <span class="nav-text">1.7 Kie介绍</span></a></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#2-Drools%E5%9F%BA%E7%A1%80%E8%AF%AD%E6%B3%95"><span class="nav-number">1.2.</span> <span class="nav-text">2. Drools基础语法</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#2-1-%E5%85%B3%E9%94%AE%E5%AD%97"><span class="nav-number">1.2.1.</span> <span class="nav-text">2.1 关键字</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#2-2-%E8%A7%84%E5%88%99%E4%BD%93%E8%AF%AD%E6%B3%95%E7%BB%93%E6%9E%84"><span class="nav-number">1.2.2.</span> <span class="nav-text">2.2 规则体语法结构</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#2-3-%E6%B3%A8%E9%87%8A"><span class="nav-number">1.2.3.</span> <span class="nav-text">2.3 注释</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#2-4-Pattern-%E6%A8%A1%E5%BC%8F%E5%8C%B9%E9%85%8D"><span class="nav-number">1.2.4.</span> <span class="nav-text">2.4 Pattern 模式匹配</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#2-5-%E6%AF%94%E8%BE%83%E6%93%8D%E4%BD%9C%E7%AC%A6"><span class="nav-number">1.2.5.</span> <span class="nav-text">2.5 比较操作符</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#2-6-%E6%89%A7%E8%A1%8C%E6%8C%87%E5%AE%9A%E7%9A%84%E8%A7%84%E5%88%99"><span class="nav-number">1.2.6.</span> <span class="nav-text">2.6 执行指定的规则</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#2-7-Drools%E5%86%85%E7%BD%AE%E6%96%B9%E6%B3%95"><span class="nav-number">1.2.7.</span> <span class="nav-text">2.7 Drools内置方法</span></a></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#3-%E8%A7%84%E5%88%99%E5%B1%9E%E6%80%A7"><span class="nav-number">1.3.</span> <span class="nav-text">3. 规则属性</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#4-Drools%E9%AB%98%E7%BA%A7%E8%AF%AD%E6%B3%95"><span class="nav-number">1.4.</span> <span class="nav-text">4. Drools高级语法</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#4-1-Global-%E5%85%A8%E5%B1%80%E5%8F%98%E9%87%8F"><span class="nav-number">1.4.1.</span> <span class="nav-text">4.1 Global 全局变量</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#4-2-query%E6%9F%A5%E8%AF%A2"><span class="nav-number">1.4.2.</span> <span class="nav-text">4.2 query查询</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#4-3-function-%E5%87%BD%E6%95%B0"><span class="nav-number">1.4.3.</span> <span class="nav-text">4.3 function 函数</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#4-4-LHS%E5%8A%A0%E5%BC%BA"><span class="nav-number">1.4.4.</span> <span class="nav-text">4.4 LHS加强</span></a><ol class="nav-child"><li class="nav-item nav-level-4"><a class="nav-link" href="#4-4-1-%E5%A4%8D%E5%90%88%E5%80%BC%E9%99%90%E5%88%B6in-not-in"><span class="nav-number">1.4.4.1.</span> <span class="nav-text">4.4.1 复合值限制in &#x2F; not in</span></a></li><li class="nav-item nav-level-4"><a class="nav-link" href="#4-4-2-%E6%9D%A1%E4%BB%B6%E5%85%83%E7%B4%A0eval"><span class="nav-number">1.4.4.2.</span> <span class="nav-text">4.4.2 条件元素eval</span></a></li><li class="nav-item nav-level-4"><a class="nav-link" href="#4-4-3-%E6%9D%A1%E4%BB%B6%E5%85%83%E7%B4%A0-not"><span class="nav-number">1.4.4.3.</span> <span class="nav-text">4.4.3 条件元素 not</span></a></li><li class="nav-item nav-level-4"><a class="nav-link" href="#4-4-4-%E6%9D%A1%E4%BB%B6%E5%85%83%E7%B4%A0exists"><span class="nav-number">1.4.4.4.</span> <span class="nav-text">4.4.4 条件元素exists</span></a></li><li class="nav-item nav-level-4"><a class="nav-link" href="#4-4-5-%E8%A7%84%E5%88%99%E7%BB%A7%E6%89%BF"><span class="nav-number">1.4.4.5.</span> <span class="nav-text">4.4.5 规则继承</span></a></li></ol></li><li class="nav-item nav-level-3"><a class="nav-link" href="#4-5-RHS-%E5%8A%A0%E5%BC%BA"><span class="nav-number">1.4.5.</span> <span class="nav-text">4.5 RHS 加强</span></a><ol class="nav-child"><li class="nav-item nav-level-4"><a class="nav-link" href="#4-5-1-halt"><span class="nav-number">1.4.5.1.</span> <span class="nav-text">4.5.1 halt</span></a></li><li class="nav-item nav-level-4"><a class="nav-link" href="#4-5-2-getWorkingMemory"><span class="nav-number">1.4.5.2.</span> <span class="nav-text">4.5.2 getWorkingMemory</span></a></li><li class="nav-item nav-level-4"><a class="nav-link" href="#4-5-3-getRule"><span class="nav-number">1.4.5.3.</span> <span class="nav-text">4.5.3 getRule</span></a></li></ol></li><li class="nav-item nav-level-3"><a class="nav-link" href="#4-6-%E8%A7%84%E5%88%99%E7%BC%96%E7%A0%81%E8%A7%84%E8%8C%83"><span class="nav-number">1.4.6.</span> <span class="nav-text">4.6 规则编码规范</span></a></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#5-SpringBoot%E6%95%B4%E5%90%88Drools"><span class="nav-number">1.5.</span> <span class="nav-text">5. SpringBoot整合Drools</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#6-WorkBench"><span class="nav-number">1.6.</span> <span class="nav-text">6. WorkBench</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#6-1-%E4%BD%BF%E7%94%A8%E6%96%B9%E5%BC%8F"><span class="nav-number">1.6.1.</span> <span class="nav-text">6.1 使用方式</span></a></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#7-%E6%A1%88%E4%BE%8B"><span class="nav-number">1.7.</span> <span class="nav-text">7. 案例</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#7-1-%E4%B8%AA%E4%BA%BA%E6%89%80%E5%BE%97%E7%A8%8E%E8%AE%A1%E7%AE%97"><span class="nav-number">1.7.1.</span> <span class="nav-text">7.1 个人所得税计算</span></a><ol class="nav-child"><li class="nav-item nav-level-4"><a class="nav-link" href="#7-1-1-%E8%AE%A1%E7%AE%97%E8%A7%84%E5%88%99"><span class="nav-number">1.7.1.1.</span> <span class="nav-text">7.1.1 计算规则</span></a></li><li class="nav-item nav-level-4"><a class="nav-link" href="#7-1-2-%E7%BC%96%E5%86%99drl"><span class="nav-number">1.7.1.2.</span> <span class="nav-text">7.1.2 编写drl</span></a></li><li class="nav-item nav-level-4"><a class="nav-link" href="#7-1-3-%E9%85%8D%E7%BD%AE"><span class="nav-number">1.7.1.3.</span> <span class="nav-text">7.1.3 配置</span></a></li><li class="nav-item nav-level-4"><a class="nav-link" href="#7-1-4-java%E4%BB%A3%E7%A0%81"><span class="nav-number">1.7.1.4.</span> <span class="nav-text">7.1.4 java代码</span></a></li></ol></li><li class="nav-item nav-level-3"><a class="nav-link" href="#7-2-%E4%BF%A1%E7%94%A8%E5%8D%A1%E7%94%B3%E8%AF%B7"><span class="nav-number">1.7.2.</span> <span class="nav-text">7.2 信用卡申请</span></a><ol class="nav-child"><li class="nav-item nav-level-4"><a class="nav-link" href="#7-2-1-%E8%AE%A1%E7%AE%97%E8%A7%84%E5%88%99"><span class="nav-number">1.7.2.1.</span> <span class="nav-text">7.2.1 计算规则</span></a></li><li class="nav-item nav-level-4"><a class="nav-link" href="#7-2-2-%E9%85%8D%E7%BD%AE"><span class="nav-number">1.7.2.2.</span> <span class="nav-text">7.2.2 配置</span></a></li><li class="nav-item nav-level-4"><a class="nav-link" href="#7-2-3-%E7%BC%96%E5%86%99drl"><span class="nav-number">1.7.2.3.</span> <span class="nav-text">7.2.3 编写drl</span></a></li><li class="nav-item nav-level-4"><a class="nav-link" href="#7-2-4-Java%E4%BB%A3%E7%A0%81"><span class="nav-number">1.7.2.4.</span> <span class="nav-text">7.2.4 Java代码</span></a></li></ol></li><li class="nav-item nav-level-3"><a class="nav-link" href="#7-3-%E4%BF%9D%E9%99%A9%E4%BA%A7%E5%93%81%E5%87%86%E5%85%A5%E8%A7%84%E5%88%99"><span class="nav-number">1.7.3.</span> <span class="nav-text">7.3 保险产品准入规则</span></a><ol class="nav-child"><li class="nav-item nav-level-4"><a class="nav-link" href="#7-3-1-%E5%86%B3%E7%AD%96%E8%A1%A8"><span class="nav-number">1.7.3.1.</span> <span class="nav-text">7.3.1 决策表</span></a></li><li class="nav-item nav-level-4"><a class="nav-link" href="#7-3-2-%E6%B5%8B%E8%AF%95%E6%A1%88%E4%BE%8B"><span class="nav-number">1.7.3.2.</span> <span class="nav-text">7.3.2 测试案例</span></a></li><li class="nav-item nav-level-4"><a class="nav-link" href="#7-3-3-%E8%A7%84%E5%88%99%E8%AF%B4%E6%98%8E"><span class="nav-number">1.7.3.3.</span> <span class="nav-text">7.3.3 规则说明</span></a></li><li class="nav-item nav-level-4"><a class="nav-link" href="#7-3-4-%E9%85%8D%E7%BD%AE"><span class="nav-number">1.7.3.4.</span> <span class="nav-text">7.3.4 配置</span></a></li><li class="nav-item nav-level-4"><a class="nav-link" href="#7-3-5-%E7%BC%96%E5%86%99%E5%86%B3%E7%AD%96%E8%A1%A8"><span class="nav-number">1.7.3.5.</span> <span class="nav-text">7.3.5 编写决策表</span></a></li><li class="nav-item nav-level-4"><a class="nav-link" href="#7-3-6-Java%E4%BB%A3%E7%A0%81"><span class="nav-number">1.7.3.6.</span> <span class="nav-text">7.3.6 Java代码</span></a></li></ol></li></ol></li></ol></li></ol></div>
+        </div>
+        <!--/noindex-->
+
+        <div class="site-overview-wrap sidebar-panel">
+          <div class="site-author animated" itemprop="author" itemscope itemtype="http://schema.org/Person">
+    <img class="site-author-image" itemprop="image" alt="Fei"
+      src="/img/avatar.png">
+  <p class="site-author-name" itemprop="name">Fei</p>
+  <div class="site-description" itemprop="description"></div>
+</div>
+<div class="site-state-wrap animated">
+  <nav class="site-state">
+      <div class="site-state-item site-state-posts">
+        <a href="/archives/">
+          <span class="site-state-item-count">49</span>
+          <span class="site-state-item-name">日志</span>
+        </a>
+      </div>
+      <div class="site-state-item site-state-categories">
+          <a href="/categories/">
+        <span class="site-state-item-count">4</span>
+        <span class="site-state-item-name">分类</span></a>
+      </div>
+      <div class="site-state-item site-state-tags">
+          <a href="/tags/">
+        <span class="site-state-item-count">76</span>
+        <span class="site-state-item-name">标签</span></a>
+      </div>
+  </nav>
+</div>
+  <div class="links-of-author animated">
+      <span class="links-of-author-item">
+        <a href="https://github.com/fei-cn-xie" title="GitHub → https:&#x2F;&#x2F;github.com&#x2F;fei-cn-xie" rel="noopener me" target="_blank"><i class="fab fa-github fa-fw"></i>GitHub</a>
+      </span>
+      <span class="links-of-author-item">
+        <a href="mailto:fei.cn.xie@gmail.com" title="E-Mail → mailto:fei.cn.xie@gmail.com" rel="noopener me" target="_blank"><i class="fa fa-envelope fa-fw"></i>E-Mail</a>
+      </span>
+      <span class="links-of-author-item">
+        <a href="https://www.cnblogs.com/fei1010" title="CNBlogs → https:&#x2F;&#x2F;www.cnblogs.com&#x2F;fei1010" rel="noopener me" target="_blank"><i class="fa fa-blog fa-fw"></i>CNBlogs</a>
+      </span>
+  </div>
+  <div class="cc-license animated" itemprop="license">
+    <a href="https://creativecommons.org/licenses/by-nc-nd/4.0/deed.zh" class="cc-opacity" rel="noopener" target="_blank"><img src="/lib/creativecommons-vocabulary/2020.11.3/assets/license_badges/small/by_nc_nd.svg" alt="Creative Commons"></a>
+  </div>
+
+<div class="links-of-blogroll animated">
+  <div class="links-of-blogroll-title"><i class="fa fa-fw fa-clock"></i>
+    近期更新文章
+  </div>
+  <ul class="links-of-blogroll-list">
+    <li class="links-of-blogroll-item">
+      <a href="/2026/12/31/2026-12-31-Thu-T-DeepSeekHarness%E6%BA%90%E7%A0%81%E9%98%85%E8%AF%BB/" title="DeepSeek Harness 源码阅读">DeepSeek Harness 源码阅读</a>
+    </li>
+    <li class="links-of-blogroll-item">
+      <a href="/2026/06/14/2026-06-14-Sun-T-MCP%E6%90%AD%E5%BB%BA%E4%B8%8E%E4%BD%BF%E7%94%A8%E6%8C%87%E5%8C%97/" title="MCP 搭建与使用指北">MCP 搭建与使用指北</a>
+    </li>
+    <li class="links-of-blogroll-item">
+      <a href="/2026/04/19/2026-04-19-Sun-T-RAG%E5%BC%80%E5%8F%91/" title="RAG开发">RAG开发</a>
+    </li>
+    <li class="links-of-blogroll-item">
+      <a href="/2026/01/10/2026-01-10-Sat-T-AgentTool%E5%BC%80%E5%8F%91%E6%8C%87%E5%8C%97/" title="Agent Tool开发指北">Agent Tool开发指北</a>
+    </li>
+    <li class="links-of-blogroll-item">
+      <a href="/2025/12/24/2025-12-24-Wed-T-CPP%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0/" title="CPP学习笔记">CPP学习笔记</a>
+    </li>
+  </ul>
+</div>
+
+        </div>
+      </div>
+        <div class="back-to-top animated" role="button" aria-label="返回顶部">
+          <i class="fa fa-arrow-up"></i>
+          <span>0%</span>
+        </div>
+    </div>
+
+    
+    <div class="sidebar-inner sidebar-blogroll">
+      <div class="links-of-blogroll animated">
+        <div class="links-of-blogroll-title"><i class="fa fa-globe fa-fw"></i>
+          链接
+        </div>
+        <ul class="links-of-blogroll-list">
+            <li class="links-of-blogroll-item">
+              <a href="https://www.bilibili.com/" title="https:&#x2F;&#x2F;www.bilibili.com" rel="noopener" target="_blank">bilibili</a>
+            </li>
+            <li class="links-of-blogroll-item">
+              <a href="https://www.cnblogs.com/fei1010" title="https:&#x2F;&#x2F;www.cnblogs.com&#x2F;fei1010" rel="noopener" target="_blank">博客园</a>
+            </li>
+        </ul>
+      </div>
+    </div>
+  </aside>
+
+
+    </div>
+
+    <div class="main-inner post posts-expand">
+
+
+  
+
+
+<div class="post-block">
+  
+  
+
+  <article itemscope itemtype="http://schema.org/Article" class="post-content" lang="zh-CN">
+    <link itemprop="mainEntityOfPage" href="https://fei-cn-xie.github.io/2025/08/16/2025-08-16-Sat-T-Drools%E8%A7%84%E5%88%99%E5%BC%95%E6%93%8E/">
+
+    <span hidden itemprop="author" itemscope itemtype="http://schema.org/Person">
+      <meta itemprop="image" content="/img/avatar.png">
+      <meta itemprop="name" content="Fei">
+    </span>
+
+    <span hidden itemprop="publisher" itemscope itemtype="http://schema.org/Organization">
+      <meta itemprop="name" content="Fei">
+      <meta itemprop="description" content="">
+    </span>
+
+    <span hidden itemprop="post" itemscope itemtype="http://schema.org/CreativeWork">
+      <meta itemprop="name" content="2025-08-16-Sat-T-Drools规则引擎 | Fei">
+      <meta itemprop="description" content="">
+    </span>
+      <header class="post-header">
+        <h1 class="post-title" itemprop="name headline">
+          2025-08-16-Sat-T-Drools规则引擎
+        </h1>
+
+        <div class="post-meta-container">
+          <div class="post-meta">
+    <span class="post-meta-item">
+      <span class="post-meta-item-icon">
+        <i class="far fa-calendar"></i>
+      </span>
+      <span class="post-meta-item-text">发表于</span>
+
+      <time title="创建时间：2025-08-16 11:38:05" itemprop="dateCreated datePublished" datetime="2025-08-16T11:38:05+00:00">2025-08-16</time>
+    </span>
+    <span class="post-meta-item">
+      <span class="post-meta-item-icon">
+        <i class="far fa-folder"></i>
+      </span>
+      <span class="post-meta-item-text">分类于</span>
+        <span itemprop="about" itemscope itemtype="http://schema.org/Thing">
+          <a href="/categories/Tech/" itemprop="url" rel="index"><span itemprop="name">Tech</span></a>
+        </span>
+    </span>
+
+  
+    <span class="post-meta-item" title="阅读次数" id="busuanzi_container_page_pv">
+      <span class="post-meta-item-icon">
+        <i class="far fa-eye"></i>
+      </span>
+      <span class="post-meta-item-text">阅读次数：</span>
+      <span id="busuanzi_value_page_pv"></span>
+    </span>
+</div>
+
+        </div>
+      </header>
+
+    
+    
+    
+    <div class="post-body" itemprop="articleBody"><h1 id="规则引擎-Drools"><a href="#规则引擎-Drools" class="headerlink" title="规则引擎 Drools"></a>规则引擎 Drools</h1><h2 id="1-简介"><a href="#1-简介" class="headerlink" title="1. 简介"></a>1. 简介</h2><p>业务规则引擎，业务规则管理系统， BRMS。</p>
+<p>规则引擎的主要思想是将应用程序中的业务决策部分分离出来，并使用预定义的语义模块编写业务决策（业务规则），由用户或者开发者在需要时进行配置管理。</p>
+<p>规则引擎并不是一个具体的技术框架，而是指一类系统，即业务规则管理系统。市面上常见产品有drools，VisualRules，iLog等</p>
+<p>规则引擎实现了将业务规则从程序代码中分离出来，接收数据输入，解释业务规则，并根据业务规则做出业务决策。</p>
+<h3 id="1-1-优点"><a href="#1-1-优点" class="headerlink" title="1.1 优点"></a>1.1 优点</h3><ul>
+<li>业务规则和系统代码解耦，实现业务规则的集中管理</li>
+<li>在不重启服务的情况下，可随时对业务规则进行扩展和维护（热更新）</li>
+<li>可以动态修改业务规则，从而快速响应业务方的需求变更，大大提高了生产效率。</li>
+</ul>
+<h3 id="1-2-应用场景"><a href="#1-2-应用场景" class="headerlink" title="1.2 应用场景"></a>1.2 应用场景</h3><ul>
+<li>风控系统：风险贷款、风险评估</li>
+<li>反欺诈项目：银行贷款、征信验证</li>
+<li>决策平台：财务计算</li>
+<li>促销平台：满减、打折</li>
+</ul>
+<h3 id="1-3-快速案例"><a href="#1-3-快速案例" class="headerlink" title="1.3 快速案例"></a>1.3 快速案例</h3><ul>
+<li>引入maven依赖</li>
+</ul>
+<figure class="highlight xml"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment">&lt;!--drools--&gt;</span></span><br><span class="line"><span class="tag">&lt;<span class="name">dependency</span>&gt;</span></span><br><span class="line">    <span class="tag">&lt;<span class="name">groupId</span>&gt;</span>org.drools<span class="tag">&lt;/<span class="name">groupId</span>&gt;</span></span><br><span class="line">    <span class="tag">&lt;<span class="name">artifactId</span>&gt;</span>drools-compiler<span class="tag">&lt;/<span class="name">artifactId</span>&gt;</span></span><br><span class="line">    <span class="tag">&lt;<span class="name">version</span>&gt;</span>7.50.0.Final<span class="tag">&lt;/<span class="name">version</span>&gt;</span></span><br><span class="line"><span class="tag">&lt;/<span class="name">dependency</span>&gt;</span></span><br><span class="line"></span><br><span class="line"><span class="tag">&lt;<span class="name">dependency</span>&gt;</span></span><br><span class="line">    <span class="tag">&lt;<span class="name">groupId</span>&gt;</span>org.drools<span class="tag">&lt;/<span class="name">groupId</span>&gt;</span></span><br><span class="line">    <span class="tag">&lt;<span class="name">artifactId</span>&gt;</span>drools-mvel<span class="tag">&lt;/<span class="name">artifactId</span>&gt;</span></span><br><span class="line">    <span class="tag">&lt;<span class="name">version</span>&gt;</span>7.50.0.Final<span class="tag">&lt;/<span class="name">version</span>&gt;</span></span><br><span class="line"><span class="tag">&lt;/<span class="name">dependency</span>&gt;</span></span><br></pre></td></tr></table></figure>
+
+
+
+<ul>
+<li>定义Entity</li>
+</ul>
+<figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">package</span> com.learning.drools.entity;</span><br><span class="line"></span><br><span class="line"><span class="keyword">import</span> lombok.Data;</span><br><span class="line"></span><br><span class="line"><span class="meta">@Data</span></span><br><span class="line"><span class="keyword">public</span> <span class="keyword">class</span> <span class="title class_">Order</span> &#123;</span><br><span class="line">    <span class="keyword">private</span> Double originalPrice;</span><br><span class="line">    <span class="keyword">private</span> Double realPrice;</span><br><span class="line">&#125;</span><br><span class="line"></span><br></pre></td></tr></table></figure>
+
+
+
+<ul>
+<li>定义kmodule.xml</li>
+</ul>
+<p>在resources&#x2F;META-INF文件夹下创建<code>kmodule.xml</code>文件</p>
+<figure class="highlight xml"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br></pre></td><td class="code"><pre><span class="line"><span class="meta">&lt;?xml version=<span class="string">&quot;1.0&quot;</span> encoding=<span class="string">&quot;UTF-8&quot;</span> ?&gt;</span></span><br><span class="line"></span><br><span class="line"><span class="tag">&lt;<span class="name">kmodule</span> <span class="attr">xmlns</span>=<span class="string">&quot;http://www.drools.org/xsd/kmodule&quot;</span>&gt;</span></span><br><span class="line">    <span class="comment">&lt;!--name：指定kbase名称，任意但必须唯一， packages：规则文件的目录（在resources目录下）， default： 指定当前kbase是否为默认--&gt;</span></span><br><span class="line">    <span class="tag">&lt;<span class="name">kbase</span> <span class="attr">name</span>=<span class="string">&quot;myKbase1&quot;</span> <span class="attr">packages</span>=<span class="string">&quot;rules&quot;</span> <span class="attr">default</span>=<span class="string">&quot;true&quot;</span>&gt;</span></span><br><span class="line">        <span class="comment">&lt;!--name: 指定session名称，任意但必须唯一， default： 当前session是否为默认--&gt;</span></span><br><span class="line">        <span class="tag">&lt;<span class="name">ksession</span> <span class="attr">name</span>=<span class="string">&quot;ksession-rule&quot;</span> <span class="attr">default</span>=<span class="string">&quot;true&quot;</span>/&gt;</span></span><br><span class="line">    <span class="tag">&lt;/<span class="name">kbase</span>&gt;</span></span><br><span class="line"><span class="tag">&lt;/<span class="name">kmodule</span>&gt;</span></span><br></pre></td></tr></table></figure>
+
+
+
+<ul>
+<li>定义drl规则文件</li>
+</ul>
+<p>在resource下的rules文件夹下定义<code>discountRules.drl</code>文件</p>
+<figure class="highlight shell"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br><span class="line">36</span><br><span class="line">37</span><br><span class="line">38</span><br><span class="line">39</span><br><span class="line">40</span><br><span class="line">41</span><br></pre></td><td class="code"><pre><span class="line">package rules</span><br><span class="line">import com.learning.drools.entity.Order // 引入entity</span><br><span class="line"></span><br><span class="line"></span><br><span class="line">// 第一条规则: 所购图书少于100元，没有优惠</span><br><span class="line">rule &quot;rule_discount_1&quot;</span><br><span class="line">    when</span><br><span class="line">        $order:Order(originalPrice &lt; 100)  // 模式匹配，到规则引擎中（工作内存）查找Order对象，查找originalPrice &lt; 100 的对象; $order是对这个对象的别名</span><br><span class="line"></span><br><span class="line">    then</span><br><span class="line">        $order.setRealPrice($order.getOriginalPrice());</span><br><span class="line">        System.out.println(&quot;规则1：没有优惠&quot;);</span><br><span class="line">    end</span><br><span class="line"></span><br><span class="line">// 规则二： 价格在100 - 200 优惠20元</span><br><span class="line"></span><br><span class="line">rule &quot;rule_discount_2&quot;</span><br><span class="line">    when</span><br><span class="line">        $order:Order(originalPrice &gt;=100 &amp;&amp; originalPrice &lt; 200)</span><br><span class="line">    then</span><br><span class="line">        $order.setRealPrice($order.getOriginalPrice() - 20);</span><br><span class="line">        System.out.println(&quot;规则2：价格在100 - 200， 优惠20元&quot;);</span><br><span class="line">    end</span><br><span class="line"></span><br><span class="line">// 规则三： 价格在200 - 300 优惠50元</span><br><span class="line"></span><br><span class="line">rule &quot;rule_discount_3&quot;</span><br><span class="line">    when $order:Order(originalPrice &gt;=200 &amp;&amp; originalPrice &lt; 300)</span><br><span class="line">    then</span><br><span class="line">        $order.setRealPrice($order.getOriginalPrice() - 50);</span><br><span class="line">        System.out.println(&quot;规则三：价格在200 - 300， 优惠50元&quot;);</span><br><span class="line">    end</span><br><span class="line"></span><br><span class="line">// 规则四： 价格在300 以上优惠100元</span><br><span class="line"></span><br><span class="line">rule &quot;rule_discount_4&quot;</span><br><span class="line">    when $order:Order(originalPrice &gt;= 300)</span><br><span class="line">    then $order.setRealPrice($order.getOriginalPrice() - 100);</span><br><span class="line">        System.out.println(&quot;规则四： 价格在300以上， 优惠100元&quot;);</span><br><span class="line">    end</span><br><span class="line"></span><br></pre></td></tr></table></figure>
+
+
+
+
+
+<h3 id="1-4-规则引擎的构成"><a href="#1-4-规则引擎的构成" class="headerlink" title="1.4  规则引擎的构成"></a>1.4  规则引擎的构成</h3><ul>
+<li>Working Memory（工作内存）</li>
+<li>Rule Base（规则库）</li>
+<li>Inference Engine（推理引擎）<ul>
+<li>Pattern Matcher（匹配器） &#x2F;&#x2F; 匹配符合条件的规则，将其加入到议程中</li>
+<li>Agenda（议程） &#x2F;&#x2F; 即将执行的规则就在议程中</li>
+<li>Execution Engine（执行引擎）</li>
+</ul>
+</li>
+</ul>
+<p><img src="https://raw.githubusercontent.com/fei-cn-xie/blogimage/main/image-20250825192409884.png"></p>
+<h3 id="1-5-规则引擎相关概念说明"><a href="#1-5-规则引擎相关概念说明" class="headerlink" title="1.5 规则引擎相关概念说明"></a>1.5 规则引擎相关概念说明</h3><p><img src="https://raw.githubusercontent.com/fei-cn-xie/blogimage/main/image-20250901104358086.png"></p>
+<h4 id="1-5-1-Working-memory"><a href="#1-5-1-Working-memory" class="headerlink" title="1.5.1 Working memory"></a>1.5.1 Working memory</h4><p>工作内存： drools会从工作内存中获取数据并和规则文件中定义的规则进行模式匹配，所以我们开发的应用程序只需要将我们的数据插入到working Memory中即可。 例如<code>kiesession.insert(order)</code></p>
+<h4 id="1-5-2-Fact"><a href="#1-5-2-Fact" class="headerlink" title="1.5.2 Fact"></a>1.5.2 Fact</h4><p>事实： 是指在drools规则应用中，将一个普通的Java Bean 插入到工作内存中后的对象就是Fact对象。</p>
+<h4 id="1-5-3-Rule-Base"><a href="#1-5-3-Rule-Base" class="headerlink" title="1.5.3 Rule Base"></a>1.5.3 Rule Base</h4><p>规则库： 在规则文件中定义的规则都会被加载到规则库中。</p>
+<h4 id="1-5-4-Pattern-Matcher"><a href="#1-5-4-Pattern-Matcher" class="headerlink" title="1.5.4 Pattern Matcher"></a>1.5.4 Pattern Matcher</h4><p>匹配器： 将Rule Base中的规则与工作内存中的Fact对象进行匹配，成功匹配的规则放入Agenda中。</p>
+<h4 id="1-5-5-Agenda"><a href="#1-5-5-Agenda" class="headerlink" title="1.5.5 Agenda"></a>1.5.5 Agenda</h4><p>议程：用于存放通过匹配器进行模式匹配后被激活的规则</p>
+<h4 id="1-5-6-Execution-Engine"><a href="#1-5-6-Execution-Engine" class="headerlink" title="1.5.6 Execution Engine"></a>1.5.6 Execution Engine</h4><p>执行引擎： 执行Agenda中被激活的规则。</p>
+<h3 id="1-6-规则引擎执行的过程"><a href="#1-6-规则引擎执行的过程" class="headerlink" title="1.6 规则引擎执行的过程"></a>1.6 规则引擎执行的过程</h3><ol>
+<li>将初始数据（Fact）输入到工作内存中</li>
+<li>使用匹配器将规则库中的规则和Fact比较</li>
+<li>如果执行规则存在冲突，即同时激活了多个规则，将冲突的规则放入冲突集合</li>
+<li>解决冲突，将激活的规则按照顺序放入Agenda</li>
+<li>执行Agenda中的规则，重复2~5，直到执行完Agenda中所有的规则。</li>
+</ol>
+<h3 id="1-7-Kie介绍"><a href="#1-7-Kie介绍" class="headerlink" title="1.7 Kie介绍"></a>1.7 Kie介绍</h3><p>KIE（Knowledgek Is Everything) </p>
+<p><img src="https://raw.githubusercontent.com/fei-cn-xie/blogimage/main/image-20250826163829635.png"></p>
+<h2 id="2-Drools基础语法"><a href="#2-Drools基础语法" class="headerlink" title="2. Drools基础语法"></a>2. Drools基础语法</h2><h3 id="2-1-关键字"><a href="#2-1-关键字" class="headerlink" title="2.1 关键字"></a>2.1 关键字</h3><ul>
+<li>package：包名，只限于逻辑上的管理，同一个包名下的查询或者函数可以直接调用</li>
+<li>import：用于导入类或者静态方法</li>
+<li>global：全局变量</li>
+<li>function： 自定义函数</li>
+<li>query： 查询</li>
+<li>rule end ： 规则体</li>
+</ul>
+<p>Drools支持的规则文件，除了<code>drl</code>形式，还有excel 文件类型的。</p>
+<h3 id="2-2-规则体语法结构"><a href="#2-2-规则体语法结构" class="headerlink" title="2.2 规则体语法结构"></a>2.2 规则体语法结构</h3><p>规则体是规则文件内容中的重要组成部分，是进行业务规则判断，处理业务结果的部分。</p>
+<p>规则体语法结构如下：</p>
+<figure class="highlight sh"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br></pre></td><td class="code"><pre><span class="line">rule <span class="string">&quot;rule_name&quot;</span></span><br><span class="line">	attributes</span><br><span class="line">	when</span><br><span class="line">		LHS(Left hand side) // 为空的话，默认为<span class="literal">true</span></span><br><span class="line">    <span class="keyword">then</span></span><br><span class="line">    	RHS(Right hand side) </span><br><span class="line">end</span><br></pre></td></tr></table></figure>
+
+
+
+<h3 id="2-3-注释"><a href="#2-3-注释" class="headerlink" title="2.3 注释"></a>2.3 注释</h3><ul>
+<li>单行：<code>//</code></li>
+<li>多行: <code>/* */</code></li>
+</ul>
+<h3 id="2-4-Pattern-模式匹配"><a href="#2-4-Pattern-模式匹配" class="headerlink" title="2.4 Pattern 模式匹配"></a>2.4 Pattern 模式匹配</h3><p>Pattern语法结构为： <code>绑定的变量名: Object(Field约束)</code></p>
+<p>官方建议绑定的变量名使用<code>$</code>开头</p>
+<p>例如： <code>$order:Order(originalPrice &lt; 100)  // 需要满足工作内存中存在Order对象, 并且这个Order对象的orginalPrice属性的值小于100</code></p>
+<p> LHS部分可以定义多个pattern，多个pattern可以使用<code>and</code>或者<code>or</code>连接，例如：</p>
+<figure class="highlight sh"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br></pre></td><td class="code"><pre><span class="line">rule <span class="string">&quot;rule_discount_2&quot;</span></span><br><span class="line">    when</span><br><span class="line">        <span class="variable">$order</span>:Order(originalPrice &gt;=100 &amp;&amp; originalPrice &lt; 200) and</span><br><span class="line">        <span class="variable">$order</span>:Order(originalPrice == 200) or</span><br><span class="line">        <span class="variable">$order</span>:Order(realPrice == 1000)</span><br><span class="line">    <span class="keyword">then</span></span><br><span class="line">        <span class="variable">$order</span>.setRealPrice(<span class="variable">$order</span>.getOriginalPrice() - 20);</span><br><span class="line">        System.out.println(<span class="string">&quot;规则2：价格在100 - 200， 优惠20元&quot;</span>);</span><br><span class="line">end</span><br></pre></td></tr></table></figure>
+
+
+
+<h3 id="2-5-比较操作符"><a href="#2-5-比较操作符" class="headerlink" title="2.5 比较操作符"></a>2.5 比较操作符</h3><table>
+<thead>
+<tr>
+<th>符号</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>&gt;</td>
+<td></td>
+</tr>
+<tr>
+<td>&lt;</td>
+<td></td>
+</tr>
+<tr>
+<td>&gt;&#x3D;</td>
+<td></td>
+</tr>
+<tr>
+<td>&lt;&#x3D;</td>
+<td></td>
+</tr>
+<tr>
+<td>&#x3D;&#x3D;</td>
+<td></td>
+</tr>
+<tr>
+<td>!&#x3D;</td>
+<td></td>
+</tr>
+<tr>
+<td>contains</td>
+<td>检查一个Fact对象的某个属性值是否包含一个指定的对象值</td>
+</tr>
+<tr>
+<td>not contains</td>
+<td>检查一个Fact对象的某个属性值是否不包含一个指定的对象值</td>
+</tr>
+<tr>
+<td>memberOf</td>
+<td>判断一个Fact对象的某个属性是否在一个或多个集合中</td>
+</tr>
+<tr>
+<td>not memberOf</td>
+<td>判断一个Fact对象的某个属性是否不在一个或多个集合中</td>
+</tr>
+<tr>
+<td>matches</td>
+<td>判断一个Fact对象的属性是否与提供的标准Java正则表达式进行匹配</td>
+</tr>
+<tr>
+<td>not matches</td>
+<td></td>
+</tr>
+</tbody></table>
+<p>语法</p>
+<figure class="highlight sh"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br></pre></td><td class="code"><pre><span class="line">// contains | not contains</span><br><span class="line">Object(Field[Collection/Array] contains value)</span><br><span class="line">Object(Field[Collection/Array] not contains value)</span><br><span class="line"></span><br><span class="line">// memeberOf | not memberOf</span><br><span class="line">Object(feild memberOf value[Collection/Array])</span><br><span class="line">Object(feild not memberOf value[Collection/Array])</span><br><span class="line"></span><br><span class="line">// matches | not matches</span><br><span class="line">Object(feild matches <span class="string">&quot;正则表达式&quot;</span>)</span><br><span class="line">Object(feild not matches <span class="string">&quot;正则表达式&quot;</span>)</span><br></pre></td></tr></table></figure>
+
+<p>案例</p>
+<ul>
+<li>创建一个Java实体类Fact</li>
+</ul>
+<figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">package</span> com.learning.drools.entity;</span><br><span class="line"><span class="keyword">import</span> lombok.Data;</span><br><span class="line"><span class="keyword">import</span> java.util.List;</span><br><span class="line"></span><br><span class="line"><span class="meta">@Data</span></span><br><span class="line"><span class="keyword">public</span> <span class="keyword">class</span> <span class="title class_">ComparisonOperatorEntity</span> &#123;</span><br><span class="line">    <span class="keyword">private</span> String names;</span><br><span class="line">    <span class="keyword">private</span> List&lt;String&gt; list;</span><br><span class="line">&#125;</span><br><span class="line"></span><br></pre></td></tr></table></figure>
+
+<ul>
+<li>定义<code>drl</code>文件</li>
+</ul>
+<figure class="highlight sh"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br></pre></td><td class="code"><pre><span class="line">package rules</span><br><span class="line">import com.learning.drools.entity.ComparisonOperatorEntity</span><br><span class="line"></span><br><span class="line">// 测试contains</span><br><span class="line">rule <span class="string">&quot;rule1&quot;</span></span><br><span class="line">    when</span><br><span class="line">        ComparisonOperatorEntity(names contains <span class="string">&quot;judy&quot;</span>) //后面没有用到，所以不用绑定变量名</span><br><span class="line">        ComparisonOperatorEntity(list contains  names) // 不写or或者and默认为and关系</span><br><span class="line">    <span class="keyword">then</span></span><br><span class="line">        System.out.println(<span class="string">&quot;规则1触发:contains&quot;</span>);</span><br><span class="line">end</span><br><span class="line"></span><br><span class="line">// 测试memberOf</span><br><span class="line">rule <span class="string">&quot;rule2&quot;</span></span><br><span class="line">    when</span><br><span class="line">        ComparisonOperatorEntity(<span class="string">&quot;tome&quot;</span> memberOf list)</span><br><span class="line">    <span class="keyword">then</span></span><br><span class="line">        System.out.println(<span class="string">&quot;规则2： memberOf&quot;</span>);</span><br><span class="line">end</span><br><span class="line"></span><br><span class="line">// 测试matches</span><br><span class="line"></span><br><span class="line">rule <span class="string">&quot;rule3&quot;</span></span><br><span class="line">    when</span><br><span class="line">        ComparisonOperatorEntity(names matches <span class="string">&quot;ju.*&quot;</span>)</span><br><span class="line">    <span class="keyword">then</span></span><br><span class="line">        System.out.println(<span class="string">&quot;规则3： matches&quot;</span>);</span><br><span class="line">end</span><br></pre></td></tr></table></figure>
+
+<ul>
+<li>测试</li>
+</ul>
+<figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br></pre></td><td class="code"><pre><span class="line"><span class="meta">@Test</span></span><br><span class="line"><span class="keyword">void</span>  <span class="title function_">testOperator</span><span class="params">()</span>&#123;</span><br><span class="line">    <span class="comment">//获取kieService</span></span><br><span class="line">    <span class="type">KieServices</span> <span class="variable">kieServices</span> <span class="operator">=</span> KieServices.Factory.get();</span><br><span class="line">    <span class="comment">//获取container</span></span><br><span class="line">    <span class="type">KieContainer</span> <span class="variable">kContainer</span> <span class="operator">=</span> kieServices.newKieClasspathContainer();</span><br><span class="line">    <span class="comment">// 获取session</span></span><br><span class="line">    <span class="type">KieSession</span> <span class="variable">kieSession</span> <span class="operator">=</span> kContainer.newKieSession();</span><br><span class="line"></span><br><span class="line">    <span class="type">ComparisonOperatorEntity</span> <span class="variable">fact</span> <span class="operator">=</span> <span class="keyword">new</span> <span class="title class_">ComparisonOperatorEntity</span>();</span><br><span class="line">    fact.setNames(<span class="string">&quot;judy&quot;</span>);</span><br><span class="line">    fact.setList(<span class="keyword">new</span> <span class="title class_">ArrayList</span>&lt;&gt;()&#123;</span><br><span class="line">        &#123;</span><br><span class="line">            add(<span class="string">&quot;judy&quot;</span>);</span><br><span class="line">            add(<span class="string">&quot;tome&quot;</span>);</span><br><span class="line">            add(<span class="string">&quot;张三&quot;</span>);</span><br><span class="line">        &#125;</span><br><span class="line">    &#125;);</span><br><span class="line"></span><br><span class="line">    kieSession.insert(fact);</span><br><span class="line">    kieSession.fireAllRules();</span><br><span class="line">    kieSession.dispose();</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+
+
+<h3 id="2-6-执行指定的规则"><a href="#2-6-执行指定的规则" class="headerlink" title="2.6 执行指定的规则"></a>2.6 执行指定的规则</h3><ul>
+<li>指定规则触发条件：rule name</li>
+</ul>
+<figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br></pre></td><td class="code"><pre><span class="line"><span class="meta">@Test</span></span><br><span class="line"><span class="keyword">void</span>  <span class="title function_">testCertainRule</span><span class="params">()</span>&#123;</span><br><span class="line">    <span class="comment">//获取kieService</span></span><br><span class="line">    <span class="type">KieServices</span> <span class="variable">kieServices</span> <span class="operator">=</span> KieServices.Factory.get();</span><br><span class="line">    <span class="comment">//获取container</span></span><br><span class="line">    <span class="type">KieContainer</span> <span class="variable">kContainer</span> <span class="operator">=</span> kieServices.newKieClasspathContainer();</span><br><span class="line">    <span class="comment">// 获取session</span></span><br><span class="line">    <span class="type">KieSession</span> <span class="variable">kieSession</span> <span class="operator">=</span> kContainer.newKieSession();</span><br><span class="line"></span><br><span class="line">    <span class="type">ComparisonOperatorEntity</span> <span class="variable">fact</span> <span class="operator">=</span> <span class="keyword">new</span> <span class="title class_">ComparisonOperatorEntity</span>();</span><br><span class="line">    fact.setNames(<span class="string">&quot;judy&quot;</span>);</span><br><span class="line">    fact.setList(<span class="keyword">new</span> <span class="title class_">ArrayList</span>&lt;&gt;()&#123;</span><br><span class="line">        &#123;</span><br><span class="line">            add(<span class="string">&quot;judy&quot;</span>);</span><br><span class="line">            add(<span class="string">&quot;tome&quot;</span>);</span><br><span class="line">            add(<span class="string">&quot;张三&quot;</span>);</span><br><span class="line">        &#125;</span><br><span class="line">    &#125;);</span><br><span class="line"></span><br><span class="line">    kieSession.insert(fact);</span><br><span class="line">    <span class="comment">// kieSession.fireAllRules();</span></span><br><span class="line">    <span class="comment">// kieSession.fireAllRules(new RuleNameEqualsAgendaFilter(&quot;rule1&quot;));  // 按照名称选择规则执行</span></span><br><span class="line">    <span class="comment">// kieSession.fireAllRules(new RuleNameMatchesAgendaFilter(&quot;rule[1-2]&quot;)); // 按照正则表达式执行</span></span><br><span class="line">    kieSession.fireAllRules(<span class="keyword">new</span> <span class="title class_">RuleNameStartsWithAgendaFilter</span>(<span class="string">&quot;rule&quot;</span>)); <span class="comment">// 按照以rule开头的规则名选择执行</span></span><br><span class="line">    kieSession.dispose();</span><br><span class="line">&#125;</span><br><span class="line"></span><br></pre></td></tr></table></figure>
+
+
+
+
+
+<h3 id="2-7-Drools内置方法"><a href="#2-7-Drools内置方法" class="headerlink" title="2.7 Drools内置方法"></a>2.7 Drools内置方法</h3><p>规则文件的RHS部分的主要作用是通过插入，删除或者修改工作内存中的Fact数据，来达到控制规则引擎执行的目的。</p>
+<p>Drools提供了一些方法可以用来操作工作内存中的数据，操作完成后规则引擎会重新进行相关规则的匹配。原来没有匹配成功的规则在此修改之后有可能就会匹配成功了。</p>
+<ul>
+<li>创建实体类</li>
+</ul>
+<figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">package</span> com.learning.drools.entity;</span><br><span class="line"></span><br><span class="line"><span class="keyword">import</span> lombok.Data;</span><br><span class="line"><span class="meta">@Data</span></span><br><span class="line"><span class="keyword">public</span> <span class="keyword">class</span> <span class="title class_">Student</span> &#123;</span><br><span class="line">    <span class="keyword">private</span> <span class="type">int</span> id;</span><br><span class="line">    <span class="keyword">private</span> String name;</span><br><span class="line">    <span class="keyword">private</span> <span class="type">int</span> age;</span><br><span class="line">&#125;</span><br><span class="line"></span><br></pre></td></tr></table></figure>
+
+<ul>
+<li>创建规则文件<ul>
+<li>常见内置方法<ul>
+<li>update：更新fact，导致重新匹配规则</li>
+<li>insert：插入一个fact对象到工作内存，导致规则重新匹配</li>
+<li>retract：删除工作内存中的数据，导致规则重新匹配</li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+<figure class="highlight sh"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br><span class="line">36</span><br><span class="line">37</span><br><span class="line">38</span><br><span class="line">39</span><br><span class="line">40</span><br><span class="line">41</span><br><span class="line">42</span><br><span class="line">43</span><br><span class="line">44</span><br><span class="line">45</span><br><span class="line">46</span><br><span class="line">47</span><br><span class="line">48</span><br><span class="line">49</span><br><span class="line">50</span><br><span class="line">51</span><br><span class="line">52</span><br><span class="line">53</span><br></pre></td><td class="code"><pre><span class="line">package rules</span><br><span class="line"></span><br><span class="line">import com.learning.drools.entity.Student</span><br><span class="line"></span><br><span class="line">// 测试update内置方法</span><br><span class="line">rule <span class="string">&quot;stu_rule1&quot;</span></span><br><span class="line">    when</span><br><span class="line">        <span class="variable">$s</span>:Student(age &gt;= 14 &amp;&amp; age &lt; 18)</span><br><span class="line">    <span class="keyword">then</span></span><br><span class="line">        <span class="variable">$s</span>.setAge(18);</span><br><span class="line">        update(<span class="variable">$s</span>); // update 更新了Fact对象，会导致规则重新匹配。所以之后stu_rule2也会执行。如果没有update，age = 15 触发了rule1但是不会触发rule2规则</span><br><span class="line">        System.out.println(<span class="string">&quot;规则1触发：&quot;</span> + <span class="variable">$s</span>);</span><br><span class="line">end</span><br><span class="line"></span><br><span class="line">// 测试update内置方法,</span><br><span class="line">rule <span class="string">&quot;stu_rule2&quot;</span></span><br><span class="line">    when</span><br><span class="line">        <span class="variable">$s</span>:Student(age &gt;= 18)</span><br><span class="line">    <span class="keyword">then</span></span><br><span class="line">        <span class="variable">$s</span>.setName(<span class="string">&quot;成年人：&quot;</span> + <span class="variable">$s</span>.getName());</span><br><span class="line">        System.out.println(<span class="string">&quot;规则2触发：&quot;</span> + <span class="variable">$s</span>);</span><br><span class="line">end</span><br><span class="line"></span><br><span class="line">// 用于测试insert</span><br><span class="line">rule <span class="string">&quot;stu_rule3&quot;</span></span><br><span class="line">    when</span><br><span class="line">        <span class="variable">$s</span>:Student(<span class="built_in">id</span> == 3 || name == <span class="string">&quot;tom&quot;</span>)</span><br><span class="line">    <span class="keyword">then</span></span><br><span class="line">        Student jerrySon = new Student();</span><br><span class="line">        jerrySon.setAge(18);</span><br><span class="line">        insert(jerrySon);</span><br><span class="line">        System.out.println(<span class="string">&quot;规则3执行&quot;</span> + jerrySon); </span><br><span class="line">end</span><br><span class="line"></span><br><span class="line"></span><br><span class="line">// 用于测试retract</span><br><span class="line">rule <span class="string">&quot;stu_rule4&quot;</span></span><br><span class="line">    when</span><br><span class="line">        <span class="variable">$s</span>:Student(<span class="built_in">id</span> == 3 || name == <span class="string">&quot;tom&quot;</span>)</span><br><span class="line">    <span class="keyword">then</span></span><br><span class="line">        retract(<span class="variable">$s</span>);</span><br><span class="line">        System.out.println(<span class="string">&quot;规则4执行&quot;</span>);</span><br><span class="line">end</span><br><span class="line"></span><br><span class="line">// 用于测试retract</span><br><span class="line">rule <span class="string">&quot;stu_rule5&quot;</span></span><br><span class="line">    when</span><br><span class="line">        <span class="variable">$s</span>:Student(<span class="built_in">id</span> == 3 || name == <span class="string">&quot;tom&quot;</span>) // 由于stu_rule4在工作内存中删除了这个fact，因此此规则匹配失败</span><br><span class="line">    <span class="keyword">then</span></span><br><span class="line">        retract(<span class="variable">$s</span>);</span><br><span class="line">        System.out.println(<span class="string">&quot;规则5执行&quot;</span>);</span><br><span class="line">end</span><br><span class="line"></span><br></pre></td></tr></table></figure>
+
+
+
+<ul>
+<li>测试</li>
+</ul>
+<figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br></pre></td><td class="code"><pre><span class="line"><span class="meta">@Test</span></span><br><span class="line"><span class="keyword">void</span> <span class="title function_">testFunction</span><span class="params">()</span>&#123;</span><br><span class="line">    <span class="type">KieServices</span> <span class="variable">kieServices</span> <span class="operator">=</span> KieServices.Factory.get();</span><br><span class="line">    <span class="type">KieContainer</span> <span class="variable">kContainer</span> <span class="operator">=</span> kieServices.newKieClasspathContainer();</span><br><span class="line">    <span class="type">KieSession</span> <span class="variable">kieSession</span> <span class="operator">=</span> kContainer.newKieSession();</span><br><span class="line"></span><br><span class="line">    <span class="type">Student</span> <span class="variable">student</span> <span class="operator">=</span> <span class="keyword">new</span> <span class="title class_">Student</span>();</span><br><span class="line">    student.setId(<span class="number">1</span>);</span><br><span class="line">    student.setName(<span class="string">&quot;tom&quot;</span>);</span><br><span class="line">    student.setAge(<span class="number">15</span>);</span><br><span class="line"></span><br><span class="line">    kieSession.insert(student);</span><br><span class="line">    kieSession.fireAllRules();</span><br><span class="line">    kieSession.dispose();</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<h2 id="3-规则属性"><a href="#3-规则属性" class="headerlink" title="3. 规则属性"></a>3. 规则属性</h2><p>规则体的构成如下：</p>
+<figure class="highlight sh"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br></pre></td><td class="code"><pre><span class="line">rule <span class="string">&quot;rule_name&quot;</span></span><br><span class="line">	attributes</span><br><span class="line">	when</span><br><span class="line">		LHS</span><br><span class="line">    <span class="keyword">then</span></span><br><span class="line">    	RHS</span><br><span class="line">end</span><br></pre></td></tr></table></figure>
+
+<p>Drools提供的属性如下表</p>
+<table>
+<thead>
+<tr>
+<th>属性名</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>salience</td>
+<td>指定规则的执行优先级，salience 10, 数字越大，优先级越高，越先执行 <code>salience 11</code></td>
+</tr>
+<tr>
+<td>dialect</td>
+<td>指定规则使用的语言类型，取值为Java或mvel  <code>dialect java</code></td>
+</tr>
+<tr>
+<td>enabled</td>
+<td>指定规则是否启用 <code>enabled true</code></td>
+</tr>
+<tr>
+<td>date-effective</td>
+<td>指定规则生效的时间 <code>data-effective &#39;yyyy-MM-dd HH:mm:ss&#39;</code> Java代码中设置<code>System.setProperty(&quot;drools.dateformat&quot;,&quot;yyyy-MM-dd HH:mm:ss&quot;);</code></td>
+</tr>
+<tr>
+<td>date-expires</td>
+<td>指定规则失效时间 <code>date-expires &#39;date&#39;</code></td>
+</tr>
+<tr>
+<td>activation-group</td>
+<td>激活分组，具有相同分组名称的规则只能有一个规则触发 <code>activation-group &#39;group1&#39; </code></td>
+</tr>
+<tr>
+<td>agenda-group</td>
+<td>议程分组，只有获取焦点的组中的规则才有可能触发 <code>agenda-group &#39;group2&#39;</code> <br />获取焦点：  java 代码或规则文件<code>kieSession.getAgenda().getAgendaGroup(&quot;group2&quot;).setFocus();</code>  <code>auto-focus true</code></td>
+</tr>
+<tr>
+<td>timer</td>
+<td>定时器，指定规则触发的时间： <br />方式一：<code>timer(int: t1 t2)</code> t1表示几秒后执行，t2表示每隔几秒执行一次，t2是可选参数 <code>timer(3s 2s)</code><br />方式二：<code>timer(cron: 秒分时日月周[年])</code>  <code>timer(cron: 0/1 * * * * ？)</code></td>
+</tr>
+<tr>
+<td>auto-focus</td>
+<td>自动获取焦点，一般结合agenda-group一起使用 <code>auto-focus true</code>  组内只要有一个规则配置了，其他规则也会生效</td>
+</tr>
+<tr>
+<td>no-loop</td>
+<td>防止死循环 <code>no-loop true</code></td>
+</tr>
+</tbody></table>
+<h2 id="4-Drools高级语法"><a href="#4-Drools高级语法" class="headerlink" title="4. Drools高级语法"></a>4. Drools高级语法</h2><ul>
+<li>package：包名，只限于逻辑上的管理，同一个包名下的查询或者函数可以直接调用</li>
+<li>import：用于导入类或者静态方法</li>
+<li>global：全局变量</li>
+<li>function： 自定义函数</li>
+<li>query： 查询</li>
+<li>rule end ： 规则体</li>
+</ul>
+<p>Drools支持的规则文件，除了<code>drl</code>形式，还有excel 文件类型的。</p>
+<h3 id="4-1-Global-全局变量"><a href="#4-1-Global-全局变量" class="headerlink" title="4.1 Global 全局变量"></a>4.1 Global 全局变量</h3><p>global关键字用于在规则文件中定义全局变量， 语法结构为 <code>global 对象类型  对象名称</code></p>
+<p>注意事项：</p>
+<ol>
+<li>对于包装类型，在一个规则中修改了global的值，只针对该规则生效</li>
+<li>如果是集合类型或者Java Bean时，在一个规则中修改了global的值，对于Java代码和所有的规则都生效。</li>
+</ol>
+<figure class="highlight sh"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">global java.lang.Integer count</span><br></pre></td></tr></table></figure>
+
+<h3 id="4-2-query查询"><a href="#4-2-query查询" class="headerlink" title="4.2 query查询"></a>4.2 query查询</h3><p>query查询提供了一种查询工作内存中符合约束条件的Fact对象的简单方法。它仅包含规则文件中的LHS部分，不用指定when 和then并且以end结束。语法结构如下：</p>
+<figure class="highlight sh"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">query <span class="string">&quot;查询名称&quot;</span> </span><br><span class="line">	LHS</span><br><span class="line">end</span><br></pre></td></tr></table></figure>
+
+<p>例子</p>
+<figure class="highlight sh"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br></pre></td><td class="code"><pre><span class="line">// <span class="built_in">test</span> query</span><br><span class="line"></span><br><span class="line">package rules</span><br><span class="line">import com.learning.drools.entity.Student</span><br><span class="line"></span><br><span class="line"></span><br><span class="line">query <span class="string">&quot;query_1&quot;</span></span><br><span class="line">    <span class="variable">$s</span>:Student(age == 18)</span><br><span class="line">end</span><br><span class="line"></span><br><span class="line">query <span class="string">&quot;query_2&quot;</span> (String studentName)</span><br><span class="line">    <span class="variable">$s</span>:Student(age &lt; 18 &amp;&amp; studentName == <span class="string">&quot;张三&quot;</span>)</span><br><span class="line">end</span><br></pre></td></tr></table></figure>
+
+<figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">void</span> <span class="title function_">testQuery</span><span class="params">()</span> <span class="keyword">throws</span> InterruptedException &#123;</span><br><span class="line"></span><br><span class="line">    System.setProperty(<span class="string">&quot;drools.dateformat&quot;</span>,<span class="string">&quot;yyyy-MM-dd HH:mm:ss&quot;</span>);</span><br><span class="line">    <span class="type">KieServices</span> <span class="variable">kieServices</span> <span class="operator">=</span> KieServices.Factory.get();</span><br><span class="line">    <span class="type">KieContainer</span> <span class="variable">kContainer</span> <span class="operator">=</span> kieServices.newKieClasspathContainer();</span><br><span class="line">    <span class="type">KieSession</span> <span class="variable">kieSession</span> <span class="operator">=</span> kContainer.newKieSession();</span><br><span class="line">    <span class="comment">//kieSession.setGlobal(&quot;num&quot;,1);</span></span><br><span class="line">    kieSession.setGlobal(<span class="string">&quot;name&quot;</span>,<span class="string">&quot;张三&quot;</span>);</span><br><span class="line">    <span class="type">Student</span> <span class="variable">student</span> <span class="operator">=</span> <span class="keyword">new</span> <span class="title class_">Student</span>();</span><br><span class="line">    student.setId(<span class="number">1</span>);</span><br><span class="line">    student.setName(<span class="string">&quot;tom&quot;</span>);</span><br><span class="line">    student.setAge(<span class="number">18</span>);</span><br><span class="line">    kieSession.insert(student);</span><br><span class="line">    System.out.println(kieSession.getQueryResults(<span class="string">&quot;query_1&quot;</span>).size());</span><br><span class="line">    System.out.println(<span class="string">&quot;==================&quot;</span>);</span><br><span class="line">    <span class="type">Student</span> <span class="variable">student1</span> <span class="operator">=</span> <span class="keyword">new</span> <span class="title class_">Student</span>();</span><br><span class="line">    student1.setId(<span class="number">2</span>);</span><br><span class="line"></span><br><span class="line">    student1.setName(<span class="string">&quot;张三&quot;</span>);</span><br><span class="line">    student1.setAge(<span class="number">15</span>);</span><br><span class="line">    kieSession.insert(student1);</span><br><span class="line">    System.out.println(kieSession.getQueryResults(<span class="string">&quot;query_2&quot;</span>, <span class="string">&quot;张三&quot;</span>).size());</span><br><span class="line"></span><br><span class="line">    kieSession.dispose();</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+
+
+<h3 id="4-3-function-函数"><a href="#4-3-function-函数" class="headerlink" title="4.3 function 函数"></a>4.3 function 函数</h3><p>function关键字可以在规则文件中定义函数，就相当于Java类中的方法一样。可以在规则体中调用定义的函数。使用函数的好处使可以将业务逻辑集中放置到一个地方，根据需要可以对函数进行修改。函数定义的语法结构如下：</p>
+<figure class="highlight sh"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">function</span> 返回值类型 函数名(可选参数)&#123;</span><br><span class="line">	//逻辑代码</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<p>例子：</p>
+<figure class="highlight sh"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br></pre></td><td class="code"><pre><span class="line">package rules</span><br><span class="line">import com.learning.drools.entity.Student</span><br><span class="line"></span><br><span class="line"><span class="keyword">function</span> String sayHello(String name)&#123;</span><br><span class="line">    System.out.println(<span class="string">&quot;函数调用&quot;</span>);</span><br><span class="line">    <span class="built_in">return</span> <span class="string">&quot;hello&quot;</span> + name;</span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line"></span><br><span class="line">rule <span class="string">&quot;rule_function&quot;</span></span><br><span class="line">    when</span><br><span class="line">        <span class="variable">$s</span>:Student(age &gt; 60)</span><br><span class="line">    <span class="keyword">then</span></span><br><span class="line">        String res = sayHello(<span class="variable">$s</span>.getName());</span><br><span class="line">        System.out.println(<span class="string">&quot;规则 then内容 ： &quot;</span> + res);</span><br><span class="line">end</span><br></pre></td></tr></table></figure>
+
+<h3 id="4-4-LHS加强"><a href="#4-4-LHS加强" class="headerlink" title="4.4 LHS加强"></a>4.4 LHS加强</h3><h4 id="4-4-1-复合值限制in-not-in"><a href="#4-4-1-复合值限制in-not-in" class="headerlink" title="4.4.1 复合值限制in &#x2F; not in"></a>4.4.1 复合值限制in &#x2F; not in</h4><p>类似于SQL中的in</p>
+<figure class="highlight sh"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line"><span class="variable">$s</span>:Student(name <span class="keyword">in</span> (<span class="string">&quot;张三&quot;</span>,<span class="string">&quot;李四&quot;</span>,<span class="string">&quot;王五&quot;</span>));</span><br><span class="line"><span class="variable">$s</span>:Student(name not <span class="keyword">in</span> (<span class="string">&quot;张三&quot;</span>,<span class="string">&quot;李四&quot;</span>,<span class="string">&quot;王五&quot;</span>));</span><br></pre></td></tr></table></figure>
+
+<h4 id="4-4-2-条件元素eval"><a href="#4-4-2-条件元素eval" class="headerlink" title="4.4.2 条件元素eval"></a>4.4.2 条件元素eval</h4><p>eval用于规则体的LHS部分，并返回一个Boolean类型的值。</p>
+<figure class="highlight sh"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line"><span class="built_in">eval</span>(<span class="literal">true</span>)</span><br><span class="line"><span class="built_in">eval</span>(<span class="literal">false</span>)</span><br><span class="line"><span class="built_in">eval</span>(1 == 1)</span><br></pre></td></tr></table></figure>
+
+
+
+<h4 id="4-4-3-条件元素-not"><a href="#4-4-3-条件元素-not" class="headerlink" title="4.4.3 条件元素 not"></a>4.4.3 条件元素 not</h4><p>not用于判断工作内存中是否存在某个Fact对象，如果不存在则返回true，如果存在则返回false。</p>
+<figure class="highlight sh"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><span class="line">rule <span class="string">&quot;lhs_not&quot;</span></span><br><span class="line">    when</span><br><span class="line">        not Student(age &lt; 38)</span><br><span class="line">    <span class="keyword">then</span></span><br><span class="line">        System.out.println(<span class="string">&quot;大于38&quot;</span>);</span><br><span class="line">end</span><br></pre></td></tr></table></figure>
+
+<h4 id="4-4-4-条件元素exists"><a href="#4-4-4-条件元素exists" class="headerlink" title="4.4.4 条件元素exists"></a>4.4.4 条件元素exists</h4><p>与not相反</p>
+<figure class="highlight sh"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><span class="line">rule <span class="string">&quot;lhs_not&quot;</span></span><br><span class="line">    when</span><br><span class="line">        exists Student(age &lt; 38)</span><br><span class="line">    <span class="keyword">then</span></span><br><span class="line">        System.out.println(<span class="string">&quot;小于38&quot;</span>);</span><br><span class="line">end</span><br></pre></td></tr></table></figure>
+
+<p>使用exists与不使用exists区别</p>
+<figure class="highlight sh"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">exists Student() //只会触发一次</span><br><span class="line">Student() //可能触发多次</span><br></pre></td></tr></table></figure>
+
+
+
+
+
+<h4 id="4-4-5-规则继承"><a href="#4-4-5-规则继承" class="headerlink" title="4.4.5 规则继承"></a>4.4.5 规则继承</h4><p>规则之间可以使用extends关键字进行规则条件部分的继承，类似于Java类之间的继承</p>
+<p>例如</p>
+<figure class="highlight sh"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br></pre></td><td class="code"><pre><span class="line">package rules</span><br><span class="line">import com.learning.drools.entity.Student</span><br><span class="line"></span><br><span class="line">rule <span class="string">&quot;ext_1&quot;</span></span><br><span class="line">    when </span><br><span class="line">        Student(age &lt; 50)  // <span class="comment"># 只有when部分会被继承</span></span><br><span class="line">    <span class="keyword">then</span></span><br><span class="line">        System.out.println(<span class="string">&quot;规则1触发&quot;</span>); // <span class="comment"># then部分不会被继承</span></span><br><span class="line">end</span><br><span class="line"></span><br><span class="line">rule <span class="string">&quot;ext_2&quot;</span> extends <span class="string">&quot;ext_1&quot;</span> // <span class="comment"># 继承了ext_1, 所以只有ext_1条件满足时才会执行ext_2</span></span><br><span class="line">    when</span><br><span class="line">		Student(age &gt; 40) </span><br><span class="line">    <span class="keyword">then</span></span><br><span class="line">        System.out.println(<span class="string">&quot;规则2触发&quot;</span>);</span><br><span class="line">end</span><br></pre></td></tr></table></figure>
+
+
+
+<h3 id="4-5-RHS-加强"><a href="#4-5-RHS-加强" class="headerlink" title="4.5 RHS 加强"></a>4.5 RHS 加强</h3><p>RHS是规则体的重要组成部分，当LHS部分的条件匹配成功后，对应的RHS部分就会触发执行。一般在RHS部分中需要进行业务处理。</p>
+<p>在RHS部分Drools为我们提供了一个内置对象，名称就是drools。本小节介绍几个drools对象提供的方法</p>
+<h4 id="4-5-1-halt"><a href="#4-5-1-halt" class="headerlink" title="4.5.1 halt"></a>4.5.1 halt</h4><p>halt方法用于立即终止后面所有规则的执行</p>
+<figure class="highlight sh"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br></pre></td><td class="code"><pre><span class="line">rule <span class="string">&quot;rhs_halt1&quot;</span></span><br><span class="line">    when</span><br><span class="line">    <span class="keyword">then</span></span><br><span class="line">        System.out.println(<span class="string">&quot;halt1规则触发&quot;</span>);</span><br><span class="line">        drools.halt(); // 当前方法执行后，后续规则终止执行</span><br><span class="line">end</span><br><span class="line"></span><br><span class="line">rule <span class="string">&quot;rhs_halt2&quot;</span></span><br><span class="line">    when</span><br><span class="line">    <span class="keyword">then</span></span><br><span class="line">        System.out.println(<span class="string">&quot;halt2规则触发&quot;</span>);</span><br><span class="line">end</span><br></pre></td></tr></table></figure>
+
+<h4 id="4-5-2-getWorkingMemory"><a href="#4-5-2-getWorkingMemory" class="headerlink" title="4.5.2 getWorkingMemory"></a>4.5.2 getWorkingMemory</h4><p>getWorkingMembory方法用于返回工作内存对象</p>
+<figure class="highlight sh"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line">rule <span class="string">&quot;rhs_getWM&quot;</span></span><br><span class="line">    when</span><br><span class="line">    <span class="keyword">then</span></span><br><span class="line">        System.out.println(<span class="string">&quot;工作内存对象：&quot;</span> + drools.getWorkingMemory().getFactCount());</span><br><span class="line">end</span><br></pre></td></tr></table></figure>
+
+
+
+<h4 id="4-5-3-getRule"><a href="#4-5-3-getRule" class="headerlink" title="4.5.3 getRule"></a>4.5.3 getRule</h4><p>getRule方法的作用是返回规则对象本身</p>
+<figure class="highlight sh"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line">rule <span class="string">&quot;rhs_getRule&quot;</span></span><br><span class="line">    when</span><br><span class="line">    <span class="keyword">then</span></span><br><span class="line">        System.out.println(<span class="string">&quot;规则本身&quot;</span> + drools.getRule().getName());</span><br><span class="line">end</span><br></pre></td></tr></table></figure>
+
+
+
+
+
+<h3 id="4-6-规则编码规范"><a href="#4-6-规则编码规范" class="headerlink" title="4.6 规则编码规范"></a>4.6 规则编码规范</h3><ul>
+<li>所有的规则文件（drl）应统一放在一个规定的文件夹中，如何&#x2F;rules文件夹</li>
+<li>书写的每个规则应尽量加上注释。注释要清晰明了，言简意赅</li>
+<li>同一个类型的对象尽量放在一个规则文件中，如所有Student类型的对象尽量放在一个规则文件中</li>
+<li>规则结果部分（RHS）尽量不要有条件语句，如(if…)。尽量不要有复杂的逻辑和深层的嵌套语句</li>
+<li>每个规则最好都加上salience属性，明确执行顺序</li>
+<li>Drools默认dialect为java，避免使用mvel</li>
+</ul>
+<h2 id="5-SpringBoot整合Drools"><a href="#5-SpringBoot整合Drools" class="headerlink" title="5. SpringBoot整合Drools"></a>5. SpringBoot整合Drools</h2><ul>
+<li>pom</li>
+</ul>
+<figure class="highlight xml"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br><span class="line">36</span><br><span class="line">37</span><br><span class="line">38</span><br><span class="line">39</span><br><span class="line">40</span><br><span class="line">41</span><br><span class="line">42</span><br><span class="line">43</span><br><span class="line">44</span><br><span class="line">45</span><br><span class="line">46</span><br><span class="line">47</span><br><span class="line">48</span><br><span class="line">49</span><br><span class="line">50</span><br><span class="line">51</span><br><span class="line">52</span><br><span class="line">53</span><br><span class="line">54</span><br><span class="line">55</span><br><span class="line">56</span><br><span class="line">57</span><br><span class="line">58</span><br><span class="line">59</span><br><span class="line">60</span><br><span class="line">61</span><br><span class="line">62</span><br><span class="line">63</span><br><span class="line">64</span><br><span class="line">65</span><br><span class="line">66</span><br><span class="line">67</span><br><span class="line">68</span><br><span class="line">69</span><br><span class="line">70</span><br><span class="line">71</span><br><span class="line">72</span><br><span class="line">73</span><br><span class="line">74</span><br><span class="line">75</span><br><span class="line">76</span><br><span class="line">77</span><br><span class="line">78</span><br><span class="line">79</span><br><span class="line">80</span><br><span class="line">81</span><br><span class="line">82</span><br><span class="line">83</span><br><span class="line">84</span><br><span class="line">85</span><br><span class="line">86</span><br><span class="line">87</span><br><span class="line">88</span><br><span class="line">89</span><br><span class="line">90</span><br><span class="line">91</span><br><span class="line">92</span><br><span class="line">93</span><br><span class="line">94</span><br><span class="line">95</span><br><span class="line">96</span><br><span class="line">97</span><br><span class="line">98</span><br><span class="line">99</span><br><span class="line">100</span><br><span class="line">101</span><br><span class="line">102</span><br><span class="line">103</span><br><span class="line">104</span><br><span class="line">105</span><br><span class="line">106</span><br><span class="line">107</span><br><span class="line">108</span><br><span class="line">109</span><br><span class="line">110</span><br><span class="line">111</span><br><span class="line">112</span><br><span class="line">113</span><br><span class="line">114</span><br><span class="line">115</span><br><span class="line">116</span><br><span class="line">117</span><br><span class="line">118</span><br></pre></td><td class="code"><pre><span class="line"><span class="meta">&lt;?xml version=<span class="string">&quot;1.0&quot;</span> encoding=<span class="string">&quot;UTF-8&quot;</span>?&gt;</span></span><br><span class="line"><span class="tag">&lt;<span class="name">project</span> <span class="attr">xmlns</span>=<span class="string">&quot;http://maven.apache.org/POM/4.0.0&quot;</span> <span class="attr">xmlns:xsi</span>=<span class="string">&quot;http://www.w3.org/2001/XMLSchema-instance&quot;</span></span></span><br><span class="line"><span class="tag">         <span class="attr">xsi:schemaLocation</span>=<span class="string">&quot;http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd&quot;</span>&gt;</span></span><br><span class="line">    <span class="tag">&lt;<span class="name">modelVersion</span>&gt;</span>4.0.0<span class="tag">&lt;/<span class="name">modelVersion</span>&gt;</span></span><br><span class="line">    <span class="tag">&lt;<span class="name">parent</span>&gt;</span></span><br><span class="line">        <span class="tag">&lt;<span class="name">groupId</span>&gt;</span>org.springframework.boot<span class="tag">&lt;/<span class="name">groupId</span>&gt;</span></span><br><span class="line">        <span class="tag">&lt;<span class="name">artifactId</span>&gt;</span>spring-boot-starter-parent<span class="tag">&lt;/<span class="name">artifactId</span>&gt;</span></span><br><span class="line">        <span class="tag">&lt;<span class="name">version</span>&gt;</span>3.5.5<span class="tag">&lt;/<span class="name">version</span>&gt;</span></span><br><span class="line">        <span class="tag">&lt;<span class="name">relativePath</span>/&gt;</span> <span class="comment">&lt;!-- lookup parent from repository --&gt;</span></span><br><span class="line">    <span class="tag">&lt;/<span class="name">parent</span>&gt;</span></span><br><span class="line">    <span class="tag">&lt;<span class="name">groupId</span>&gt;</span>com.learning.drools<span class="tag">&lt;/<span class="name">groupId</span>&gt;</span></span><br><span class="line">    <span class="tag">&lt;<span class="name">artifactId</span>&gt;</span>drools<span class="tag">&lt;/<span class="name">artifactId</span>&gt;</span></span><br><span class="line">    <span class="tag">&lt;<span class="name">version</span>&gt;</span>0.0.1-SNAPSHOT<span class="tag">&lt;/<span class="name">version</span>&gt;</span></span><br><span class="line">    <span class="tag">&lt;<span class="name">name</span>&gt;</span>drools<span class="tag">&lt;/<span class="name">name</span>&gt;</span></span><br><span class="line">    <span class="tag">&lt;<span class="name">description</span>&gt;</span>drools<span class="tag">&lt;/<span class="name">description</span>&gt;</span></span><br><span class="line">    <span class="tag">&lt;<span class="name">url</span>/&gt;</span></span><br><span class="line">    <span class="tag">&lt;<span class="name">licenses</span>&gt;</span></span><br><span class="line">        <span class="tag">&lt;<span class="name">license</span>/&gt;</span></span><br><span class="line">    <span class="tag">&lt;/<span class="name">licenses</span>&gt;</span></span><br><span class="line">    <span class="tag">&lt;<span class="name">developers</span>&gt;</span></span><br><span class="line">        <span class="tag">&lt;<span class="name">developer</span>/&gt;</span></span><br><span class="line">    <span class="tag">&lt;/<span class="name">developers</span>&gt;</span></span><br><span class="line">    <span class="tag">&lt;<span class="name">scm</span>&gt;</span></span><br><span class="line">        <span class="tag">&lt;<span class="name">connection</span>/&gt;</span></span><br><span class="line">        <span class="tag">&lt;<span class="name">developerConnection</span>/&gt;</span></span><br><span class="line">        <span class="tag">&lt;<span class="name">tag</span>/&gt;</span></span><br><span class="line">        <span class="tag">&lt;<span class="name">url</span>/&gt;</span></span><br><span class="line">    <span class="tag">&lt;/<span class="name">scm</span>&gt;</span></span><br><span class="line">    <span class="tag">&lt;<span class="name">properties</span>&gt;</span></span><br><span class="line">        <span class="tag">&lt;<span class="name">java.version</span>&gt;</span>17<span class="tag">&lt;/<span class="name">java.version</span>&gt;</span></span><br><span class="line">    <span class="tag">&lt;/<span class="name">properties</span>&gt;</span></span><br><span class="line">    <span class="tag">&lt;<span class="name">dependencies</span>&gt;</span></span><br><span class="line">        <span class="tag">&lt;<span class="name">dependency</span>&gt;</span></span><br><span class="line">            <span class="tag">&lt;<span class="name">groupId</span>&gt;</span>org.springframework.boot<span class="tag">&lt;/<span class="name">groupId</span>&gt;</span></span><br><span class="line">            <span class="tag">&lt;<span class="name">artifactId</span>&gt;</span>spring-boot-starter-web<span class="tag">&lt;/<span class="name">artifactId</span>&gt;</span></span><br><span class="line">        <span class="tag">&lt;/<span class="name">dependency</span>&gt;</span></span><br><span class="line"></span><br><span class="line"></span><br><span class="line"></span><br><span class="line">        <span class="comment">&lt;!--drools--&gt;</span></span><br><span class="line">        <span class="tag">&lt;<span class="name">dependency</span>&gt;</span></span><br><span class="line">            <span class="tag">&lt;<span class="name">groupId</span>&gt;</span>org.drools<span class="tag">&lt;/<span class="name">groupId</span>&gt;</span></span><br><span class="line">            <span class="tag">&lt;<span class="name">artifactId</span>&gt;</span>drools-compiler<span class="tag">&lt;/<span class="name">artifactId</span>&gt;</span></span><br><span class="line">            <span class="tag">&lt;<span class="name">version</span>&gt;</span>7.50.0.Final<span class="tag">&lt;/<span class="name">version</span>&gt;</span></span><br><span class="line">        <span class="tag">&lt;/<span class="name">dependency</span>&gt;</span></span><br><span class="line"></span><br><span class="line"><span class="comment">&lt;!--        &lt;dependency&gt;--&gt;</span></span><br><span class="line"><span class="comment">&lt;!--            &lt;groupId&gt;org.drools&lt;/groupId&gt;--&gt;</span></span><br><span class="line"><span class="comment">&lt;!--            &lt;artifactId&gt;drools-mvel&lt;/artifactId&gt;--&gt;</span></span><br><span class="line"><span class="comment">&lt;!--            &lt;version&gt;7.50.0.Final&lt;/version&gt;--&gt;</span></span><br><span class="line"><span class="comment">&lt;!--        &lt;/dependency&gt;--&gt;</span></span><br><span class="line"><span class="comment">&lt;!--        --&gt;</span></span><br><span class="line">        <span class="tag">&lt;<span class="name">dependency</span>&gt;</span></span><br><span class="line">            <span class="tag">&lt;<span class="name">groupId</span>&gt;</span>org.drools<span class="tag">&lt;/<span class="name">groupId</span>&gt;</span></span><br><span class="line">            <span class="tag">&lt;<span class="name">artifactId</span>&gt;</span>drools-core<span class="tag">&lt;/<span class="name">artifactId</span>&gt;</span></span><br><span class="line">            <span class="tag">&lt;<span class="name">version</span>&gt;</span>7.50.0.Final<span class="tag">&lt;/<span class="name">version</span>&gt;</span></span><br><span class="line">        <span class="tag">&lt;/<span class="name">dependency</span>&gt;</span></span><br><span class="line"></span><br><span class="line">        <span class="tag">&lt;<span class="name">dependency</span>&gt;</span></span><br><span class="line">            <span class="tag">&lt;<span class="name">groupId</span>&gt;</span>org.drools<span class="tag">&lt;/<span class="name">groupId</span>&gt;</span></span><br><span class="line">            <span class="tag">&lt;<span class="name">artifactId</span>&gt;</span>drools-templates<span class="tag">&lt;/<span class="name">artifactId</span>&gt;</span></span><br><span class="line">            <span class="tag">&lt;<span class="name">version</span>&gt;</span>7.50.0.Final<span class="tag">&lt;/<span class="name">version</span>&gt;</span></span><br><span class="line">        <span class="tag">&lt;/<span class="name">dependency</span>&gt;</span></span><br><span class="line"></span><br><span class="line">        <span class="tag">&lt;<span class="name">dependency</span>&gt;</span></span><br><span class="line">            <span class="tag">&lt;<span class="name">groupId</span>&gt;</span>org.kie<span class="tag">&lt;/<span class="name">groupId</span>&gt;</span></span><br><span class="line">            <span class="tag">&lt;<span class="name">artifactId</span>&gt;</span>kie-api<span class="tag">&lt;/<span class="name">artifactId</span>&gt;</span></span><br><span class="line">            <span class="tag">&lt;<span class="name">version</span>&gt;</span>7.50.0.Final<span class="tag">&lt;/<span class="name">version</span>&gt;</span></span><br><span class="line">        <span class="tag">&lt;/<span class="name">dependency</span>&gt;</span></span><br><span class="line"></span><br><span class="line">        <span class="tag">&lt;<span class="name">dependency</span>&gt;</span></span><br><span class="line">            <span class="tag">&lt;<span class="name">groupId</span>&gt;</span>org.kie<span class="tag">&lt;/<span class="name">groupId</span>&gt;</span></span><br><span class="line">            <span class="tag">&lt;<span class="name">artifactId</span>&gt;</span>kie-spring<span class="tag">&lt;/<span class="name">artifactId</span>&gt;</span></span><br><span class="line">            <span class="tag">&lt;<span class="name">exclusions</span>&gt;</span></span><br><span class="line">                <span class="tag">&lt;<span class="name">exclusion</span>&gt;</span></span><br><span class="line">                    <span class="tag">&lt;<span class="name">groupId</span>&gt;</span>org.springframework<span class="tag">&lt;/<span class="name">groupId</span>&gt;</span></span><br><span class="line">                    <span class="tag">&lt;<span class="name">artifactId</span>&gt;</span>spring-tx<span class="tag">&lt;/<span class="name">artifactId</span>&gt;</span></span><br><span class="line">                <span class="tag">&lt;/<span class="name">exclusion</span>&gt;</span></span><br><span class="line">                <span class="tag">&lt;<span class="name">exclusion</span>&gt;</span></span><br><span class="line">                    <span class="tag">&lt;<span class="name">groupId</span>&gt;</span>org.springframework<span class="tag">&lt;/<span class="name">groupId</span>&gt;</span></span><br><span class="line">                    <span class="tag">&lt;<span class="name">artifactId</span>&gt;</span>spring-beans<span class="tag">&lt;/<span class="name">artifactId</span>&gt;</span></span><br><span class="line">                <span class="tag">&lt;/<span class="name">exclusion</span>&gt;</span></span><br><span class="line">                <span class="tag">&lt;<span class="name">exclusion</span>&gt;</span></span><br><span class="line">                    <span class="tag">&lt;<span class="name">groupId</span>&gt;</span>org.springframework<span class="tag">&lt;/<span class="name">groupId</span>&gt;</span></span><br><span class="line">                    <span class="tag">&lt;<span class="name">artifactId</span>&gt;</span>spring-core<span class="tag">&lt;/<span class="name">artifactId</span>&gt;</span></span><br><span class="line">                <span class="tag">&lt;/<span class="name">exclusion</span>&gt;</span></span><br><span class="line">                <span class="tag">&lt;<span class="name">exclusion</span>&gt;</span></span><br><span class="line">                    <span class="tag">&lt;<span class="name">groupId</span>&gt;</span>org.springframework<span class="tag">&lt;/<span class="name">groupId</span>&gt;</span></span><br><span class="line">                    <span class="tag">&lt;<span class="name">artifactId</span>&gt;</span>spring-context<span class="tag">&lt;/<span class="name">artifactId</span>&gt;</span></span><br><span class="line">                <span class="tag">&lt;/<span class="name">exclusion</span>&gt;</span></span><br><span class="line">            <span class="tag">&lt;/<span class="name">exclusions</span>&gt;</span></span><br><span class="line">            <span class="tag">&lt;<span class="name">version</span>&gt;</span>7.50.0.Final<span class="tag">&lt;/<span class="name">version</span>&gt;</span></span><br><span class="line">        <span class="tag">&lt;/<span class="name">dependency</span>&gt;</span></span><br><span class="line"></span><br><span class="line">        <span class="tag">&lt;<span class="name">dependency</span>&gt;</span></span><br><span class="line">            <span class="tag">&lt;<span class="name">groupId</span>&gt;</span>org.springframework.boot<span class="tag">&lt;/<span class="name">groupId</span>&gt;</span></span><br><span class="line">            <span class="tag">&lt;<span class="name">artifactId</span>&gt;</span>spring-boot-starter-test<span class="tag">&lt;/<span class="name">artifactId</span>&gt;</span></span><br><span class="line">            <span class="tag">&lt;<span class="name">scope</span>&gt;</span>test<span class="tag">&lt;/<span class="name">scope</span>&gt;</span></span><br><span class="line">        <span class="tag">&lt;/<span class="name">dependency</span>&gt;</span></span><br><span class="line">        <span class="tag">&lt;<span class="name">dependency</span>&gt;</span></span><br><span class="line">            <span class="tag">&lt;<span class="name">groupId</span>&gt;</span>org.projectlombok<span class="tag">&lt;/<span class="name">groupId</span>&gt;</span></span><br><span class="line">            <span class="tag">&lt;<span class="name">artifactId</span>&gt;</span>lombok<span class="tag">&lt;/<span class="name">artifactId</span>&gt;</span></span><br><span class="line">            <span class="tag">&lt;<span class="name">scope</span>&gt;</span>annotationProcessor<span class="tag">&lt;/<span class="name">scope</span>&gt;</span></span><br><span class="line">        <span class="tag">&lt;/<span class="name">dependency</span>&gt;</span></span><br><span class="line"></span><br><span class="line">    <span class="tag">&lt;/<span class="name">dependencies</span>&gt;</span></span><br><span class="line"></span><br><span class="line">    <span class="tag">&lt;<span class="name">build</span>&gt;</span></span><br><span class="line">        <span class="tag">&lt;<span class="name">plugins</span>&gt;</span></span><br><span class="line">            <span class="tag">&lt;<span class="name">plugin</span>&gt;</span></span><br><span class="line">                <span class="tag">&lt;<span class="name">groupId</span>&gt;</span>org.springframework.boot<span class="tag">&lt;/<span class="name">groupId</span>&gt;</span></span><br><span class="line">                <span class="tag">&lt;<span class="name">artifactId</span>&gt;</span>spring-boot-maven-plugin<span class="tag">&lt;/<span class="name">artifactId</span>&gt;</span></span><br><span class="line">            <span class="tag">&lt;/<span class="name">plugin</span>&gt;</span></span><br><span class="line">        <span class="tag">&lt;/<span class="name">plugins</span>&gt;</span></span><br><span class="line">    <span class="tag">&lt;/<span class="name">build</span>&gt;</span></span><br><span class="line"></span><br><span class="line"><span class="tag">&lt;/<span class="name">project</span>&gt;</span></span><br><span class="line"></span><br></pre></td></tr></table></figure>
+
+
+
+<ul>
+<li>config</li>
+</ul>
+<figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">package</span> com.learning.drools.config;</span><br><span class="line"></span><br><span class="line"><span class="keyword">import</span> org.kie.api.KieBase;</span><br><span class="line"><span class="keyword">import</span> org.kie.api.KieServices;</span><br><span class="line"><span class="keyword">import</span> org.kie.api.runtime.KieContainer;</span><br><span class="line"><span class="keyword">import</span> org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;</span><br><span class="line"><span class="keyword">import</span> org.springframework.context.annotation.Bean;</span><br><span class="line"><span class="keyword">import</span> org.springframework.context.annotation.Configuration;</span><br><span class="line"></span><br><span class="line"><span class="meta">@Configuration</span></span><br><span class="line"><span class="keyword">public</span> <span class="keyword">class</span> <span class="title class_">DroolsConfig</span> &#123;</span><br><span class="line"></span><br><span class="line">    <span class="keyword">private</span> <span class="keyword">final</span> <span class="type">KieServices</span> <span class="variable">kieServices</span> <span class="operator">=</span> KieServices.Factory.get();</span><br><span class="line"></span><br><span class="line">    <span class="meta">@Bean</span></span><br><span class="line">    <span class="meta">@ConditionalOnMissingBean</span> <span class="comment">// 先查找再创建</span></span><br><span class="line">    <span class="keyword">public</span> KieBase <span class="title function_">kieBase</span><span class="params">()</span>&#123;</span><br><span class="line">        System.setProperty(<span class="string">&quot;drools.dateformat&quot;</span>,<span class="string">&quot;yyyy-MM-dd HH:mm:ss&quot;</span>);</span><br><span class="line"></span><br><span class="line">        <span class="type">KieContainer</span> <span class="variable">kContainer</span> <span class="operator">=</span> kieServices.newKieClasspathContainer();</span><br><span class="line">        <span class="keyword">return</span> kContainer.getKieBase();</span><br><span class="line">    &#125;</span><br><span class="line"></span><br><span class="line">    <span class="meta">@Bean</span></span><br><span class="line">    <span class="meta">@ConditionalOnMissingBean</span> <span class="comment">// 先查找再创建</span></span><br><span class="line">    <span class="keyword">public</span> KieContainer <span class="title function_">kieContainer</span><span class="params">()</span>&#123;</span><br><span class="line">        <span class="keyword">return</span> kieServices.newKieClasspathContainer();</span><br><span class="line">    &#125;</span><br><span class="line">&#125;</span><br><span class="line"></span><br></pre></td></tr></table></figure>
+
+
+
+<ul>
+<li>service</li>
+</ul>
+<figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br></pre></td><td class="code"><pre><span class="line"><span class="meta">@Service</span></span><br><span class="line"><span class="keyword">public</span> <span class="keyword">class</span> <span class="title class_">RuleService</span> &#123;</span><br><span class="line">    <span class="meta">@Autowired</span></span><br><span class="line">    <span class="keyword">private</span> KieBase kieBase;</span><br><span class="line">    <span class="keyword">public</span> <span class="keyword">void</span> <span class="title function_">rule</span><span class="params">()</span>&#123;</span><br><span class="line">        <span class="type">KieSession</span> <span class="variable">kieSession</span> <span class="operator">=</span> kieBase.newKieSession();</span><br><span class="line">        kieSession.fireAllRules(<span class="keyword">new</span> <span class="title class_">RuleNameStartsWithAgendaFilter</span>(<span class="string">&quot;hello&quot;</span>));</span><br><span class="line">        kieSession.dispose();</span><br><span class="line">    &#125;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+
+
+<ul>
+<li>controller</li>
+</ul>
+<figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br></pre></td><td class="code"><pre><span class="line"><span class="meta">@RestController</span></span><br><span class="line"><span class="keyword">public</span> <span class="keyword">class</span> <span class="title class_">RuleController</span> &#123;</span><br><span class="line"></span><br><span class="line">    <span class="meta">@Autowired</span></span><br><span class="line">    <span class="keyword">private</span> RuleService ruleService;</span><br><span class="line"></span><br><span class="line">    <span class="meta">@GetMapping(&quot;/rule&quot;)</span></span><br><span class="line">    <span class="keyword">public</span> String <span class="title function_">rule</span><span class="params">()</span> &#123;</span><br><span class="line">        ruleService.rule();</span><br><span class="line">        <span class="keyword">return</span> <span class="string">&quot;success&quot;</span>;</span><br><span class="line">    &#125;</span><br><span class="line"></span><br><span class="line">&#125;</span><br><span class="line"></span><br></pre></td></tr></table></figure>
+
+
+
+<h2 id="6-WorkBench"><a href="#6-WorkBench" class="headerlink" title="6. WorkBench"></a>6. WorkBench</h2><p><img src="https://raw.githubusercontent.com/fei-cn-xie/blogimage/main/image-20250901104411752.png"></p>
+<p>Drools是整个KIE项目中的一个组件，Drools还包括一个Drools-WB的模块，它是一个可视化的规则编辑器。</p>
+<p>使用workbench可以在浏览器中创建数据对象，创建规则文件，创建测试场景并将规则部署到maven仓库供其他应用使用。</p>
+<figure class="highlight sh"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">docker pull jboss/business-central-workbench:7.52.0.Final</span><br></pre></td></tr></table></figure>
+
+<figure class="highlight sh"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">docker run -p 8080:8080 -p 8001:8001 -d --name workbench jboss/business-central-workbench:7.50.0.Final</span><br></pre></td></tr></table></figure>
+
+
+
+<ul>
+<li>创建用户</li>
+</ul>
+<figure class="highlight sh"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment"># 进入bin，为Kie-Server添加一个具有kie-server角色的用户</span></span><br><span class="line">./add-user.sh -a -u kieserver -p kieserver1! -g kie-server</span><br><span class="line"></span><br><span class="line">./add-user.sh -a -u workbench -p workbench! -g admin,kie-server,rest-all</span><br></pre></td></tr></table></figure>
+
+<figure class="highlight sh"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment"># 默认角色有</span></span><br><span class="line">  ROLE        DESCRIPTION</span><br><span class="line">  *************************************************</span><br><span class="line">  admin       The administrator</span><br><span class="line">  analyst     The analyst</span><br><span class="line">  kiemgmt     KIE management user</span><br><span class="line">  rest-all    Rest API permissions</span><br><span class="line">  Accounting  Accounting role</span><br><span class="line">  PM          Project manager role</span><br><span class="line">  HR          Human resources role</span><br><span class="line">  sales       Sales role</span><br><span class="line">  IT          IT role</span><br><span class="line"></span><br></pre></td></tr></table></figure>
+
+
+
+<h3 id="6-1-使用方式"><a href="#6-1-使用方式" class="headerlink" title="6.1 使用方式"></a>6.1 使用方式</h3><ul>
+<li>创建空间、项目</li>
+<li>创建数据对象</li>
+<li>创建DRL规则文件</li>
+<li>创建测试场景</li>
+<li>设置KieBase和KieSession</li>
+</ul>
+<p>kieBase的软件包就是drl的package地址</p>
+<p>kiesession有两种状态</p>
+<ol>
+<li><p>stateful	</p>
+</li>
+<li><p>stateless</p>
+</li>
+</ol>
+<ul>
+<li>编译、构建、部署</li>
+<li>在项目中使用部署的规则</li>
+</ul>
+<h2 id="7-案例"><a href="#7-案例" class="headerlink" title="7. 案例"></a>7. 案例</h2><h3 id="7-1-个人所得税计算"><a href="#7-1-个人所得税计算" class="headerlink" title="7.1 个人所得税计算"></a>7.1 个人所得税计算</h3><h4 id="7-1-1-计算规则"><a href="#7-1-1-计算规则" class="headerlink" title="7.1.1 计算规则"></a>7.1.1 计算规则</h4><table>
+<thead>
+<tr>
+<th>规则编号</th>
+<th>名称</th>
+<th>描述</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>1</td>
+<td>计算应纳税所得额</td>
+<td>税前工资 - 5000</td>
+</tr>
+<tr>
+<td>2</td>
+<td>设置税率，应纳税所得额 &lt;&#x3D; 1500</td>
+<td>税率0.03， 速算扣除数为0</td>
+</tr>
+<tr>
+<td>3</td>
+<td>设置税率，应纳税所得额 &lt;&#x3D; 4500</td>
+<td>税率0.1， 速算扣除数为105</td>
+</tr>
+<tr>
+<td>4</td>
+<td>设置税率，应纳税所得额 &lt;&#x3D; 9000</td>
+<td>税率0.2， 速算扣除数为555</td>
+</tr>
+<tr>
+<td>5</td>
+<td>设置税率，应纳税所得额 &lt;&#x3D; 35000</td>
+<td>税率0.25， 速算扣除数为1005</td>
+</tr>
+<tr>
+<td>6</td>
+<td>设置税率，应纳税所得额 &lt;&#x3D; 55000</td>
+<td>税率0.3， 速算扣除数为2755</td>
+</tr>
+<tr>
+<td>7</td>
+<td>设置税率，应纳税所得额 &lt;&#x3D; 80000</td>
+<td>税率0.35， 速算扣除数为5505</td>
+</tr>
+<tr>
+<td>8</td>
+<td>设置税率，应纳税所得额 &gt; 80000</td>
+<td></td>
+</tr>
+<tr>
+<td>9</td>
+<td>计算税后工资</td>
+<td>扣税额 &#x3D; 应缴纳税所得额*税率 - 速算扣除数<br />税后工资 &#x3D; 税前工资 - 扣税额</td>
+</tr>
+</tbody></table>
+<h4 id="7-1-2-编写drl"><a href="#7-1-2-编写drl" class="headerlink" title="7.1.2 编写drl"></a>7.1.2 编写drl</h4><figure class="highlight sh"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br><span class="line">36</span><br><span class="line">37</span><br><span class="line">38</span><br><span class="line">39</span><br><span class="line">40</span><br><span class="line">41</span><br><span class="line">42</span><br><span class="line">43</span><br><span class="line">44</span><br><span class="line">45</span><br><span class="line">46</span><br><span class="line">47</span><br><span class="line">48</span><br><span class="line">49</span><br><span class="line">50</span><br><span class="line">51</span><br><span class="line">52</span><br><span class="line">53</span><br><span class="line">54</span><br><span class="line">55</span><br><span class="line">56</span><br><span class="line">57</span><br><span class="line">58</span><br><span class="line">59</span><br><span class="line">60</span><br><span class="line">61</span><br><span class="line">62</span><br><span class="line">63</span><br><span class="line">64</span><br><span class="line">65</span><br><span class="line">66</span><br><span class="line">67</span><br><span class="line">68</span><br><span class="line">69</span><br><span class="line">70</span><br><span class="line">71</span><br><span class="line">72</span><br><span class="line">73</span><br><span class="line">74</span><br><span class="line">75</span><br><span class="line">76</span><br><span class="line">77</span><br><span class="line">78</span><br><span class="line">79</span><br><span class="line">80</span><br><span class="line">81</span><br><span class="line">82</span><br><span class="line">83</span><br><span class="line">84</span><br><span class="line">85</span><br><span class="line">86</span><br><span class="line">87</span><br><span class="line">88</span><br><span class="line">89</span><br><span class="line">90</span><br><span class="line">91</span><br><span class="line">92</span><br><span class="line">93</span><br><span class="line">94</span><br><span class="line">95</span><br><span class="line">96</span><br><span class="line">97</span><br><span class="line">98</span><br><span class="line">99</span><br><span class="line">100</span><br><span class="line">101</span><br><span class="line">102</span><br><span class="line">103</span><br><span class="line">104</span><br><span class="line">105</span><br><span class="line">106</span><br><span class="line">107</span><br><span class="line">108</span><br><span class="line">109</span><br><span class="line">110</span><br><span class="line">111</span><br><span class="line">112</span><br><span class="line">113</span><br><span class="line">114</span><br><span class="line">115</span><br><span class="line">116</span><br><span class="line">117</span><br><span class="line">118</span><br><span class="line">119</span><br><span class="line">120</span><br><span class="line">121</span><br><span class="line">122</span><br><span class="line">123</span><br><span class="line">124</span><br><span class="line">125</span><br><span class="line">126</span><br><span class="line">127</span><br><span class="line">128</span><br></pre></td><td class="code"><pre><span class="line">package rules</span><br><span class="line"></span><br><span class="line">import com.learning.drools.owntax.entity.Calculation</span><br><span class="line"></span><br><span class="line">rule <span class="string">&quot;r1&quot;</span></span><br><span class="line"></span><br><span class="line">    when</span><br><span class="line">    <span class="keyword">then</span></span><br><span class="line">        System.out.println(<span class="string">&quot;ok&quot;</span>);</span><br><span class="line">end</span><br><span class="line"></span><br><span class="line">// 第一类: 计算应纳税所得额</span><br><span class="line">// 第二类： 计算税</span><br><span class="line">// 第三类： 计算税后工资</span><br><span class="line"></span><br><span class="line">/**</span><br><span class="line">    private double wage; // 税前工资</span><br><span class="line">    private double wageMore;  // 应纳税所得额</span><br><span class="line">    private double cess;// 税率</span><br><span class="line">    private double preMinus; //速算扣除数</span><br><span class="line">    private double wageMinus; // 扣税额</span><br><span class="line">    private double actualWage; //税后工资</span><br><span class="line">*/</span><br><span class="line">rule <span class="string">&quot;计算应纳税所得额&quot;</span></span><br><span class="line">    salience 100</span><br><span class="line">    date-effective <span class="string">&quot;2022-09-01&quot;</span></span><br><span class="line">    no-loop <span class="literal">true</span> // 防止更改后发生死循环</span><br><span class="line">    when</span><br><span class="line">        <span class="variable">$cal</span>:Calculation(wage &gt; 5000)</span><br><span class="line">    <span class="keyword">then</span></span><br><span class="line">        <span class="variable">$cal</span>.setWageMore(<span class="variable">$cal</span>.getWage() - 3500);</span><br><span class="line">        update(<span class="variable">$cal</span>); // 工作内存中更新</span><br><span class="line">end</span><br><span class="line"></span><br><span class="line">rule <span class="string">&quot;设置税率，应纳税所得额 &lt;= 1500&quot;</span></span><br><span class="line">    salience 99</span><br><span class="line">    date-effective <span class="string">&quot;2022-09-01&quot;</span></span><br><span class="line">    activation-group <span class="string">&quot;SetCessGroup&quot;</span> // 保证计算税率的规则只能有一个规则被触发</span><br><span class="line">    no-loop <span class="literal">true</span></span><br><span class="line">    when</span><br><span class="line">        <span class="variable">$cal</span>:Calculation(wageMore &gt; 0 &amp;&amp; wageMore &lt;= 1500)</span><br><span class="line">    <span class="keyword">then</span></span><br><span class="line">        <span class="variable">$cal</span>.setCess(0.03);</span><br><span class="line">        <span class="variable">$cal</span>.setPreMinus(0);</span><br><span class="line">        <span class="variable">$cal</span>.setWageMinus(<span class="variable">$cal</span>.getWageMore() * <span class="variable">$cal</span>.getCess() - <span class="variable">$cal</span>.getPreMinus());</span><br><span class="line">        update(<span class="variable">$cal</span>); // 工作内存中更新</span><br><span class="line">end</span><br><span class="line"></span><br><span class="line">rule <span class="string">&quot;设置税率，应纳税所得额 &lt;= 4500&quot;</span></span><br><span class="line">        salience 98</span><br><span class="line">        date-effective <span class="string">&quot;2022-09-01&quot;</span></span><br><span class="line">        activation-group <span class="string">&quot;SetCessGroup&quot;</span> // 保证计算税率的规则只能有一个规则被触发</span><br><span class="line">        no-loop <span class="literal">true</span></span><br><span class="line">        when</span><br><span class="line">            <span class="variable">$cal</span>:Calculation(wageMore &gt; 1500 &amp;&amp; wageMore &lt;= 4500)</span><br><span class="line">        <span class="keyword">then</span></span><br><span class="line">            <span class="variable">$cal</span>.setCess(0.1);</span><br><span class="line">            <span class="variable">$cal</span>.setPreMinus(105);</span><br><span class="line">            <span class="variable">$cal</span>.setWageMinus(<span class="variable">$cal</span>.getWageMore() * <span class="variable">$cal</span>.getCess() - <span class="variable">$cal</span>.getPreMinus());</span><br><span class="line">            update(<span class="variable">$cal</span>); // 工作内存中更新</span><br><span class="line">end</span><br><span class="line"></span><br><span class="line">rule <span class="string">&quot;设置税率，应纳税所得额 &lt;= 9000&quot;</span></span><br><span class="line">        salience 97</span><br><span class="line">        date-effective <span class="string">&quot;2022-09-01&quot;</span></span><br><span class="line">        activation-group <span class="string">&quot;SetCessGroup&quot;</span> // 保证计算税率的规则只能有一个规则被触发</span><br><span class="line">        no-loop <span class="literal">true</span></span><br><span class="line">        when</span><br><span class="line">            <span class="variable">$cal</span>:Calculation(wageMore &gt; 4500 &amp;&amp; wageMore &lt;= 9000)</span><br><span class="line">        <span class="keyword">then</span></span><br><span class="line">            <span class="variable">$cal</span>.setCess(0.2);</span><br><span class="line">            <span class="variable">$cal</span>.setPreMinus(555);</span><br><span class="line">            <span class="variable">$cal</span>.setWageMinus(<span class="variable">$cal</span>.getWageMore() * <span class="variable">$cal</span>.getCess() - <span class="variable">$cal</span>.getPreMinus());</span><br><span class="line">            update(<span class="variable">$cal</span>); // 工作内存中更新</span><br><span class="line">end</span><br><span class="line"></span><br><span class="line">rule <span class="string">&quot;设置税率，应纳税所得额 &lt;= 35000&quot;</span></span><br><span class="line">        salience 96</span><br><span class="line">        date-effective <span class="string">&quot;2022-09-01&quot;</span></span><br><span class="line">        activation-group <span class="string">&quot;SetCessGroup&quot;</span> // 保证计算税率的规则只能有一个规则被触发</span><br><span class="line">        no-loop <span class="literal">true</span></span><br><span class="line">        when</span><br><span class="line">            <span class="variable">$cal</span>:Calculation(wageMore &gt; 9000 &amp;&amp; wageMore &lt;= 35000)</span><br><span class="line">        <span class="keyword">then</span></span><br><span class="line">            <span class="variable">$cal</span>.setCess(0.25);</span><br><span class="line">            <span class="variable">$cal</span>.setPreMinus(1005);</span><br><span class="line">            <span class="variable">$cal</span>.setWageMinus(<span class="variable">$cal</span>.getWageMore() * <span class="variable">$cal</span>.getCess() - <span class="variable">$cal</span>.getPreMinus());</span><br><span class="line">            update(<span class="variable">$cal</span>); // 工作内存中更新</span><br><span class="line">end</span><br><span class="line"></span><br><span class="line">rule <span class="string">&quot;设置税率，应纳税所得额 &lt;= 55000&quot;</span></span><br><span class="line">        salience 95</span><br><span class="line">        date-effective <span class="string">&quot;2022-09-01&quot;</span></span><br><span class="line">        activation-group <span class="string">&quot;SetCessGroup&quot;</span> // 保证计算税率的规则只能有一个规则被触发</span><br><span class="line">        no-loop <span class="literal">true</span></span><br><span class="line">        when</span><br><span class="line">            <span class="variable">$cal</span>:Calculation(wageMore &gt; 35000 &amp;&amp; wageMore &lt;= 55000)</span><br><span class="line">        <span class="keyword">then</span></span><br><span class="line">            <span class="variable">$cal</span>.setCess(0.3);</span><br><span class="line">            <span class="variable">$cal</span>.setPreMinus(2755);</span><br><span class="line">            <span class="variable">$cal</span>.setWageMinus(<span class="variable">$cal</span>.getWageMore() * <span class="variable">$cal</span>.getCess() - <span class="variable">$cal</span>.getPreMinus());</span><br><span class="line">            update(<span class="variable">$cal</span>); // 工作内存中更新</span><br><span class="line">end</span><br><span class="line"></span><br><span class="line">rule <span class="string">&quot;设置税率，应纳税所得额 &lt;= 80000&quot;</span></span><br><span class="line">        salience 94</span><br><span class="line">        date-effective <span class="string">&quot;2022-09-01&quot;</span></span><br><span class="line">        activation-group <span class="string">&quot;SetCessGroup&quot;</span> // 保证计算税率的规则只能有一个规则被触发</span><br><span class="line">        no-loop <span class="literal">true</span></span><br><span class="line">        when</span><br><span class="line">            <span class="variable">$cal</span>:Calculation(wageMore &gt; 55000 &amp;&amp; wageMore &lt;= 80000)</span><br><span class="line">        <span class="keyword">then</span></span><br><span class="line">            <span class="variable">$cal</span>.setCess(0.5);</span><br><span class="line">            <span class="variable">$cal</span>.setPreMinus(5505);</span><br><span class="line">            <span class="variable">$cal</span>.setWageMinus(<span class="variable">$cal</span>.getWageMore() * <span class="variable">$cal</span>.getCess() - <span class="variable">$cal</span>.getPreMinus());</span><br><span class="line">            update(<span class="variable">$cal</span>); // 工作内存中更新</span><br><span class="line">end</span><br><span class="line"></span><br><span class="line">rule <span class="string">&quot;计算税后工资&quot;</span></span><br><span class="line">        salience 93</span><br><span class="line">        date-effective <span class="string">&quot;2022-09-01&quot;</span></span><br><span class="line">        no-loop <span class="literal">true</span></span><br><span class="line">        when</span><br><span class="line">            <span class="variable">$cal</span>:Calculation(wage &gt; 0)</span><br><span class="line">        <span class="keyword">then</span></span><br><span class="line">            <span class="variable">$cal</span>.setActualWage(<span class="variable">$cal</span>.getWage() - <span class="variable">$cal</span>.getWageMinus());</span><br><span class="line">            update(<span class="variable">$cal</span>); // 工作内存中更新</span><br><span class="line">end</span><br></pre></td></tr></table></figure>
+
+<h4 id="7-1-3-配置"><a href="#7-1-3-配置" class="headerlink" title="7.1.3 配置"></a>7.1.3 配置</h4><figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br></pre></td><td class="code"><pre><span class="line"><span class="meta">@Configuration</span></span><br><span class="line"><span class="keyword">public</span> <span class="keyword">class</span> <span class="title class_">DroolsConfig</span> &#123;</span><br><span class="line">    <span class="keyword">private</span> <span class="keyword">final</span> KieServices kieServices;</span><br><span class="line"></span><br><span class="line">    DroolsConfig()&#123;</span><br><span class="line">        System.setProperty(<span class="string">&quot;drools.dateformat&quot;</span>,<span class="string">&quot;yyyy-MM-dd&quot;</span>);</span><br><span class="line">        kieServices = KieServices.Factory.get();</span><br><span class="line"></span><br><span class="line">    &#125;</span><br><span class="line"></span><br><span class="line">    <span class="meta">@Bean</span></span><br><span class="line">    <span class="meta">@ConditionalOnMissingBean</span></span><br><span class="line">    <span class="keyword">public</span> KieBase <span class="title function_">kieBase</span><span class="params">()</span> &#123;</span><br><span class="line">        <span class="type">KieContainer</span> <span class="variable">kieContainer</span> <span class="operator">=</span> kieServices.newKieClasspathContainer();</span><br><span class="line">        <span class="keyword">return</span> kieContainer.getKieBase();</span><br><span class="line">    &#125;</span><br><span class="line"></span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<figure class="highlight xml"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment">&lt;!--resource/META-INF/kmodule.xml--&gt;</span></span><br><span class="line"><span class="tag">&lt;<span class="name">kmodule</span> <span class="attr">xmlns</span>=<span class="string">&quot;http://www.drools.org/xsd/kmodule&quot;</span>&gt;</span></span><br><span class="line">    <span class="comment">&lt;!--name：指定kbase名称，任意但必须唯一， packages：规则文件的目录， default： 指定当前kbase是否为默认--&gt;</span></span><br><span class="line">    <span class="tag">&lt;<span class="name">kbase</span> <span class="attr">name</span>=<span class="string">&quot;myKbase1&quot;</span> <span class="attr">packages</span>=<span class="string">&quot;rules&quot;</span> <span class="attr">default</span>=<span class="string">&quot;true&quot;</span>&gt;</span></span><br><span class="line">        <span class="comment">&lt;!--name: 指定session名称，任意但必须唯一， default： 当前session是否为默认--&gt;</span></span><br><span class="line">        <span class="tag">&lt;<span class="name">ksession</span> <span class="attr">name</span>=<span class="string">&quot;ksession-rule&quot;</span> <span class="attr">default</span>=<span class="string">&quot;true&quot;</span>/&gt;</span></span><br><span class="line">    <span class="tag">&lt;/<span class="name">kbase</span>&gt;</span></span><br><span class="line"><span class="tag">&lt;/<span class="name">kmodule</span>&gt;</span></span><br></pre></td></tr></table></figure>
+
+<h4 id="7-1-4-java代码"><a href="#7-1-4-java代码" class="headerlink" title="7.1.4 java代码"></a>7.1.4 java代码</h4><ul>
+<li>controller</li>
+</ul>
+<figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br></pre></td><td class="code"><pre><span class="line"><span class="meta">@RestController</span></span><br><span class="line"><span class="keyword">public</span> <span class="keyword">class</span> <span class="title class_">OwnTaxController</span> &#123;</span><br><span class="line"></span><br><span class="line"></span><br><span class="line">    <span class="meta">@Autowired</span></span><br><span class="line">    <span class="keyword">private</span> OwnTaxService ownTaxService;</span><br><span class="line"></span><br><span class="line">    <span class="meta">@GetMapping(&quot;/calc/&#123;wage&#125;&quot;)</span></span><br><span class="line">    <span class="keyword">public</span> Calculation <span class="title function_">calc</span><span class="params">( <span class="meta">@PathVariable</span> Double wage)</span> &#123;</span><br><span class="line">        <span class="keyword">return</span> ownTaxService.CalculateOwnTax(wage);</span><br><span class="line">    &#125;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+
+
+<ul>
+<li>service</li>
+</ul>
+<figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br></pre></td><td class="code"><pre><span class="line"><span class="meta">@Service</span></span><br><span class="line"><span class="keyword">public</span> <span class="keyword">class</span> <span class="title class_">OwnTaxService</span> &#123;</span><br><span class="line"></span><br><span class="line"></span><br><span class="line">    <span class="meta">@Autowired</span></span><br><span class="line">    <span class="keyword">private</span> KieBase kieBase;</span><br><span class="line"></span><br><span class="line">    <span class="keyword">public</span> Calculation <span class="title function_">CalculateOwnTax</span><span class="params">(Double wage)</span> &#123;</span><br><span class="line">       <span class="comment">// Calculation calculation = Calculation.builder().wage(wage).build();</span></span><br><span class="line">        <span class="type">Calculation</span> <span class="variable">calculation</span> <span class="operator">=</span> <span class="keyword">new</span> <span class="title class_">Calculation</span>();</span><br><span class="line">        calculation.setWage(wage);</span><br><span class="line"></span><br><span class="line">        <span class="type">KieSession</span> <span class="variable">kieSession</span> <span class="operator">=</span> kieBase.newKieSession();</span><br><span class="line">        kieSession.insert(calculation);</span><br><span class="line">        kieSession.fireAllRules();</span><br><span class="line">        kieSession.dispose();</span><br><span class="line">        <span class="keyword">return</span> calculation;</span><br><span class="line">    &#125;</span><br><span class="line">&#125;</span><br><span class="line"></span><br></pre></td></tr></table></figure>
+
+<ul>
+<li>entity</li>
+</ul>
+<figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">package</span> com.learning.drools.owntax.entity;</span><br><span class="line"><span class="keyword">import</span> lombok.Data;</span><br><span class="line"></span><br><span class="line"><span class="meta">@Data</span></span><br><span class="line"><span class="keyword">public</span> <span class="keyword">class</span> <span class="title class_">Calculation</span> &#123;</span><br><span class="line">    <span class="keyword">private</span> <span class="type">double</span> wage; <span class="comment">// 税前工资</span></span><br><span class="line">    <span class="keyword">private</span> <span class="type">double</span> wageMore;  <span class="comment">// 应纳税所得额</span></span><br><span class="line">    <span class="keyword">private</span> <span class="type">double</span> cess;<span class="comment">// 税率</span></span><br><span class="line">    <span class="keyword">private</span> <span class="type">double</span> preMinus; <span class="comment">//速算扣除数</span></span><br><span class="line">    <span class="keyword">private</span> <span class="type">double</span> wageMinus; <span class="comment">// 扣税额</span></span><br><span class="line">    <span class="keyword">private</span> <span class="type">double</span> actualWage; <span class="comment">//税后工资</span></span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<h3 id="7-2-信用卡申请"><a href="#7-2-信用卡申请" class="headerlink" title="7.2 信用卡申请"></a>7.2 信用卡申请</h3><h4 id="7-2-1-计算规则"><a href="#7-2-1-计算规则" class="headerlink" title="7.2.1 计算规则"></a>7.2.1 计算规则</h4><ul>
+<li>合法性检查</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>规则编号</th>
+<th>名称</th>
+<th>描述</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>1</td>
+<td>检查学历与薪水</td>
+<td>如果申请人没房没车，同时学历大专以下，月薪少于5000，那么不通过</td>
+</tr>
+<tr>
+<td>2</td>
+<td>检查学历与薪水</td>
+<td>如果申请人没房没车，同时学历大专或本科，并且月薪少于3000，那么不通过</td>
+</tr>
+<tr>
+<td>3</td>
+<td>检查学历与薪水</td>
+<td>如果申请人没房也没车，同时学历为本科以上，并且月薪少于2000，同时之前没有信用卡的，那么不通过</td>
+</tr>
+<tr>
+<td>4</td>
+<td>检查申请人已有的信用卡数量</td>
+<td>如果申请人现有的信用卡数量大于10，那么不通过</td>
+</tr>
+</tbody></table>
+<ul>
+<li>信用卡额度</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>规则编号</th>
+<th>名称</th>
+<th>描述</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>1</td>
+<td>规则1</td>
+<td>如果申请人有房有车，或者月收入在20000以上，那么额度为15000</td>
+</tr>
+<tr>
+<td>2</td>
+<td>规则2</td>
+<td>没房没车，收入在10000 ~ 20000，额度为6000</td>
+</tr>
+<tr>
+<td>3</td>
+<td>规则3</td>
+<td>没房没车，收入在10000以下，额度为3000</td>
+</tr>
+<tr>
+<td>4</td>
+<td>规则4</td>
+<td>有房没车或者有车没房，收入在10000以下，额度为5000</td>
+</tr>
+<tr>
+<td>5</td>
+<td>规则5</td>
+<td>有房没车或者有车没房，收入在10000~20000，额度为8000</td>
+</tr>
+</tbody></table>
+<h4 id="7-2-2-配置"><a href="#7-2-2-配置" class="headerlink" title="7.2.2 配置"></a>7.2.2 配置</h4><figure class="highlight xml"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br><span class="line">36</span><br><span class="line">37</span><br></pre></td><td class="code"><pre><span class="line"><span class="tag">&lt;<span class="name">dependencies</span>&gt;</span></span><br><span class="line">    <span class="tag">&lt;<span class="name">dependency</span>&gt;</span></span><br><span class="line">        <span class="tag">&lt;<span class="name">groupId</span>&gt;</span>org.springframework.boot<span class="tag">&lt;/<span class="name">groupId</span>&gt;</span></span><br><span class="line">        <span class="tag">&lt;<span class="name">artifactId</span>&gt;</span>spring-boot-starter-web<span class="tag">&lt;/<span class="name">artifactId</span>&gt;</span></span><br><span class="line">    <span class="tag">&lt;/<span class="name">dependency</span>&gt;</span></span><br><span class="line"></span><br><span class="line">    <span class="tag">&lt;<span class="name">dependency</span>&gt;</span></span><br><span class="line">        <span class="tag">&lt;<span class="name">groupId</span>&gt;</span>org.projectlombok<span class="tag">&lt;/<span class="name">groupId</span>&gt;</span></span><br><span class="line">        <span class="tag">&lt;<span class="name">artifactId</span>&gt;</span>lombok<span class="tag">&lt;/<span class="name">artifactId</span>&gt;</span></span><br><span class="line">        <span class="tag">&lt;<span class="name">optional</span>&gt;</span>true<span class="tag">&lt;/<span class="name">optional</span>&gt;</span></span><br><span class="line">    <span class="tag">&lt;/<span class="name">dependency</span>&gt;</span></span><br><span class="line">    <span class="tag">&lt;<span class="name">dependency</span>&gt;</span></span><br><span class="line">        <span class="tag">&lt;<span class="name">groupId</span>&gt;</span>org.springframework.boot<span class="tag">&lt;/<span class="name">groupId</span>&gt;</span></span><br><span class="line">        <span class="tag">&lt;<span class="name">artifactId</span>&gt;</span>spring-boot-starter-test<span class="tag">&lt;/<span class="name">artifactId</span>&gt;</span></span><br><span class="line">        <span class="tag">&lt;<span class="name">scope</span>&gt;</span>test<span class="tag">&lt;/<span class="name">scope</span>&gt;</span></span><br><span class="line">    <span class="tag">&lt;/<span class="name">dependency</span>&gt;</span></span><br><span class="line"></span><br><span class="line">    <span class="comment">&lt;!--drools--&gt;</span></span><br><span class="line">    <span class="tag">&lt;<span class="name">dependency</span>&gt;</span></span><br><span class="line">        <span class="tag">&lt;<span class="name">groupId</span>&gt;</span>org.drools<span class="tag">&lt;/<span class="name">groupId</span>&gt;</span></span><br><span class="line">        <span class="tag">&lt;<span class="name">artifactId</span>&gt;</span>drools-compiler<span class="tag">&lt;/<span class="name">artifactId</span>&gt;</span></span><br><span class="line">        <span class="tag">&lt;<span class="name">version</span>&gt;</span>7.50.0.Final<span class="tag">&lt;/<span class="name">version</span>&gt;</span></span><br><span class="line">    <span class="tag">&lt;/<span class="name">dependency</span>&gt;</span></span><br><span class="line"></span><br><span class="line">    <span class="tag">&lt;<span class="name">dependency</span>&gt;</span></span><br><span class="line">        <span class="tag">&lt;<span class="name">groupId</span>&gt;</span>org.drools<span class="tag">&lt;/<span class="name">groupId</span>&gt;</span></span><br><span class="line">        <span class="tag">&lt;<span class="name">artifactId</span>&gt;</span>drools-core<span class="tag">&lt;/<span class="name">artifactId</span>&gt;</span></span><br><span class="line">        <span class="tag">&lt;<span class="name">version</span>&gt;</span>7.50.0.Final<span class="tag">&lt;/<span class="name">version</span>&gt;</span></span><br><span class="line">    <span class="tag">&lt;/<span class="name">dependency</span>&gt;</span></span><br><span class="line"></span><br><span class="line">    <span class="tag">&lt;<span class="name">dependency</span>&gt;</span></span><br><span class="line">        <span class="tag">&lt;<span class="name">groupId</span>&gt;</span>org.drools<span class="tag">&lt;/<span class="name">groupId</span>&gt;</span></span><br><span class="line">        <span class="tag">&lt;<span class="name">artifactId</span>&gt;</span>drools-templates<span class="tag">&lt;/<span class="name">artifactId</span>&gt;</span></span><br><span class="line">        <span class="tag">&lt;<span class="name">version</span>&gt;</span>7.50.0.Final<span class="tag">&lt;/<span class="name">version</span>&gt;</span></span><br><span class="line">    <span class="tag">&lt;/<span class="name">dependency</span>&gt;</span></span><br><span class="line"></span><br><span class="line"><span class="tag">&lt;/<span class="name">dependencies</span>&gt;</span></span><br></pre></td></tr></table></figure>
+
+
+
+<figure class="highlight xml"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br></pre></td><td class="code"><pre><span class="line"><span class="meta">&lt;?xml version=<span class="string">&quot;1.0&quot;</span> encoding=<span class="string">&quot;UTF-8&quot;</span> ?&gt;</span></span><br><span class="line"><span class="comment">&lt;!--resource/META-INF/kmodule.xml--&gt;</span></span><br><span class="line"><span class="tag">&lt;<span class="name">kmodule</span> <span class="attr">xmlns</span>=<span class="string">&quot;http://www.drools.org/xsd/kmodule&quot;</span>&gt;</span></span><br><span class="line">    <span class="comment">&lt;!--name：指定kbase名称，任意但必须唯一， packages：规则文件的目录， default： 指定当前kbase是否为默认--&gt;</span></span><br><span class="line">    <span class="tag">&lt;<span class="name">kbase</span> <span class="attr">name</span>=<span class="string">&quot;myKbase1&quot;</span> <span class="attr">packages</span>=<span class="string">&quot;rules&quot;</span> <span class="attr">default</span>=<span class="string">&quot;true&quot;</span>&gt;</span></span><br><span class="line">        <span class="comment">&lt;!--name: 指定session名称，任意但必须唯一， default： 当前session是否为默认--&gt;</span></span><br><span class="line">        <span class="tag">&lt;<span class="name">ksession</span> <span class="attr">name</span>=<span class="string">&quot;ksession-rule&quot;</span> <span class="attr">default</span>=<span class="string">&quot;true&quot;</span>/&gt;</span></span><br><span class="line">    <span class="tag">&lt;/<span class="name">kbase</span>&gt;</span></span><br><span class="line"><span class="tag">&lt;/<span class="name">kmodule</span>&gt;</span></span><br></pre></td></tr></table></figure>
+
+<figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br></pre></td><td class="code"><pre><span class="line"><span class="meta">@Configuration</span></span><br><span class="line"><span class="keyword">public</span> <span class="keyword">class</span> <span class="title class_">DroolsConfig</span> &#123;</span><br><span class="line">    <span class="keyword">private</span> <span class="keyword">final</span> KieServices kieServices;</span><br><span class="line"></span><br><span class="line">    DroolsConfig()&#123;</span><br><span class="line">        System.setProperty(<span class="string">&quot;drools.dateformat&quot;</span>,<span class="string">&quot;yyyy-MM-dd&quot;</span>);</span><br><span class="line">        kieServices = KieServices.Factory.get();</span><br><span class="line"></span><br><span class="line">    &#125;</span><br><span class="line"></span><br><span class="line">    <span class="meta">@Bean</span></span><br><span class="line">    <span class="meta">@ConditionalOnMissingBean</span></span><br><span class="line">    <span class="keyword">public</span> KieBase <span class="title function_">kieBase</span><span class="params">()</span> &#123;</span><br><span class="line">        <span class="type">KieContainer</span> <span class="variable">kieContainer</span> <span class="operator">=</span> kieServices.newKieClasspathContainer();</span><br><span class="line">        <span class="keyword">return</span> kieContainer.getKieBase();</span><br><span class="line">    &#125;</span><br><span class="line"></span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+
+
+
+
+<h4 id="7-2-3-编写drl"><a href="#7-2-3-编写drl" class="headerlink" title="7.2.3 编写drl"></a>7.2.3 编写drl</h4><figure class="highlight sh"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br><span class="line">36</span><br><span class="line">37</span><br><span class="line">38</span><br><span class="line">39</span><br><span class="line">40</span><br><span class="line">41</span><br><span class="line">42</span><br><span class="line">43</span><br><span class="line">44</span><br><span class="line">45</span><br><span class="line">46</span><br><span class="line">47</span><br><span class="line">48</span><br><span class="line">49</span><br><span class="line">50</span><br><span class="line">51</span><br><span class="line">52</span><br><span class="line">53</span><br><span class="line">54</span><br><span class="line">55</span><br><span class="line">56</span><br><span class="line">57</span><br><span class="line">58</span><br><span class="line">59</span><br><span class="line">60</span><br><span class="line">61</span><br><span class="line">62</span><br><span class="line">63</span><br><span class="line">64</span><br><span class="line">65</span><br><span class="line">66</span><br><span class="line">67</span><br><span class="line">68</span><br><span class="line">69</span><br><span class="line">70</span><br><span class="line">71</span><br><span class="line">72</span><br><span class="line">73</span><br><span class="line">74</span><br><span class="line">75</span><br><span class="line">76</span><br><span class="line">77</span><br><span class="line">78</span><br><span class="line">79</span><br><span class="line">80</span><br><span class="line">81</span><br><span class="line">82</span><br><span class="line">83</span><br><span class="line">84</span><br><span class="line">85</span><br><span class="line">86</span><br><span class="line">87</span><br><span class="line">88</span><br><span class="line">89</span><br><span class="line">90</span><br><span class="line">91</span><br><span class="line">92</span><br><span class="line">93</span><br><span class="line">94</span><br><span class="line">95</span><br><span class="line">96</span><br><span class="line">97</span><br><span class="line">98</span><br><span class="line">99</span><br><span class="line">100</span><br><span class="line">101</span><br><span class="line">102</span><br><span class="line">103</span><br><span class="line">104</span><br><span class="line">105</span><br><span class="line">106</span><br><span class="line">107</span><br><span class="line">108</span><br><span class="line">109</span><br><span class="line">110</span><br></pre></td><td class="code"><pre><span class="line">package rules</span><br><span class="line">import com.learning.drools.owntax.entity.Person</span><br><span class="line"></span><br><span class="line"></span><br><span class="line">// 合法性检查</span><br><span class="line">rule <span class="string">&quot;检查学历或薪水1&quot;</span></span><br><span class="line">    salience 100</span><br><span class="line">    activation-group <span class="string">&quot;credit_check&quot;</span></span><br><span class="line">    no-loop <span class="literal">true</span></span><br><span class="line">    when</span><br><span class="line">        <span class="variable">$person</span>:Person(!hasHouse &amp;&amp; !hasCar &amp;&amp; salary &lt; 5000 &amp;&amp; educationCode &lt; 1)</span><br><span class="line">    <span class="keyword">then</span></span><br><span class="line">        <span class="variable">$person</span>.setHasCredit(<span class="literal">false</span>);</span><br><span class="line">        update(<span class="variable">$person</span>)</span><br><span class="line">        drools.halt(); // 审核不通过直接退出</span><br><span class="line">end</span><br><span class="line"></span><br><span class="line">rule <span class="string">&quot;检查学历或薪水2&quot;</span></span><br><span class="line">    salience 99</span><br><span class="line">    activation-group <span class="string">&quot;credit_check&quot;</span></span><br><span class="line">    no-loop <span class="literal">true</span></span><br><span class="line">    when</span><br><span class="line">        <span class="variable">$person</span>:Person(!hasHouse &amp;&amp; !hasCar &amp;&amp; salary &lt; 3000 &amp;&amp; (educationCode == 1 || educationCode == 2))</span><br><span class="line">    <span class="keyword">then</span></span><br><span class="line">        <span class="variable">$person</span>.setHasCredit(<span class="literal">false</span>);</span><br><span class="line">        update(<span class="variable">$person</span>)</span><br><span class="line">        drools.halt(); // 审核不通过直接退出</span><br><span class="line">end</span><br><span class="line"></span><br><span class="line">rule <span class="string">&quot;检查学历或薪水3&quot;</span></span><br><span class="line">    salience 98</span><br><span class="line">    activation-group <span class="string">&quot;credit_check&quot;</span></span><br><span class="line">    no-loop <span class="literal">true</span></span><br><span class="line">    when</span><br><span class="line">        <span class="variable">$person</span>:Person(!hasHouse &amp;&amp; !hasCar &amp;&amp; salary &lt; 2000 &amp;&amp; educationCode &gt; 2 &amp;&amp; creditCardNum &lt;= 0)</span><br><span class="line">    <span class="keyword">then</span></span><br><span class="line">        <span class="variable">$person</span>.setHasCredit(<span class="literal">false</span>);</span><br><span class="line">        update(<span class="variable">$person</span>)</span><br><span class="line">        drools.halt(); // 审核不通过直接退出</span><br><span class="line">end</span><br><span class="line"></span><br><span class="line">rule <span class="string">&quot;检查学历或薪水4&quot;</span></span><br><span class="line">    salience 97</span><br><span class="line">    activation-group <span class="string">&quot;credit_check&quot;</span></span><br><span class="line">    no-loop <span class="literal">true</span></span><br><span class="line">    when</span><br><span class="line">        <span class="variable">$person</span>:Person(creditCardNum &gt; 10)</span><br><span class="line">    <span class="keyword">then</span></span><br><span class="line">        <span class="variable">$person</span>.setHasCredit(<span class="literal">false</span>);</span><br><span class="line">        update(<span class="variable">$person</span>)</span><br><span class="line">        drools.halt(); // 审核不通过直接退出</span><br><span class="line">end</span><br><span class="line"></span><br><span class="line">// 信用卡额度</span><br><span class="line"></span><br><span class="line">rule <span class="string">&quot;信用卡额度规则1&quot;</span></span><br><span class="line">    salience 90</span><br><span class="line">    activation-group <span class="string">&quot;credit_quota&quot;</span></span><br><span class="line">    no-loop <span class="literal">true</span></span><br><span class="line">    when</span><br><span class="line">        <span class="variable">$person</span>:Person( hasCredit &amp;&amp; (hasCar &amp;&amp; hasHouse || salary &gt; 20000) )</span><br><span class="line">    <span class="keyword">then</span></span><br><span class="line">        <span class="variable">$person</span>.setQuota(15000.0);</span><br><span class="line">        update(<span class="variable">$person</span>)</span><br><span class="line">        System.out.println(<span class="variable">$person</span>);</span><br><span class="line">end</span><br><span class="line"></span><br><span class="line">rule <span class="string">&quot;信用卡额度规则2&quot;</span></span><br><span class="line">    salience 89</span><br><span class="line">    activation-group <span class="string">&quot;credit_quota&quot;</span></span><br><span class="line">    no-loop <span class="literal">true</span></span><br><span class="line">    when</span><br><span class="line">        <span class="variable">$person</span>:Person( hasCredit &amp;&amp; (!hasCar &amp;&amp; !hasHouse &amp;&amp; (salary &gt;= 10000 &amp;&amp; salary &lt;= 20000)) )</span><br><span class="line">    <span class="keyword">then</span></span><br><span class="line">        <span class="variable">$person</span>.setQuota(6000.0);</span><br><span class="line">        update(<span class="variable">$person</span>)</span><br><span class="line">end</span><br><span class="line"></span><br><span class="line">rule <span class="string">&quot;信用卡额度规则3&quot;</span></span><br><span class="line">    salience 88</span><br><span class="line">    activation-group <span class="string">&quot;credit_quota&quot;</span></span><br><span class="line">    no-loop <span class="literal">true</span></span><br><span class="line">    when</span><br><span class="line">        <span class="variable">$person</span>:Person( hasCredit &amp;&amp; (!hasCar &amp;&amp; !hasHouse &amp;&amp; salary &lt; 10000) )</span><br><span class="line">    <span class="keyword">then</span></span><br><span class="line">        <span class="variable">$person</span>.setQuota(3000.0);</span><br><span class="line">        update(<span class="variable">$person</span>)</span><br><span class="line">end</span><br><span class="line"></span><br><span class="line">rule <span class="string">&quot;信用卡额度规则4&quot;</span></span><br><span class="line">    salience 87</span><br><span class="line">    activation-group <span class="string">&quot;credit_quota&quot;</span></span><br><span class="line">    no-loop <span class="literal">true</span></span><br><span class="line">    when</span><br><span class="line">        <span class="variable">$person</span>:Person( hasCredit &amp;&amp; (hasCar || hasHouse) &amp;&amp; salary &lt; 10000)</span><br><span class="line">    <span class="keyword">then</span></span><br><span class="line">        <span class="variable">$person</span>.setQuota(5000.0);</span><br><span class="line">        update(<span class="variable">$person</span>)</span><br><span class="line">end</span><br><span class="line"></span><br><span class="line">rule <span class="string">&quot;信用卡额度规则5&quot;</span></span><br><span class="line">    salience 86</span><br><span class="line">    activation-group <span class="string">&quot;credit_quota&quot;</span></span><br><span class="line">    no-loop <span class="literal">true</span></span><br><span class="line">    when</span><br><span class="line">        <span class="variable">$person</span>:Person( hasCredit &amp;&amp; (hasCar || hasHouse) &amp;&amp; ( salary &gt; 10000 &amp;&amp; salary &lt;= 20000))</span><br><span class="line">    <span class="keyword">then</span></span><br><span class="line">        <span class="variable">$person</span>.setQuota(8000.0);</span><br><span class="line">        update(<span class="variable">$person</span>)</span><br><span class="line">end</span><br></pre></td></tr></table></figure>
+
+
+
+<h4 id="7-2-4-Java代码"><a href="#7-2-4-Java代码" class="headerlink" title="7.2.4 Java代码"></a>7.2.4 Java代码</h4><figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br></pre></td><td class="code"><pre><span class="line"><span class="meta">@Service</span></span><br><span class="line"><span class="keyword">public</span> <span class="keyword">class</span> <span class="title class_">CredCardService</span> &#123;</span><br><span class="line"></span><br><span class="line">    <span class="meta">@Autowired</span></span><br><span class="line">    <span class="keyword">private</span> KieBase kieBase;</span><br><span class="line"></span><br><span class="line">    <span class="keyword">public</span> Person <span class="title function_">executeRule</span><span class="params">(Person person)</span>&#123;</span><br><span class="line">        <span class="type">KieSession</span> <span class="variable">kieSession</span> <span class="operator">=</span> kieBase.newKieSession();</span><br><span class="line">        kieSession.insert(person);</span><br><span class="line">        kieSession.fireAllRules();</span><br><span class="line">        kieSession.dispose();</span><br><span class="line">        <span class="keyword">return</span> person;</span><br><span class="line">    &#125;</span><br><span class="line">&#125;</span><br><span class="line"></span><br></pre></td></tr></table></figure>
+
+<h3 id="7-3-保险产品准入规则"><a href="#7-3-保险产品准入规则" class="headerlink" title="7.3 保险产品准入规则"></a>7.3 保险产品准入规则</h3><h4 id="7-3-1-决策表"><a href="#7-3-1-决策表" class="headerlink" title="7.3.1 决策表"></a>7.3.1 决策表</h4><p>Drools除了支持drl形式的文件外，还支持xls格式的文件（即，excel文件）。这种xls格式的文件通常称为决策表（decision table）。</p>
+<p>决策表是一个“精确而紧凑的”表示条件逻辑的方式，非常适合商业级别的规则。决策表与现有的drl文件可以无缝替换。Drools提供了响应的API可以将xls文件编译为drl格式的字符串。</p>
+<p><img src="https://raw.githubusercontent.com/fei-cn-xie/blogimage/main/image-20250902132037926.png"></p>
+<p>决策表语法：</p>
+<table>
+<thead>
+<tr>
+<th>关键字</th>
+<th>说明</th>
+<th>是否必须</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>RuleSet</td>
+<td>相当于drl文件中的package</td>
+<td>必须，只能有一个。如果没有设置RuleSet对应的值，则使用默认rule_table</td>
+</tr>
+<tr>
+<td>Sequential</td>
+<td>取值为Boolean，true表示规则从上到下顺序执行，false表示乱序</td>
+<td>可选</td>
+</tr>
+<tr>
+<td>Import</td>
+<td>相当于drl中的import，用逗号分隔</td>
+<td>可选</td>
+</tr>
+<tr>
+<td>Variables</td>
+<td>相当于drl 中的global，如果有多个全局变量则中间用逗号分隔</td>
+<td>可选</td>
+</tr>
+<tr>
+<td>RuleTable</td>
+<td>它指示了后面将会有一批rule，RuleTable的名称将会作为以后生成rule的前缀</td>
+<td>必须</td>
+</tr>
+<tr>
+<td>CONDITION</td>
+<td>规则条件关键字，相当于drl文件中的when。下面两行则表示LHS部分，第三行为注释行，从第四行开始，每一行代表一条规则</td>
+<td>每一个规则至少有一个</td>
+</tr>
+<tr>
+<td>ACTION</td>
+<td>相当于drl中的then</td>
+<td>每个规则至少一个</td>
+</tr>
+<tr>
+<td>NO-LOOP</td>
+<td></td>
+<td>可选</td>
+</tr>
+<tr>
+<td>AGENDA-GROUP</td>
+<td>议程分组，只有获取焦点的组中的规则才有可能触发 <code>agenda-group &#39;group2&#39;</code> <br />获取焦点：  java 代码或规则文件<code>kieSession.getAgenda().getAgendaGroup(&quot;group2&quot;).setFocus();</code>  <code>auto-focus true</code></td>
+<td>可选</td>
+</tr>
+<tr>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+</tbody></table>
+<p>在决策表中经常使用到占位符，语法为<code>$number</code>,用于替换每条规则中设置的具体值。</p>
+<h4 id="7-3-2-测试案例"><a href="#7-3-2-测试案例" class="headerlink" title="7.3.2 测试案例"></a>7.3.2 测试案例</h4><ul>
+<li>准备决策表</li>
+</ul>
+<p><img src="https://raw.githubusercontent.com/fei-cn-xie/blogimage/main/image-20250902154431628.png"></p>
+<ul>
+<li>格式转换</li>
+</ul>
+<figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">public</span> <span class="keyword">static</span> KieSession <span class="title function_">getKieSessionByXML</span><span class="params">(String realPath)</span> <span class="keyword">throws</span> FileNotFoundException &#123;</span><br><span class="line">    <span class="type">File</span> <span class="variable">file</span> <span class="operator">=</span> <span class="keyword">new</span> <span class="title class_">File</span>(realPath);</span><br><span class="line">    <span class="type">FileInputStream</span> <span class="variable">fileInputStream</span> <span class="operator">=</span> <span class="keyword">new</span> <span class="title class_">FileInputStream</span>(file);</span><br><span class="line">    <span class="type">SpreadsheetCompiler</span> <span class="variable">compiler</span> <span class="operator">=</span> <span class="keyword">new</span> <span class="title class_">SpreadsheetCompiler</span>();</span><br><span class="line">    <span class="type">String</span> <span class="variable">compile</span> <span class="operator">=</span> compiler.compile(fileInputStream, InputType.XLS);</span><br><span class="line">    System.out.println(compile);</span><br><span class="line"></span><br><span class="line">    <span class="type">KieHelper</span> <span class="variable">kieHelper</span> <span class="operator">=</span> <span class="keyword">new</span> <span class="title class_">KieHelper</span>();</span><br><span class="line">    kieHelper.addContent(compile, ResourceType.DRL);</span><br><span class="line">    <span class="keyword">return</span> kieHelper.build().newKieSession();</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+
+
+<ul>
+<li>测试</li>
+</ul>
+<figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br></pre></td><td class="code"><pre><span class="line"><span class="meta">@Test</span></span><br><span class="line"><span class="keyword">void</span> <span class="title function_">contextLoads</span><span class="params">()</span> <span class="keyword">throws</span> FileNotFoundException &#123;</span><br><span class="line"></span><br><span class="line">    <span class="type">KieSession</span> <span class="variable">kieSessionByXML</span> <span class="operator">=</span> KieSessionUtils.getKieSessionByXML(<span class="string">&quot;D:\\Users\\fei\\gitrepo\\owntax\\src\\main\\resources\\rules\\decisionTable.xls&quot;</span>);</span><br><span class="line">    <span class="type">Person</span> <span class="variable">person</span> <span class="operator">=</span> <span class="keyword">new</span> <span class="title class_">Person</span>();</span><br><span class="line">    person.setAge(<span class="number">20</span>);</span><br><span class="line">    person.setSalary(<span class="number">34.0</span>);</span><br><span class="line">    kieSessionByXML.insert(person);</span><br><span class="line">    kieSessionByXML.fireAllRules();</span><br><span class="line">    kieSessionByXML.dispose();</span><br><span class="line"></span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+
+
+<h4 id="7-3-3-规则说明"><a href="#7-3-3-规则说明" class="headerlink" title="7.3.3 规则说明"></a>7.3.3 规则说明</h4><p>以下规则全部满足才能准入成功</p>
+<table>
+<thead>
+<tr>
+<th>规则编号</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>1</td>
+<td>保险公司是：PICC</td>
+</tr>
+<tr>
+<td>2</td>
+<td>销售区域是：北京、天津</td>
+</tr>
+<tr>
+<td>3</td>
+<td>投保年龄是：0 ~17 岁</td>
+</tr>
+<tr>
+<td>4</td>
+<td>保险期间是：20，25，30年</td>
+</tr>
+<tr>
+<td>5</td>
+<td>缴费方式是：一次性交清或年缴</td>
+</tr>
+<tr>
+<td>6</td>
+<td>保险期与缴费期规则一：保险期间为20年，缴费期间最长10年缴费，且不能选择一次性交清</td>
+</tr>
+<tr>
+<td>7</td>
+<td>保险期与缴费期规则一：保险期间为25年，缴费期间最长15年缴费，且不能选择一次性交清</td>
+</tr>
+<tr>
+<td>8</td>
+<td>保险期与缴费期规则一：保险期间为30年，缴费期间最长20年缴费，且不能选择一次性交清</td>
+</tr>
+<tr>
+<td>9</td>
+<td>被保人要求：（投保年龄 + 保险期间）不得大于40周岁</td>
+</tr>
+<tr>
+<td>10</td>
+<td>保险金额规则：投保时约定，最低5万元，超过的部分必须为1000元的整数倍</td>
+</tr>
+<tr>
+<td>11</td>
+<td>出单基本保额限额规则：线上出单基本保额限额62.5万元，超过62.5万元需要配合转线下出单</td>
+</tr>
+</tbody></table>
+<p>本案例中规则文件是一个excel文件，业务人员可以直接更改这个文件中指标的值，系统不需要做任何变更</p>
+<h4 id="7-3-4-配置"><a href="#7-3-4-配置" class="headerlink" title="7.3.4 配置"></a>7.3.4 配置</h4><p>同上</p>
+<h4 id="7-3-5-编写决策表"><a href="#7-3-5-编写决策表" class="headerlink" title="7.3.5 编写决策表"></a>7.3.5 编写决策表</h4><p><img src="https://raw.githubusercontent.com/fei-cn-xie/blogimage/main/image-20250902182730510.png"></p>
+<h4 id="7-3-6-Java代码"><a href="#7-3-6-Java代码" class="headerlink" title="7.3.6 Java代码"></a>7.3.6 Java代码</h4><ul>
+<li>utils</li>
+</ul>
+<figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">public</span> <span class="keyword">static</span> KieSession <span class="title function_">getKieSessionByXML</span><span class="params">(String realPath)</span> <span class="keyword">throws</span> FileNotFoundException &#123;</span><br><span class="line">    <span class="type">File</span> <span class="variable">file</span> <span class="operator">=</span> <span class="keyword">new</span> <span class="title class_">File</span>(realPath);</span><br><span class="line">    <span class="type">FileInputStream</span> <span class="variable">fileInputStream</span> <span class="operator">=</span> <span class="keyword">new</span> <span class="title class_">FileInputStream</span>(file);</span><br><span class="line">    <span class="type">SpreadsheetCompiler</span> <span class="variable">compiler</span> <span class="operator">=</span> <span class="keyword">new</span> <span class="title class_">SpreadsheetCompiler</span>();</span><br><span class="line">    <span class="type">String</span> <span class="variable">compile</span> <span class="operator">=</span> compiler.compile(fileInputStream, InputType.XLS);</span><br><span class="line">    System.out.println(compile);</span><br><span class="line"></span><br><span class="line">    <span class="type">KieHelper</span> <span class="variable">kieHelper</span> <span class="operator">=</span> <span class="keyword">new</span> <span class="title class_">KieHelper</span>();</span><br><span class="line"></span><br><span class="line">    kieHelper.addContent(compile, ResourceType.DRL);</span><br><span class="line">    <span class="type">Results</span> <span class="variable">verify</span> <span class="operator">=</span> kieHelper.verify();</span><br><span class="line">    <span class="keyword">if</span>(verify.hasMessages(Message.Level.ERROR)) &#123;</span><br><span class="line">        System.out.println(<span class="string">&quot;规则文件语法异常 Errors found: &quot;</span> + verify.getMessages(Message.Level.ERROR));</span><br><span class="line">    &#125;</span><br><span class="line">    <span class="keyword">return</span> kieHelper.build().newKieSession();</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<ul>
+<li>service</li>
+</ul>
+<figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">public</span> List&lt;String&gt; <span class="title function_">insuranceInfoCheck</span><span class="params">(InsuranceInfo insuranceInfo)</span> <span class="keyword">throws</span> Exception &#123;</span><br><span class="line">    <span class="type">KieSession</span> <span class="variable">kieSession</span> <span class="operator">=</span> KieSessionUtils.getKieSessionByXML(<span class="string">&quot;D:\\Users\\fei\\gitrepo\\owntax\\src\\main\\resources\\rules\\insurance.xls&quot;</span>);</span><br><span class="line">    kieSession.getAgenda().getAgendaGroup(<span class="string">&quot;sign&quot;</span>).setFocus();</span><br><span class="line">    kieSession.insert(insuranceInfo);</span><br><span class="line">    ArrayList&lt;String&gt; listRules = <span class="keyword">new</span> <span class="title class_">ArrayList</span>&lt;&gt;();</span><br><span class="line">    kieSession.setGlobal(<span class="string">&quot;listResults&quot;</span>, listRules);</span><br><span class="line">    kieSession.fireAllRules();</span><br><span class="line">    <span class="keyword">return</span> listRules;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+
+
+
+    </div>
+
+    
+    
+    
+
+    <footer class="post-footer">
+          
+
+<div class="post-copyright">
+<ul>
+  <li class="post-copyright-author">
+      <strong>本文作者： </strong>Fei
+  </li>
+  <li class="post-copyright-link">
+      <strong>本文链接：</strong>
+      <a href="https://fei-cn-xie.github.io/2025/08/16/2025-08-16-Sat-T-Drools%E8%A7%84%E5%88%99%E5%BC%95%E6%93%8E/" title="2025-08-16-Sat-T-Drools规则引擎">https://fei-cn-xie.github.io/2025/08/16/2025-08-16-Sat-T-Drools规则引擎/</a>
+  </li>
+  <li class="post-copyright-license">
+      <strong>版权声明： </strong>本博客所有文章除特别声明外，均采用 <a href="https://creativecommons.org/licenses/by-nc-nd/4.0/deed.zh" rel="noopener" target="_blank"><i class="fab fa-fw fa-creative-commons"></i>BY-NC-ND</a> 许可协议。转载请注明出处！
+  </li>
+</ul>
+</div>
+
+          <div class="post-tags">
+              <a href="/tags/Tech/" rel="tag"># Tech</a>
+          </div>
+
+        
+
+          <div class="post-nav">
+            <div class="post-nav-item">
+                <a href="/2025/08/07/2025-08-07-Thu-T-%E5%93%81%E8%BE%BE%E9%80%9A%E7%94%A8%E6%9D%83%E9%99%90%E7%B3%BB%E7%BB%9F/" rel="prev" title="2025-08-07-Thu-T-品达通用权限系统">
+                  <i class="fa fa-angle-left"></i> 2025-08-07-Thu-T-品达通用权限系统
+                </a>
+            </div>
+            <div class="post-nav-item">
+                <a href="/2025/09/10/2025-09-10-Wed-T-Kubernetes/" rel="next" title="2025-09-10-Wed-T-Kubernetes学习笔记">
+                  2025-09-10-Wed-T-Kubernetes学习笔记 <i class="fa fa-angle-right"></i>
+                </a>
+            </div>
+          </div>
+    </footer>
+  </article>
+</div>
+
+
+
+
+
+
+    <div class="comments utterances-container"></div>
+</div>
+  </main>
+
+  <footer class="footer">
+    <div class="footer-inner">
+
+  <div class="copyright">
+    &copy; 2020 – 
+    <span itemprop="copyrightYear">2025</span>
+    <span class="with-love">
+      <i class="fa fa-heart"></i>
+    </span>
+    <span class="author" itemprop="copyrightHolder">Fei</span>
+  </div>
+<div class="busuanzi-count">
+    <span class="post-meta-item" id="busuanzi_container_site_uv">
+      <span class="post-meta-item-icon">
+        <i class="fa fa-user"></i>
+      </span>
+      <span class="site-uv" title="总访客量">
+        <span id="busuanzi_value_site_uv"></span>
+      </span>
+    </span>
+    <span class="post-meta-item" id="busuanzi_container_site_pv">
+      <span class="post-meta-item-icon">
+        <i class="fa fa-eye"></i>
+      </span>
+      <span class="site-pv" title="总访问量">
+        <span id="busuanzi_value_site_pv"></span>
+      </span>
+    </span>
+</div>
+  <div class="powered-by">由 <a href="https://hexo.io/" rel="noopener" target="_blank">Hexo</a> & <a href="https://theme-next.js.org/" rel="noopener" target="_blank">NexT.Gemini</a> 强力驱动
+  </div>
+
+    </div>
+  </footer>
+
+  
+  <div class="toggle sidebar-toggle" role="button">
+    <span class="toggle-line"></span>
+    <span class="toggle-line"></span>
+    <span class="toggle-line"></span>
+  </div>
+  <div class="sidebar-dimmer"></div>
+  <div class="reading-progress-bar"></div>
+
+  <a href="https://github.com/fei-cn-xie" class="github-corner" title="在 GitHub 上关注我" aria-label="在 GitHub 上关注我" rel="noopener" target="_blank"><svg width="80" height="80" viewBox="0 0 250 250" aria-hidden="true"><path d="M0,0 L115,115 L130,115 L142,142 L250,250 L250,0 Z"></path><path d="M128.3,109.0 C113.8,99.7 119.0,89.6 119.0,89.6 C122.0,82.7 120.5,78.6 120.5,78.6 C119.2,72.0 123.4,76.3 123.4,76.3 C127.3,80.9 125.5,87.3 125.5,87.3 C122.9,97.6 130.6,101.9 134.4,103.2" fill="currentColor" style="transform-origin: 130px 106px;" class="octo-arm"></path><path d="M115.0,115.0 C114.9,115.1 118.7,116.5 119.8,115.4 L133.7,101.6 C136.9,99.2 139.9,98.4 142.2,98.6 C133.8,88.0 127.5,74.4 143.8,58.0 C148.5,53.4 154.0,51.2 159.7,51.0 C160.3,49.4 163.2,43.6 171.4,40.1 C171.4,40.1 176.1,42.5 178.8,56.2 C183.1,58.6 187.2,61.8 190.9,65.4 C194.5,69.0 197.7,73.2 200.1,77.6 C213.8,80.2 216.3,84.9 216.3,84.9 C212.7,93.1 206.9,96.0 205.4,96.6 C205.1,102.4 203.0,107.8 198.3,112.5 C181.9,128.9 168.3,122.5 157.7,114.1 C157.9,116.9 156.7,120.9 152.7,124.9 L141.0,136.5 C139.8,137.7 141.6,141.9 141.8,141.8 Z" fill="currentColor" class="octo-body"></path></svg></a>
+
+<noscript>
+  <div class="noscript-warning">Theme NexT works best with JavaScript enabled</div>
+</noscript>
+<script class="next-config" data-name="utterances" type="application/json">{"enable":true,"repo":"fei-cn-xie/fei-cn-xie.github.io","issue_term":"pathname","theme":"github-dark","label":"utterances","theme_dark":"github-dark"}</script>
+<script src="/js/third-party/comments/utterances.js" defer></script>
+
+</body>
+</html>

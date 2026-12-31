@@ -1,0 +1,633 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+<meta name="viewport" content="width=device-width">
+<meta name="theme-color" content="#20233E" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#20233E" media="(prefers-color-scheme: dark)"><meta name="generator" content="Hexo 8.1.1">
+
+  <link rel="apple-touch-icon" sizes="180x180" href="/img/F.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="/img/F.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/img/F.png">
+  <link rel="mask-icon" href="/img/F.png" color="#20233E">
+
+<link rel="stylesheet" href="/css/main.css">
+
+<link rel="stylesheet" href="https://fonts.loli.net/css2?family=Noto+Serif+SC:ital,wght@0,300;0,400;0,700;1,300;1,400;1,700&display=swap&subset=latin,latin-ext">
+
+<link rel="stylesheet" href="/lib/font-awesome/7.0.0/css/all.min.css" integrity="sha256-VHqXKFhhMxcpubYf9xiWdCiojEbY9NexQ4jh8AxbvcM=" crossorigin="anonymous">
+  <link rel="stylesheet" href="/lib/animate.css/3.1.1/animate.min.css" integrity="sha256-PR7ttpcvz8qrF57fur/yAx1qXMFJeJFiA6pSzWi0OIE=" crossorigin="anonymous">
+
+<script class="next-config" data-name="main" type="application/json">{"hostname":"fei-cn-xie.github.io","root":"/","images":"/images","scheme":"Gemini","darkmode":true,"version":"8.26.0","exturl":false,"sidebar":{"position":"left","width_expanded":320,"width_dual_column":240,"display":"always","padding":18,"offset":12},"hljswrap":true,"codeblock":{"theme":{"light":"default","dark":"stackoverflow-dark"},"prism":{"light":"prism","dark":"prism-dark"},"copy_button":{"enable":true,"style":"flat"},"fold":{"enable":false,"height":500},"language":false},"bookmark":{"enable":false,"color":"#7010be","save":"manual"},"mediumzoom":false,"lazyload":false,"pangu":false,"comments":{"style":"tabs","active":"utterances","storage":true,"lazyload":false,"nav":null,"activeClass":"utterances"},"stickytabs":false,"motion":{"enable":true,"async":false,"duration":200,"transition":{"menu_item":"fadeInDown","post_block":"fadeIn","post_header":"fadeInDown","post_body":"fadeInDown","coll_header":"fadeInLeft","sidebar":"fadeInUp"}},"i18n":{"placeholder":"搜索...","empty":"没有找到任何搜索结果：${query}","hits_time":"找到 ${hits} 个搜索结果（用时 ${time} 毫秒）","hits":"找到 ${hits} 个搜索结果"},"path":"/search.xml","localsearch":{"enable":true,"top_n_per_article":1,"unescape":false,"preload":false,"trigger":"auto"}}</script><script src="/js/config.js" defer></script>
+
+    <meta name="description" content="MCP 搭建与使用指北引言：为什么”跑通 Demo 十分钟，上生产全是坑”先说结论：搭一个能跑通的 MCP Server 只需要十分钟，真正费时间的是四件事：传输层的静默兼容、鉴权边界、并发写入、上下文体积。这四件事在 Demo 阶段都看不出来，一旦接入真实客户端、部署到服务器、给多人使用，就会以”连不上””权限过大””互相覆盖””上下文爆掉”的形式冒出来。 本文按”搭建、使用、避坑”三步走：先给">
+<meta property="og:type" content="blog">
+<meta property="og:title" content="MCP 搭建与使用指北">
+<meta property="og:url" content="https://fei-cn-xie.github.io/2026/06/14/2026-06-14-Sun-T-MCP%E6%90%AD%E5%BB%BA%E4%B8%8E%E4%BD%BF%E7%94%A8%E6%8C%87%E5%8C%97/index.html">
+<meta property="og:site_name" content="Fei">
+<meta property="og:description" content="MCP 搭建与使用指北引言：为什么”跑通 Demo 十分钟，上生产全是坑”先说结论：搭一个能跑通的 MCP Server 只需要十分钟，真正费时间的是四件事：传输层的静默兼容、鉴权边界、并发写入、上下文体积。这四件事在 Demo 阶段都看不出来，一旦接入真实客户端、部署到服务器、给多人使用，就会以”连不上””权限过大””互相覆盖””上下文爆掉”的形式冒出来。 本文按”搭建、使用、避坑”三步走：先给">
+<meta property="og:locale" content="zh_CN">
+<meta property="article:published_time" content="2026-06-14T10:30:00.000Z">
+<meta property="article:modified_time" content="2026-06-14T10:30:00.000Z">
+<meta property="article:author" content="Fei">
+<meta property="article:tag" content="Agent">
+<meta property="article:tag" content="Claude Desktop">
+<meta property="article:tag" content="Cursor">
+<meta property="article:tag" content="FastMCP">
+<meta property="article:tag" content="MCP">
+<meta property="article:tag" content="Python">
+<meta property="article:tag" content="Tech">
+<meta property="article:tag" content="agent">
+<meta name="twitter:card" content="summary">
+
+
+<link rel="canonical" href="https://fei-cn-xie.github.io/2026/06/14/2026-06-14-Sun-T-MCP%E6%90%AD%E5%BB%BA%E4%B8%8E%E4%BD%BF%E7%94%A8%E6%8C%87%E5%8C%97/">
+
+
+<script class="next-config" data-name="page" type="application/json">{"sidebar":"","isHome":false,"isPost":true,"lang":"zh-CN","comments":true,"permalink":"https://fei-cn-xie.github.io/2026/06/14/2026-06-14-Sun-T-MCP%E6%90%AD%E5%BB%BA%E4%B8%8E%E4%BD%BF%E7%94%A8%E6%8C%87%E5%8C%97/","path":"2026/06/14/2026-06-14-Sun-T-MCP搭建与使用指北/","title":"MCP 搭建与使用指北"}</script>
+
+<script class="next-config" data-name="calendar" type="application/json">""</script>
+<title>MCP 搭建与使用指北 | Fei</title>
+  
+
+
+
+
+
+
+
+
+  
+  <script src="/lib/animejs/3.2.1/anime.min.js" integrity="sha256-XL2inqUJaslATFnHdJOi9GfQ60on8Wx1C2H8DYiN1xY=" crossorigin="anonymous" defer></script>
+<script src="/js/utils.js" defer></script><script src="/js/motion.js" defer></script><script src="/js/sidebar.js" defer></script><script src="/js/next-boot.js" defer></script>
+
+  <script src="/lib/hexo-generator-searchdb/1.5.0/search.js" integrity="sha256-xFC6PJ82SL9b3WkGjFavNiA9gm5z6UBxWPiu4CYjptg=" crossorigin="anonymous" defer></script>
+<script src="/js/third-party/search/local-search.js" defer></script>
+
+
+  <script class="next-config" data-name="mermaid" type="application/json">{"enable":true,"theme":{"light":"default","dark":"dark"},"js":{"url":"/lib/mermaid/11.10.1/mermaid.min.js","integrity":"sha256-BmQmdWDS8X2OTbrwELWK366LV6escyWhHHe0XCTU/Hk="}}</script>
+  <script src="/js/third-party/tags/mermaid.js" defer></script>
+
+
+
+
+
+  
+  <script async src="https://busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js"></script>
+
+
+
+
+
+  <noscript>
+    <link rel="stylesheet" href="/css/noscript.css">
+  </noscript>
+<link rel="alternate" href="/atom.xml" title="Fei" type="application/atom+xml">
+</head>
+
+<body itemscope itemtype="http://schema.org/WebPage" class="use-motion">
+  <div class="headband"></div>
+
+  <main class="main">
+    <div class="column">
+      <header class="header" itemscope itemtype="http://schema.org/WPHeader"><div class="site-brand-container">
+  <div class="site-nav-toggle">
+    <div class="toggle" aria-label="切换导航栏" role="button">
+        <span class="toggle-line"></span>
+        <span class="toggle-line"></span>
+        <span class="toggle-line"></span>
+    </div>
+  </div>
+
+  <div class="site-meta">
+
+    <a href="/" class="brand" rel="start">
+      <i class="logo-line"></i>
+      <p class="site-title">Fei</p>
+      <i class="logo-line"></i>
+    </a>
+      <p class="site-subtitle" itemprop="description">非淡泊无以明志，非宁静无以致远</p>
+  </div>
+
+  <div class="site-nav-right">
+    <div class="toggle popup-trigger" aria-label="搜索" role="button">
+        <i class="fa fa-search fa-fw fa-lg"></i>
+    </div>
+  </div>
+</div>
+
+
+
+<nav class="site-nav">
+  <ul class="main-menu menu"><li class="menu-item menu-item-home"><a href="/" rel="section"><i class="fa fa-home fa-fw"></i>首页</a></li><li class="menu-item menu-item-tags"><a href="/tags/" rel="section"><i class="fa fa-tags fa-fw"></i>标签</a></li><li class="menu-item menu-item-categories"><a href="/categories/" rel="section"><i class="fa fa-th fa-fw"></i>分类</a></li><li class="menu-item menu-item-archives"><a href="/archives/" rel="section"><i class="fa fa-archive fa-fw"></i>归档</a></li><li class="menu-item menu-item-schedule"><a href="/schedule/" rel="section"><i class="fa fa-calendar fa-fw"></i>日程表</a></li><li class="menu-item menu-item-friends"><a href="/friends/" rel="section"><i class="far fa-comments fa-fw"></i>友链</a></li><li class="menu-item menu-item-about"><a href="/about/" rel="section"><i class="fa fa-user fa-fw"></i>关于</a></li>
+      <li class="menu-item menu-item-search">
+        <a role="button" class="popup-trigger"><i class="fa fa-search fa-fw"></i>搜索
+        </a>
+      </li>
+  </ul>
+</nav>
+
+
+
+  <div class="search-pop-overlay">
+    <div class="popup search-popup">
+      <div class="search-header">
+        <span class="search-icon">
+          <i class="fa fa-search"></i>
+        </span>
+        <div class="search-input-container">
+          <input autocomplete="off" autocapitalize="off" maxlength="80"
+                placeholder="搜索..." spellcheck="false"
+                type="search" class="search-input">
+        </div>
+        <span class="popup-btn-close" role="button">
+          <i class="fa fa-times-circle"></i>
+        </span>
+      </div>
+      <div class="search-result-container">
+        <div class="search-result-icon">
+          <i class="fa fa-spinner fa-pulse fa-5x"></i>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</header>
+        
+  
+  <aside class="sidebar">
+
+    <div class="sidebar-inner sidebar-nav-active sidebar-toc-active">
+      <ul class="sidebar-nav">
+        <li class="sidebar-nav-toc">
+          文章目录
+        </li>
+        <li class="sidebar-nav-overview">
+          站点概览
+        </li>
+      </ul>
+
+      <div class="sidebar-panel-container">
+        <!--noindex-->
+        <div class="post-toc-wrap sidebar-panel">
+            <div class="post-toc animated"><ol class="nav"><li class="nav-item nav-level-1"><a class="nav-link" href="#MCP-%E6%90%AD%E5%BB%BA%E4%B8%8E%E4%BD%BF%E7%94%A8%E6%8C%87%E5%8C%97"><span class="nav-number">1.</span> <span class="nav-text">MCP 搭建与使用指北</span></a><ol class="nav-child"><li class="nav-item nav-level-2"><a class="nav-link" href="#%E5%BC%95%E8%A8%80%EF%BC%9A%E4%B8%BA%E4%BB%80%E4%B9%88%E2%80%9D%E8%B7%91%E9%80%9A-Demo-%E5%8D%81%E5%88%86%E9%92%9F%EF%BC%8C%E4%B8%8A%E7%94%9F%E4%BA%A7%E5%85%A8%E6%98%AF%E5%9D%91%E2%80%9D"><span class="nav-number">1.1.</span> <span class="nav-text">引言：为什么”跑通 Demo 十分钟，上生产全是坑”</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E4%B8%80%E3%80%81%E5%85%88%E7%9C%8B%E6%B8%85%E6%A5%9A%EF%BC%9AMCP-%E7%9A%84%E6%9E%B6%E6%9E%84%E4%B8%8E%E5%8E%9F%E8%AF%AD%E8%BE%B9%E7%95%8C"><span class="nav-number">1.2.</span> <span class="nav-text">一、先看清楚：MCP 的架构与原语边界</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#client-host-server-%E6%A8%A1%E5%9E%8B"><span class="nav-number">1.2.1.</span> <span class="nav-text">client-host-server 模型</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E4%B8%89%E7%B1%BB%E5%8E%9F%E8%AF%AD"><span class="nav-number">1.2.2.</span> <span class="nav-text">三类原语</span></a></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E4%BA%8C%E3%80%81%E6%90%AD%E5%BB%BA%EF%BC%9A%E4%BB%8E%E6%9C%80%E5%B0%8F-Server-%E5%88%B0%E5%8F%AF%E7%94%A8-Server"><span class="nav-number">1.3.</span> <span class="nav-text">二、搭建：从最小 Server 到可用 Server</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#%E6%9C%80%E5%B0%8F%E6%9C%8D%E5%8A%A1%E7%AB%AF"><span class="nav-number">1.3.1.</span> <span class="nav-text">最小服务端</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#stdio-%E8%BF%98%E6%98%AF-HTTP"><span class="nav-number">1.3.2.</span> <span class="nav-text">stdio 还是 HTTP</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E4%BB%8E%E6%9C%80%E5%B0%8F%E5%8F%AF%E7%94%A8%E5%88%B0%E5%8F%AF%E7%94%A8"><span class="nav-number">1.3.3.</span> <span class="nav-text">从最小可用到可用</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E5%B7%A5%E5%85%B7%E6%8F%8F%E8%BF%B0%E5%86%99%E7%BB%99%E6%A8%A1%E5%9E%8B%E7%9C%8B"><span class="nav-number">1.3.4.</span> <span class="nav-text">工具描述写给模型看</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E5%86%99%E6%93%8D%E4%BD%9C%E5%B0%BD%E9%87%8F%E5%B9%82%E7%AD%89"><span class="nav-number">1.3.5.</span> <span class="nav-text">写操作尽量幂等</span></a></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E4%B8%89%E3%80%81%E4%BD%BF%E7%94%A8%EF%BC%9A%E6%8E%A5%E5%85%A5%E5%AE%A2%E6%88%B7%E7%AB%AF%E7%9A%84%E7%9C%9F%E5%AE%9E%E9%85%8D%E7%BD%AE%E4%B8%8E%E8%B0%83%E8%AF%95"><span class="nav-number">1.4.</span> <span class="nav-text">三、使用：接入客户端的真实配置与调试</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#%E9%85%8D%E7%BD%AE%E6%96%87%E4%BB%B6%E4%B8%8E%E5%AD%97%E6%AE%B5%E5%B7%AE%E5%BC%82"><span class="nav-number">1.4.1.</span> <span class="nav-text">配置文件与字段差异</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E7%94%A8-Inspector-%E9%AA%8C%E8%AF%81"><span class="nav-number">1.4.2.</span> <span class="nav-text">用 Inspector 验证</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#stdio-%E7%9A%84%E7%A1%AC%E7%BA%A6%E6%9D%9F"><span class="nav-number">1.4.3.</span> <span class="nav-text">stdio 的硬约束</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E8%BF%9E%E4%B8%8D%E4%B8%8A%E6%97%B6%E6%8C%89%E8%BF%99%E4%B8%AA%E9%A1%BA%E5%BA%8F%E6%9F%A5"><span class="nav-number">1.4.4.</span> <span class="nav-text">连不上时按这个顺序查</span></a></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E5%9B%9B%E3%80%81%E7%94%9F%E4%BA%A7%E7%BA%A7%E9%81%BF%E5%9D%91%EF%BC%9A%E4%BC%A0%E8%BE%93%E3%80%81%E9%89%B4%E6%9D%83%E3%80%81%E5%B9%B6%E5%8F%91%E3%80%81%E4%B8%8A%E4%B8%8B%E6%96%87"><span class="nav-number">1.5.</span> <span class="nav-text">四、生产级避坑：传输、鉴权、并发、上下文</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#%E4%BC%A0%E8%BE%93%EF%BC%9A%E7%8B%AC%E7%AB%8B-SSE-%E6%B5%81%E7%9A%84%E5%85%BC%E5%AE%B9%E5%9D%91"><span class="nav-number">1.5.1.</span> <span class="nav-text">传输：独立 SSE 流的兼容坑</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E9%89%B4%E6%9D%83%EF%BC%9A%E4%B8%8D%E8%A6%81%E8%AE%A9-Server-%E6%88%90%E4%B8%BA%E2%80%9D%E6%9D%83%E9%99%90%E6%94%BE%E5%A4%A7%E5%99%A8%E2%80%9D"><span class="nav-number">1.5.2.</span> <span class="nav-text">鉴权：不要让 Server 成为”权限放大器”</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E5%86%99%E5%85%A5%E5%B9%B6%E5%8F%91%EF%BC%9A%E4%B9%90%E8%A7%82%E9%94%81%E3%80%81%E7%A1%AE%E8%AE%A4%E3%80%81%E6%97%81%E8%B7%AF"><span class="nav-number">1.5.3.</span> <span class="nav-text">写入并发：乐观锁、确认、旁路</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E4%BA%91%E4%B8%BB%E6%9C%BA%E5%B8%B8%E9%A9%BB"><span class="nav-number">1.5.4.</span> <span class="nav-text">云主机常驻</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#Schema-%E4%B8%8E%E4%B8%8A%E4%B8%8B%E6%96%87"><span class="nav-number">1.5.5.</span> <span class="nav-text">Schema 与上下文</span></a></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E4%BA%94%E3%80%81%E4%B8%8A%E7%BA%BF-Checklist"><span class="nav-number">1.6.</span> <span class="nav-text">五、上线 Checklist</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E5%85%AD%E3%80%81%E6%80%BB%E7%BB%93"><span class="nav-number">1.7.</span> <span class="nav-text">六、总结</span></a></li></ol></li></ol></div>
+        </div>
+        <!--/noindex-->
+
+        <div class="site-overview-wrap sidebar-panel">
+          <div class="site-author animated" itemprop="author" itemscope itemtype="http://schema.org/Person">
+    <img class="site-author-image" itemprop="image" alt="Fei"
+      src="/img/avatar.png">
+  <p class="site-author-name" itemprop="name">Fei</p>
+  <div class="site-description" itemprop="description"></div>
+</div>
+<div class="site-state-wrap animated">
+  <nav class="site-state">
+      <div class="site-state-item site-state-posts">
+        <a href="/archives/">
+          <span class="site-state-item-count">49</span>
+          <span class="site-state-item-name">日志</span>
+        </a>
+      </div>
+      <div class="site-state-item site-state-categories">
+          <a href="/categories/">
+        <span class="site-state-item-count">4</span>
+        <span class="site-state-item-name">分类</span></a>
+      </div>
+      <div class="site-state-item site-state-tags">
+          <a href="/tags/">
+        <span class="site-state-item-count">76</span>
+        <span class="site-state-item-name">标签</span></a>
+      </div>
+  </nav>
+</div>
+  <div class="links-of-author animated">
+      <span class="links-of-author-item">
+        <a href="https://github.com/fei-cn-xie" title="GitHub → https:&#x2F;&#x2F;github.com&#x2F;fei-cn-xie" rel="noopener me" target="_blank"><i class="fab fa-github fa-fw"></i>GitHub</a>
+      </span>
+      <span class="links-of-author-item">
+        <a href="mailto:fei.cn.xie@gmail.com" title="E-Mail → mailto:fei.cn.xie@gmail.com" rel="noopener me" target="_blank"><i class="fa fa-envelope fa-fw"></i>E-Mail</a>
+      </span>
+      <span class="links-of-author-item">
+        <a href="https://www.cnblogs.com/fei1010" title="CNBlogs → https:&#x2F;&#x2F;www.cnblogs.com&#x2F;fei1010" rel="noopener me" target="_blank"><i class="fa fa-blog fa-fw"></i>CNBlogs</a>
+      </span>
+  </div>
+  <div class="cc-license animated" itemprop="license">
+    <a href="https://creativecommons.org/licenses/by-nc-nd/4.0/deed.zh" class="cc-opacity" rel="noopener" target="_blank"><img src="/lib/creativecommons-vocabulary/2020.11.3/assets/license_badges/small/by_nc_nd.svg" alt="Creative Commons"></a>
+  </div>
+
+<div class="links-of-blogroll animated">
+  <div class="links-of-blogroll-title"><i class="fa fa-fw fa-clock"></i>
+    近期更新文章
+  </div>
+  <ul class="links-of-blogroll-list">
+    <li class="links-of-blogroll-item">
+      <a href="/2026/12/31/2026-12-31-Thu-T-DeepSeekHarness%E6%BA%90%E7%A0%81%E9%98%85%E8%AF%BB/" title="DeepSeek Harness 源码阅读">DeepSeek Harness 源码阅读</a>
+    </li>
+    <li class="links-of-blogroll-item">
+      <a href="/2026/06/14/2026-06-14-Sun-T-MCP%E6%90%AD%E5%BB%BA%E4%B8%8E%E4%BD%BF%E7%94%A8%E6%8C%87%E5%8C%97/" title="MCP 搭建与使用指北">MCP 搭建与使用指北</a>
+    </li>
+    <li class="links-of-blogroll-item">
+      <a href="/2026/04/19/2026-04-19-Sun-T-RAG%E5%BC%80%E5%8F%91/" title="RAG开发">RAG开发</a>
+    </li>
+    <li class="links-of-blogroll-item">
+      <a href="/2026/01/10/2026-01-10-Sat-T-AgentTool%E5%BC%80%E5%8F%91%E6%8C%87%E5%8C%97/" title="Agent Tool开发指北">Agent Tool开发指北</a>
+    </li>
+    <li class="links-of-blogroll-item">
+      <a href="/2025/12/24/2025-12-24-Wed-T-CPP%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0/" title="CPP学习笔记">CPP学习笔记</a>
+    </li>
+  </ul>
+</div>
+
+        </div>
+      </div>
+        <div class="back-to-top animated" role="button" aria-label="返回顶部">
+          <i class="fa fa-arrow-up"></i>
+          <span>0%</span>
+        </div>
+    </div>
+
+    
+    <div class="sidebar-inner sidebar-blogroll">
+      <div class="links-of-blogroll animated">
+        <div class="links-of-blogroll-title"><i class="fa fa-globe fa-fw"></i>
+          链接
+        </div>
+        <ul class="links-of-blogroll-list">
+            <li class="links-of-blogroll-item">
+              <a href="https://www.bilibili.com/" title="https:&#x2F;&#x2F;www.bilibili.com" rel="noopener" target="_blank">bilibili</a>
+            </li>
+            <li class="links-of-blogroll-item">
+              <a href="https://www.cnblogs.com/fei1010" title="https:&#x2F;&#x2F;www.cnblogs.com&#x2F;fei1010" rel="noopener" target="_blank">博客园</a>
+            </li>
+        </ul>
+      </div>
+    </div>
+        <div class="sidebar-inner sidebar-post-related">
+          <div class="animated">
+              <div class="links-of-blogroll-title"><i class="fa fa-signs-post fa-fw"></i>
+    相关文章
+  </div>
+  <ul class="popular-posts">
+    <li class="popular-posts-item">
+      <a class="popular-posts-link" href="/2022/07/18/hello-world/" rel="bookmark">
+        <time class="popular-posts-time">2022-07-18</time>
+        <br>
+      Hello World
+      </a>
+    </li>
+    <li class="popular-posts-item">
+      <a class="popular-posts-link" href="/2024/08/13/2024-08-13-Tue-T-Rancher%E6%93%8D%E4%BD%9C%E6%8C%87%E5%8C%97/" rel="bookmark">
+        <time class="popular-posts-time">2024-08-13</time>
+        <br>
+      2024-08-13-Tue-T-Rancher操作指北
+      </a>
+    </li>
+  </ul>
+
+          </div>
+        </div>
+  </aside>
+
+
+    </div>
+
+    <div class="main-inner post posts-expand">
+
+
+  
+
+
+<div class="post-block">
+  
+  
+
+  <article itemscope itemtype="http://schema.org/Article" class="post-content" lang="zh-CN">
+    <link itemprop="mainEntityOfPage" href="https://fei-cn-xie.github.io/2026/06/14/2026-06-14-Sun-T-MCP%E6%90%AD%E5%BB%BA%E4%B8%8E%E4%BD%BF%E7%94%A8%E6%8C%87%E5%8C%97/">
+
+    <span hidden itemprop="author" itemscope itemtype="http://schema.org/Person">
+      <meta itemprop="image" content="/img/avatar.png">
+      <meta itemprop="name" content="Fei">
+    </span>
+
+    <span hidden itemprop="publisher" itemscope itemtype="http://schema.org/Organization">
+      <meta itemprop="name" content="Fei">
+      <meta itemprop="description" content="">
+    </span>
+
+    <span hidden itemprop="post" itemscope itemtype="http://schema.org/CreativeWork">
+      <meta itemprop="name" content="MCP 搭建与使用指北 | Fei">
+      <meta itemprop="description" content="">
+    </span>
+      <header class="post-header">
+        <h1 class="post-title" itemprop="name headline">
+          MCP 搭建与使用指北
+        </h1>
+
+        <div class="post-meta-container">
+          <div class="post-meta">
+    <span class="post-meta-item">
+      <span class="post-meta-item-icon">
+        <i class="far fa-calendar"></i>
+      </span>
+      <span class="post-meta-item-text">发表于</span>
+
+      <time title="创建时间：2026-06-14 10:30:00" itemprop="dateCreated datePublished" datetime="2026-06-14T10:30:00+00:00">2026-06-14</time>
+    </span>
+    <span class="post-meta-item">
+      <span class="post-meta-item-icon">
+        <i class="far fa-folder"></i>
+      </span>
+      <span class="post-meta-item-text">分类于</span>
+        <span itemprop="about" itemscope itemtype="http://schema.org/Thing">
+          <a href="/categories/Tech/" itemprop="url" rel="index"><span itemprop="name">Tech</span></a>
+        </span>
+    </span>
+
+  
+    <span class="post-meta-item" title="阅读次数" id="busuanzi_container_page_pv">
+      <span class="post-meta-item-icon">
+        <i class="far fa-eye"></i>
+      </span>
+      <span class="post-meta-item-text">阅读次数：</span>
+      <span id="busuanzi_value_page_pv"></span>
+    </span>
+</div>
+
+        </div>
+      </header>
+
+    
+    
+    
+    <div class="post-body" itemprop="articleBody"><h1 id="MCP-搭建与使用指北"><a href="#MCP-搭建与使用指北" class="headerlink" title="MCP 搭建与使用指北"></a>MCP 搭建与使用指北</h1><h2 id="引言：为什么”跑通-Demo-十分钟，上生产全是坑”"><a href="#引言：为什么”跑通-Demo-十分钟，上生产全是坑”" class="headerlink" title="引言：为什么”跑通 Demo 十分钟，上生产全是坑”"></a>引言：为什么”跑通 Demo 十分钟，上生产全是坑”</h2><p>先说结论：搭一个能跑通的 MCP Server 只需要十分钟，真正费时间的是四件事：传输层的静默兼容、鉴权边界、并发写入、上下文体积。这四件事在 Demo 阶段都看不出来，一旦接入真实客户端、部署到服务器、给多人使用，就会以”连不上””权限过大””互相覆盖””上下文爆掉”的形式冒出来。</p>
+<p>本文按”搭建、使用、避坑”三步走：先给一条可运行的最小路径和扩展方向，再讲客户端接入的真实配置差异和调试方法，最后集中讲从 Demo 到生产之间最常见的工程落差。示例用 Python 的 FastMCP，Go 的思路相同【待确认：Go SDK 的包名和版本以官方仓库为准】。涉及客户端配置的地方以 Claude Desktop、Cursor 为例，不同客户端的字段并不完全一致。</p>
+<p>本文不翻译协议规范，只讲工程上必须做的选择。</p>
+<h2 id="一、先看清楚：MCP-的架构与原语边界"><a href="#一、先看清楚：MCP-的架构与原语边界" class="headerlink" title="一、先看清楚：MCP 的架构与原语边界"></a>一、先看清楚：MCP 的架构与原语边界</h2><h3 id="client-host-server-模型"><a href="#client-host-server-模型" class="headerlink" title="client-host-server 模型"></a>client-host-server 模型</h3><p>MCP（Model Context Protocol）是模型与外部能力之间的标准接口。参与者有三个：</p>
+<ul>
+<li><strong>Host</strong>：AI 应用本身，例如 Claude Desktop、Cursor。它负责管理多个 Client、承接用户交互。</li>
+<li><strong>Client</strong>：由 Host 启动，与某一个 Server 保持一对一连接。</li>
+<li><strong>Server</strong>：暴露能力的一方，可以是本地进程，也可以是远程服务。</li>
+</ul>
+<p>协议基于 JSON-RPC，交互是无状态的：每次请求独立，服务端不依赖上一次调用的上下文。连接建立时双方会交换各自支持的能力，这一步叫能力协商：Server 声明自己提供 Tools、Resources、Prompts 中的哪些，Client 据此决定能做什么。</p>
+<h3 id="三类原语"><a href="#三类原语" class="headerlink" title="三类原语"></a>三类原语</h3><table>
+<thead>
+<tr>
+<th>原语</th>
+<th>谁发起</th>
+<th>干什么</th>
+<th>典型场景</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Tools</td>
+<td>模型决定调用，经 Client 发起</td>
+<td>执行动作或查询，可以有副作用</td>
+<td>查数据库、调内部 API、写文件</td>
+</tr>
+<tr>
+<td>Resources</td>
+<td>应用或客户端读取，模型可引用</td>
+<td>提供只读上下文，用 URI 标识</td>
+<td>配置文件、文档、日志片段</td>
+</tr>
+<tr>
+<td>Prompts</td>
+<td>用户显式选择</td>
+<td>提供预置的提示模板或工作流</td>
+<td>常用任务模板、固定格式的提问</td>
+</tr>
+</tbody></table>
+<p>边界判断很简单：需要模型自己决策、可能带副作用的，做成 Tool；只是把一段只读内容喂给模型，做成 Resource；由用户主动触发、有固定套路的，做成 Prompt。分错的代价是实际的：把只读内容做成 Tool，模型会把它当动作反复调用；把动作做成 Resource，模型就没有办法触发它。</p>
+<p>能力协商在实践里的意义是：不要声明自己没有实现的能力。Server 声明了 Resources 却没注册任何资源，客户端读取时只会拿到空结果或报错，排查时还容易误判成权限问题。</p>
+<h2 id="二、搭建：从最小-Server-到可用-Server"><a href="#二、搭建：从最小-Server-到可用-Server" class="headerlink" title="二、搭建：从最小 Server 到可用 Server"></a>二、搭建：从最小 Server 到可用 Server</h2><h3 id="最小服务端"><a href="#最小服务端" class="headerlink" title="最小服务端"></a>最小服务端</h3><p>FastMCP 的最小示例只有几行：</p>
+<figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment"># 示例代码，需按实际环境验证</span></span><br><span class="line"><span class="keyword">from</span> fastmcp <span class="keyword">import</span> FastMCP</span><br><span class="line"></span><br><span class="line">mcp = FastMCP(<span class="string">&quot;demo&quot;</span>)</span><br><span class="line"></span><br><span class="line"></span><br><span class="line"><span class="meta">@mcp.tool</span></span><br><span class="line"><span class="keyword">def</span> <span class="title function_">add</span>(<span class="params">a: <span class="built_in">int</span>, b: <span class="built_in">int</span></span>) -&gt; <span class="built_in">int</span>:</span><br><span class="line">    <span class="string">&quot;&quot;&quot;把两个整数相加。&quot;&quot;&quot;</span></span><br><span class="line">    <span class="keyword">return</span> a + b</span><br><span class="line"></span><br><span class="line"></span><br><span class="line"><span class="keyword">if</span> __name__ == <span class="string">&quot;__main__&quot;</span>:</span><br><span class="line">    mcp.run()  <span class="comment"># 默认走 stdio</span></span><br></pre></td></tr></table></figure>
+
+<p>选型上，Python 的 FastMCP 上手最快，装饰器直接对应三类原语，适合先跑通再重构；Go 的 SDK 更适合已经用 Go 写后端、需要和现有服务共用连接池和配置体系的团队【待确认：Go SDK 的包名、版本和 API 以官方仓库为准】。</p>
+<h3 id="stdio-还是-HTTP"><a href="#stdio-还是-HTTP" class="headerlink" title="stdio 还是 HTTP"></a>stdio 还是 HTTP</h3><ul>
+<li><strong>stdio</strong>：Server 作为子进程由客户端启动，双方通过标准输入输出通信。没有端口，没有网络鉴权，进程随客户端启停。适合本地 Demo 和单机使用。</li>
+<li><strong>Streamable HTTP</strong>：Server 独立常驻，客户端通过 HTTP 连接。适合远程服务、多人共用、需要独立扩缩容和监控的场景。</li>
+</ul>
+<p>判断标准是三个问题：是否跨机器？是否多客户端共享？是否需要常驻？有一个答案是”是”，就该上 HTTP。HTTP 带来的是一整套新问题：鉴权、超时、并发、进程守护，第四部分会逐个讲。</p>
+<p>本地 Demo 用 stdio 就够了，不要一开始就上 HTTP。等真的需要共享或常驻再迁移，迁移的代价主要在鉴权和部署。</p>
+<h3 id="从最小可用到可用"><a href="#从最小可用到可用" class="headerlink" title="从最小可用到可用"></a>从最小可用到可用</h3><p>最小示例能跑，但模型用起来会出错。至少要补三样东西。</p>
+<p><strong>参数 schema</strong>。用类型注解加约束描述清楚每个参数：格式、范围、枚举。不要留自由文本参数，模型会往里塞整段命令。</p>
+<p><strong>返回结构</strong>。返回结构化数据，让模型和程序都能稳定解析。结果很大时返回摘要加引用，不要把整段原始输出塞回去。</p>
+<p><strong>错误语义</strong>。区分三类错误：参数错误（模型应该改参数）、业务错误（比如记录不存在，模型应该换条件）、瞬时错误（可以重试）。用工具的错误返回告诉模型发生了什么，不要让 Server 直接崩溃。</p>
+<p>工具内部出错时，让 SDK 把异常转换成工具错误返回给模型，模型才能看到原因并决定下一步；Server 直接崩溃只会让客户端看到连接断开【待确认：具体的异常类型和错误返回格式以所用 SDK 版本为准】。业务上的”没查到”通常不算错误，用正常返回加一个 <code>found=false</code> 表达；只有请求本身有问题才报错误。</p>
+<figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment"># 示例代码，需按实际环境验证</span></span><br><span class="line"><span class="keyword">import</span> json</span><br><span class="line"><span class="keyword">from</span> typing <span class="keyword">import</span> Annotated</span><br><span class="line"></span><br><span class="line"><span class="keyword">from</span> fastmcp <span class="keyword">import</span> FastMCP</span><br><span class="line"><span class="keyword">from</span> pydantic <span class="keyword">import</span> Field</span><br><span class="line"></span><br><span class="line">mcp = FastMCP(<span class="string">&quot;orders&quot;</span>)</span><br><span class="line">store: <span class="built_in">dict</span>[<span class="built_in">str</span>, <span class="built_in">dict</span>] = &#123;&#125;  <span class="comment"># 示例数据源，实际项目里换成数据库</span></span><br><span class="line"></span><br><span class="line"></span><br><span class="line"><span class="meta">@mcp.tool</span></span><br><span class="line"><span class="keyword">def</span> <span class="title function_">get_order</span>(<span class="params"></span></span><br><span class="line"><span class="params">    order_id: Annotated[<span class="built_in">str</span>, Field(<span class="params">pattern=<span class="string">r&quot;^ORD-\d&#123;6&#125;$&quot;</span>, description=<span class="string">&quot;订单号，格式为 ORD-123456&quot;</span></span>)],</span></span><br><span class="line"><span class="params"></span>) -&gt; <span class="built_in">dict</span>:</span><br><span class="line">    <span class="string">&quot;&quot;&quot;按订单号查询订单。订单不存在时返回 found=false，不是错误。&quot;&quot;&quot;</span></span><br><span class="line">    order = store.get(order_id)</span><br><span class="line">    <span class="keyword">if</span> order <span class="keyword">is</span> <span class="literal">None</span>:</span><br><span class="line">        <span class="keyword">return</span> &#123;<span class="string">&quot;found&quot;</span>: <span class="literal">False</span>, <span class="string">&quot;order_id&quot;</span>: order_id&#125;</span><br><span class="line">    <span class="keyword">return</span> &#123;<span class="string">&quot;found&quot;</span>: <span class="literal">True</span>, <span class="string">&quot;order&quot;</span>: order&#125;</span><br><span class="line"></span><br><span class="line"></span><br><span class="line"><span class="meta">@mcp.resource(<span class="params"><span class="string">&quot;config://orders/settings&quot;</span></span>)</span></span><br><span class="line"><span class="keyword">def</span> <span class="title function_">order_settings</span>() -&gt; <span class="built_in">str</span>:</span><br><span class="line">    <span class="string">&quot;&quot;&quot;订单服务的只读配置。内容不变，模型可以随时读取。&quot;&quot;&quot;</span></span><br><span class="line">    <span class="keyword">return</span> json.dumps(&#123;<span class="string">&quot;currency&quot;</span>: <span class="string">&quot;CNY&quot;</span>, <span class="string">&quot;timezone&quot;</span>: <span class="string">&quot;Asia/Shanghai&quot;</span>&#125;, ensure_ascii=<span class="literal">False</span>)</span><br><span class="line"></span><br><span class="line"></span><br><span class="line"><span class="meta">@mcp.prompt</span></span><br><span class="line"><span class="keyword">def</span> <span class="title function_">weekly_report</span>(<span class="params">week: <span class="built_in">str</span></span>) -&gt; <span class="built_in">str</span>:</span><br><span class="line">    <span class="string">&quot;&quot;&quot;周报提示模板，由用户在客户端里主动选择。&quot;&quot;&quot;</span></span><br><span class="line">    <span class="keyword">return</span> <span class="string">f&quot;请根据 <span class="subst">&#123;week&#125;</span> 这一周的订单数据生成周报，包含订单量、取消率、异常订单三部分。&quot;</span></span><br></pre></td></tr></table></figure>
+
+<p>Resources 和 Prompts 什么时候比 Tool 更合适：内容固定、只读、模型不需要”决定要不要拿”的，用 Resource，比如配置和文档；用户会反复用同一套提问方式的，用 Prompt。Tool 留给真正需要模型判断的动作。</p>
+<h3 id="工具描述写给模型看"><a href="#工具描述写给模型看" class="headerlink" title="工具描述写给模型看"></a>工具描述写给模型看</h3><p>在 FastMCP 里，函数的 docstring 就是模型看到的工具描述，参数说明来自类型注解和 <code>Field</code> 的 <code>description</code>。所以 docstring 不是给人看的注释，而是接口的一部分，要写清四件事：这个工具做什么、什么情况下该用、返回什么、常见的错误意味着什么。</p>
+<figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment"># 示例代码，需按实际环境验证</span></span><br><span class="line"><span class="meta">@mcp.tool</span></span><br><span class="line"><span class="keyword">def</span> <span class="title function_">cancel_order</span>(<span class="params">order_id: <span class="built_in">str</span>, reason: <span class="built_in">str</span></span>) -&gt; <span class="built_in">dict</span>:</span><br><span class="line">    <span class="string">&quot;&quot;&quot;取消一个未发货的订单。</span></span><br><span class="line"><span class="string"></span></span><br><span class="line"><span class="string">    适用场景：用户明确要求取消订单，并且订单尚未发货。</span></span><br><span class="line"><span class="string">    返回：&#123;&quot;cancelled&quot;: true, &quot;refund_status&quot;: &quot;...&quot;&#125;；订单已发货时返回 &#123;&quot;cancelled&quot;: false, &quot;reason&quot;: &quot;already_shipped&quot;&#125;。</span></span><br><span class="line"><span class="string">    注意：这是不可逆操作，调用前应先用 get_order 确认状态。</span></span><br><span class="line"><span class="string">    &quot;&quot;&quot;</span></span><br></pre></td></tr></table></figure>
+
+<p>描述里不要写实现细节，也不要用”尽量””可能”这类模糊词。模型就是照着这段文字决定要不要调用它。</p>
+<h3 id="写操作尽量幂等"><a href="#写操作尽量幂等" class="headerlink" title="写操作尽量幂等"></a>写操作尽量幂等</h3><p>同样的参数重复调用，结果应该一致。做不到幂等的操作（比如发一条通知），用幂等键去重，否则模型重试一次就会多做一次。幂等还有一个好处：超时之后可以放心重试。</p>
+<h2 id="三、使用：接入客户端的真实配置与调试"><a href="#三、使用：接入客户端的真实配置与调试" class="headerlink" title="三、使用：接入客户端的真实配置与调试"></a>三、使用：接入客户端的真实配置与调试</h2><h3 id="配置文件与字段差异"><a href="#配置文件与字段差异" class="headerlink" title="配置文件与字段差异"></a>配置文件与字段差异</h3><p>以 Claude Desktop 和 Cursor 为例【待确认：配置文件路径和字段名以实际安装的版本为准】：</p>
+<ul>
+<li>Claude Desktop 使用 <code>claude_desktop_config.json</code>，Windows 下一般在 <code>%APPDATA%\Claude\</code>，macOS 在 <code>~/Library/Application Support/Claude/</code>。</li>
+<li>Cursor 使用 <code>~/.cursor/mcp.json</code>（全局）或项目里的 <code>.cursor/mcp.json</code>。</li>
+<li>其他客户端（Trae、Windsurf 等）有各自的界面或配置文件，字段名可能不同。</li>
+</ul>
+<p>本地 Server 用 <code>command</code>、<code>args</code>、<code>env</code> 描述；远程 Server 用 <code>url</code>、<code>headers</code>。这里有一个静默连不上的坑：有的客户端用 <code>type</code> 字段声明传输方式，有的用 <code>transport</code>，写错字段名不会报错，只是这个 Server 永远显示为未连接。排查顺序是：先看客户端的 MCP 日志，确认它到底按什么方式启动了 Server；再在终端里手工按同样的命令跑一遍 Server，看它是否正常启动。</p>
+<figure class="highlight json"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br></pre></td><td class="code"><pre><span class="line"><span class="punctuation">&#123;</span></span><br><span class="line">  <span class="attr">&quot;mcpServers&quot;</span><span class="punctuation">:</span> <span class="punctuation">&#123;</span></span><br><span class="line">    <span class="attr">&quot;orders&quot;</span><span class="punctuation">:</span> <span class="punctuation">&#123;</span></span><br><span class="line">      <span class="attr">&quot;command&quot;</span><span class="punctuation">:</span> <span class="string">&quot;python&quot;</span><span class="punctuation">,</span></span><br><span class="line">      <span class="attr">&quot;args&quot;</span><span class="punctuation">:</span> <span class="punctuation">[</span><span class="string">&quot;-m&quot;</span><span class="punctuation">,</span> <span class="string">&quot;orders_mcp&quot;</span><span class="punctuation">]</span><span class="punctuation">,</span></span><br><span class="line">      <span class="attr">&quot;env&quot;</span><span class="punctuation">:</span> <span class="punctuation">&#123;</span> <span class="attr">&quot;ORDERS_DB&quot;</span><span class="punctuation">:</span> <span class="string">&quot;sqlite:///data/orders.db&quot;</span> <span class="punctuation">&#125;</span></span><br><span class="line">    <span class="punctuation">&#125;</span><span class="punctuation">,</span></span><br><span class="line">    <span class="attr">&quot;orders-remote&quot;</span><span class="punctuation">:</span> <span class="punctuation">&#123;</span></span><br><span class="line">      <span class="attr">&quot;type&quot;</span><span class="punctuation">:</span> <span class="string">&quot;http&quot;</span><span class="punctuation">,</span></span><br><span class="line">      <span class="attr">&quot;url&quot;</span><span class="punctuation">:</span> <span class="string">&quot;https://mcp.example.com/mcp&quot;</span><span class="punctuation">,</span></span><br><span class="line">      <span class="attr">&quot;headers&quot;</span><span class="punctuation">:</span> <span class="punctuation">&#123;</span> <span class="attr">&quot;Authorization&quot;</span><span class="punctuation">:</span> <span class="string">&quot;Bearer $&#123;ORDERS_TOKEN&#125;&quot;</span> <span class="punctuation">&#125;</span></span><br><span class="line">    <span class="punctuation">&#125;</span></span><br><span class="line">  <span class="punctuation">&#125;</span></span><br><span class="line"><span class="punctuation">&#125;</span></span><br></pre></td></tr></table></figure>
+
+<p>远程接入时，URL 指向 MCP 的 HTTP 端点，鉴权信息放在 <code>headers</code>。密钥不要写死在配置文件里提交到仓库；配置文件是否支持环境变量展开，各客户端不一样【待确认】。</p>
+<h3 id="用-Inspector-验证"><a href="#用-Inspector-验证" class="headerlink" title="用 Inspector 验证"></a>用 Inspector 验证</h3><p>写完 Server 先别接客户端，用 MCP Inspector 验证。它可以以命令行方式包一层启动 stdio Server，也可以直接连 HTTP 端点【待确认：安装包名和启动参数以官方文档为准】：</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment"># 启动 Inspector 并连接本地 stdio Server</span></span><br><span class="line">npx @modelcontextprotocol/inspector python -m orders_mcp</span><br></pre></td></tr></table></figure>
+
+<p>最小验证路径是三步：</p>
+<ol>
+<li><code>tools/list</code>：能看到工具名、描述和参数 schema。看不到说明注册失败或能力协商没通过。</li>
+<li><code>tools/call</code>：手工填参数调一次，看返回结构和错误信息。</li>
+<li><code>resources/list</code>、<code>prompts/list</code>：确认另外两类原语也注册成功。</li>
+</ol>
+<p>HTTP 模式的 Server 在 Inspector 里直接填 URL 和 headers 即可，不需要包一层进程。</p>
+<h3 id="stdio-的硬约束"><a href="#stdio-的硬约束" class="headerlink" title="stdio 的硬约束"></a>stdio 的硬约束</h3><p>stdio 模式下，Server 的标准输出只能出现 JSON-RPC 消息。任何 <code>print</code>、第三方库往 stdout 打的日志、启动横幅，都会破坏协议，表现为客户端解析失败或连接断开。日志必须走 stderr：</p>
+<figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment"># 示例代码，需按实际环境验证</span></span><br><span class="line"><span class="keyword">import</span> logging</span><br><span class="line"><span class="keyword">import</span> sys</span><br><span class="line"></span><br><span class="line">logging.basicConfig(stream=sys.stderr, level=logging.INFO)</span><br></pre></td></tr></table></figure>
+
+<p>判断方法很简单：在终端里直接启动 Server，看 stdout 有没有协议之外的内容。有的话，把它挪到 stderr。</p>
+<h3 id="连不上时按这个顺序查"><a href="#连不上时按这个顺序查" class="headerlink" title="连不上时按这个顺序查"></a>连不上时按这个顺序查</h3><ol>
+<li>客户端日志里有没有”启动失败”或”解析失败”。启动失败多半是命令或解释器路径不对（虚拟环境里的 <code>python</code> 要写绝对路径）；解析失败多半是 stdout 混进了非协议内容。</li>
+<li>手工按配置里的命令在终端启动 Server，确认它能起来。起不来就是 Server 自己的问题。</li>
+<li>远程服务用 <code>curl -i https://mcp.example.com/mcp</code> 看状态码：401、403 是鉴权，404 是路径不对，502、504 是代理或超时。</li>
+<li>端口被占用、依赖没装、环境变量没传，通常表现为”启动了但一个工具都没有”。</li>
+</ol>
+<h2 id="四、生产级避坑：传输、鉴权、并发、上下文"><a href="#四、生产级避坑：传输、鉴权、并发、上下文" class="headerlink" title="四、生产级避坑：传输、鉴权、并发、上下文"></a>四、生产级避坑：传输、鉴权、并发、上下文</h2><h3 id="传输：独立-SSE-流的兼容坑"><a href="#传输：独立-SSE-流的兼容坑" class="headerlink" title="传输：独立 SSE 流的兼容坑"></a>传输：独立 SSE 流的兼容坑</h3><p>Streamable HTTP 模式下，客户端除了发请求，还可能单独发起一个 GET 请求建立 SSE 流，用来接收服务端主动推送。如果你的 Server 没有需要主动推送的内容，应当对这个请求返回 405 Method Not Allowed，明确表示不支持；不要返回 200 之后立刻断流。后者会让客户端以为流可用，然后不断重连或者报出难以定位的错误。</p>
+<p>排查命令：</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">curl -i -N -H <span class="string">&quot;Accept: text/event-stream&quot;</span> https://mcp.example.com/mcp</span><br></pre></td></tr></table></figure>
+
+<p>看两件事：状态码是不是 405；如果是 200，连接是不是马上断开。具体行为和你用的 SDK 版本有关【待确认】。</p>
+<p>客户端日志里如果出现反复的 SSE 重连，或者工具调用时好时坏，先查这一条。</p>
+<p>这类问题常见于自己实现传输层、或者在反向代理后面跑的 Server。</p>
+<h3 id="鉴权：不要让-Server-成为”权限放大器”"><a href="#鉴权：不要让-Server-成为”权限放大器”" class="headerlink" title="鉴权：不要让 Server 成为”权限放大器”"></a>鉴权：不要让 Server 成为”权限放大器”</h3><p>最常见的安全问题是委托权限和服务器自身权限混用。Server 拿着自己的高权限凭据去访问下游，那么所有调用者都获得了这份权限，Server 就成了权限放大器。原则是：能拿到调用方身份时，用调用方的身份访问下游（透传令牌，或按用户授权）；拿不到时，明确限定 Server 自身账号的权限范围。</p>
+<p>举个例子：Server 用一个能读写全部订单的数据库账号，那么任何能连上这个 Server 的人都能改所有订单。正确的做法是把调用方的令牌透传给下游，或者在 Server 侧按调用方做授权检查，让每个人只能动自己的数据。</p>
+<p>API Key 和 OAuth 的取舍：单用户或内部工具用 API Key，简单，但要能轮换和撤销；多用户或对外服务用 OAuth，按用户授权，用户可以自己撤回。</p>
+<p>日志里不要出现鉴权头。<code>Authorization</code>、Cookie、令牌一律脱敏后再落盘。</p>
+<h3 id="写入并发：乐观锁、确认、旁路"><a href="#写入并发：乐观锁、确认、旁路" class="headerlink" title="写入并发：乐观锁、确认、旁路"></a>写入并发：乐观锁、确认、旁路</h3><p>多个会话同时写同一份数据时，用 CAS 乐观锁：写操作带上 <code>expectedVersion</code>，服务端比对当前版本，不一致就返回 409 Conflict，模型重新读取后再试。不要用”最后写入者获胜”。</p>
+<p>典型流程是：读取时拿到 <code>version=7</code>；写入时带上 <code>expectedVersion=7</code>；如果别人已经改过，服务端返回 409，模型重新读取拿到 <code>version=8</code> 再试。</p>
+<p>不可逆操作（删除、覆盖、发布）做成两段式：第一次调用只返回将要做什么、影响范围和一个确认令牌；确认后才真正执行。</p>
+<p>大文件不要 Base64 塞进上下文。走预签名 URL 旁路：Server 返回一个对象存储的直连地址，客户端或用户自己上传下载，Server 只负责签名和记录。</p>
+<h3 id="云主机常驻"><a href="#云主机常驻" class="headerlink" title="云主机常驻"></a>云主机常驻</h3><ul>
+<li><strong>出网白名单</strong>：只放行必要的下游域名；禁用云厂商的元数据地址（例如 <code>169.254.169.254</code>），防止被 SSRF 利用拿到实例凭据。</li>
+<li><strong>监听地址</strong>：只监听 <code>127.0.0.1</code>，前面挂反向代理做 TLS 和鉴权。确需直接对外时再显式放行。</li>
+<li><strong>超时</strong>：先压测，按 P90 定超时，不要拍脑袋。</li>
+<li><strong>冷启动</strong>：首次启动要加载依赖、建连接池，耗时明显长于热启动，超时和健康检查要把两者分开对待。</li>
+</ul>
+<p>监听地址用一条命令就能确认：</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">ss -lntp | grep 8000</span><br></pre></td></tr></table></figure>
+
+<p>输出里的地址是 <code>127.0.0.1:8000</code> 才对；如果是 <code>0.0.0.0:8000</code>，说明外部可以直接连。</p>
+<h3 id="Schema-与上下文"><a href="#Schema-与上下文" class="headerlink" title="Schema 与上下文"></a>Schema 与上下文</h3><p>工具数量超过 30 到 50 个之后，深层嵌套的 <code>oneOf</code> 加上巨型字符串描述，容易造成序列化异常和上下文膨胀。处理办法：按领域拆成多个 Server；把 schema 扁平化；工具描述惰性加载，先给名称和一句话说明，详细参数按需再取。</p>
+<p>举个常见的例子：一个查询工具的参数写成三层嵌套的 <code>oneOf</code>，模型填错一层，整个调用就失败。改成几个扁平参数（<code>status</code>、<code>start_date</code>、<code>end_date</code>）之后，参数错误会明显减少。</p>
+<p>派生字段由服务端计算。ID、URL、单位换算都不要让模型自己拼，模型拼错一个字符就是一次错误调用。</p>
+<h2 id="五、上线-Checklist"><a href="#五、上线-Checklist" class="headerlink" title="五、上线 Checklist"></a>五、上线 Checklist</h2><p><strong>传输</strong></p>
+<ul>
+<li><input disabled="" type="checkbox"> 不支持主动推送时，独立 SSE 流请求返回 405，而不是 200 后断流</li>
+<li><input disabled="" type="checkbox"> stdio 模式下 stdout 只有 JSON-RPC，日志走 stderr</li>
+<li><input disabled="" type="checkbox"> HTTP 端点有超时设置，冷启动和热启动分别验证过</li>
+</ul>
+<p><strong>鉴权</strong></p>
+<ul>
+<li><input disabled="" type="checkbox"> 用调用方身份访问下游，Server 自身账号权限最小化</li>
+<li><input disabled="" type="checkbox"> 密钥可轮换、可撤销，配置文件里没有明文密钥</li>
+<li><input disabled="" type="checkbox"> 日志中鉴权头、令牌已脱敏</li>
+</ul>
+<p><strong>并发与写入</strong></p>
+<ul>
+<li><input disabled="" type="checkbox"> 写操作有乐观锁，版本冲突返回 409</li>
+<li><input disabled="" type="checkbox"> 不可逆操作两段式确认</li>
+<li><input disabled="" type="checkbox"> 大文件走预签名旁路，不进上下文</li>
+</ul>
+<p><strong>部署</strong></p>
+<ul>
+<li><input disabled="" type="checkbox"> 只监听 127.0.0.1，反向代理负责 TLS</li>
+<li><input disabled="" type="checkbox"> 出网白名单，元数据地址已禁用</li>
+<li><input disabled="" type="checkbox"> 进程守护、熔断和告警已配置</li>
+</ul>
+<p><strong>工具与上下文</strong></p>
+<ul>
+<li><input disabled="" type="checkbox"> 参数 schema 有格式和范围约束，没有自由文本参数</li>
+<li><input disabled="" type="checkbox"> 返回结构化数据，大结果有摘要和截断</li>
+<li><input disabled="" type="checkbox"> 错误区分参数错误、业务错误、瞬时错误</li>
+<li><input disabled="" type="checkbox"> 工具数量和描述体积在可控范围，必要时拆分 Server</li>
+</ul>
+<h2 id="六、总结"><a href="#六、总结" class="headerlink" title="六、总结"></a>六、总结</h2><p>MCP Server 的难点不在协议，在于把它当成一个对外服务来对待。搭建时先选对传输方式：本地用 stdio，远程用 HTTP。接入时重点核对客户端的字段差异，连不上先看日志再手工启动。真正决定能不能上生产的，是第四部分那几件事：独立 SSE 流的行为、鉴权边界、并发写保护和上下文体积。Demo 到生产的距离，基本就是这四件事的距离。</p>
+<p>把这四件事在设计阶段就定下来，比上线后再补要省事得多。</p>
+
+    </div>
+
+    
+    
+    
+
+    <footer class="post-footer">
+          
+
+<div class="post-copyright">
+<ul>
+  <li class="post-copyright-author">
+      <strong>本文作者： </strong>Fei
+  </li>
+  <li class="post-copyright-link">
+      <strong>本文链接：</strong>
+      <a href="https://fei-cn-xie.github.io/2026/06/14/2026-06-14-Sun-T-MCP%E6%90%AD%E5%BB%BA%E4%B8%8E%E4%BD%BF%E7%94%A8%E6%8C%87%E5%8C%97/" title="MCP 搭建与使用指北">https://fei-cn-xie.github.io/2026/06/14/2026-06-14-Sun-T-MCP搭建与使用指北/</a>
+  </li>
+  <li class="post-copyright-license">
+      <strong>版权声明： </strong>本博客所有文章除特别声明外，均采用 <a href="https://creativecommons.org/licenses/by-nc-nd/4.0/deed.zh" rel="noopener" target="_blank"><i class="fab fa-fw fa-creative-commons"></i>BY-NC-ND</a> 许可协议。转载请注明出处！
+  </li>
+</ul>
+</div>
+
+          <div class="post-tags">
+              <a href="/tags/Tech/" rel="tag"># Tech</a>
+              <a href="/tags/Agent/" rel="tag"># Agent</a>
+              <a href="/tags/agent/" rel="tag"># agent</a>
+              <a href="/tags/Python/" rel="tag"># Python</a>
+              <a href="/tags/MCP/" rel="tag"># MCP</a>
+              <a href="/tags/FastMCP/" rel="tag"># FastMCP</a>
+              <a href="/tags/Claude-Desktop/" rel="tag"># Claude Desktop</a>
+              <a href="/tags/Cursor/" rel="tag"># Cursor</a>
+          </div>
+
+        
+
+          <div class="post-nav">
+            <div class="post-nav-item">
+                <a href="/2026/04/19/2026-04-19-Sun-T-RAG%E5%BC%80%E5%8F%91/" rel="prev" title="RAG开发">
+                  <i class="fa fa-angle-left"></i> RAG开发
+                </a>
+            </div>
+            <div class="post-nav-item">
+                <a href="/2026/12/31/2026-12-31-Thu-T-DeepSeekHarness%E6%BA%90%E7%A0%81%E9%98%85%E8%AF%BB/" rel="next" title="DeepSeek Harness 源码阅读">
+                  DeepSeek Harness 源码阅读 <i class="fa fa-angle-right"></i>
+                </a>
+            </div>
+          </div>
+    </footer>
+  </article>
+</div>
+
+
+
+
+
+
+    <div class="comments utterances-container"></div>
+</div>
+  </main>
+
+  <footer class="footer">
+    <div class="footer-inner">
+
+  <div class="copyright">
+    &copy; 2020 – 
+    <span itemprop="copyrightYear">2025</span>
+    <span class="with-love">
+      <i class="fa fa-heart"></i>
+    </span>
+    <span class="author" itemprop="copyrightHolder">Fei</span>
+  </div>
+<div class="busuanzi-count">
+    <span class="post-meta-item" id="busuanzi_container_site_uv">
+      <span class="post-meta-item-icon">
+        <i class="fa fa-user"></i>
+      </span>
+      <span class="site-uv" title="总访客量">
+        <span id="busuanzi_value_site_uv"></span>
+      </span>
+    </span>
+    <span class="post-meta-item" id="busuanzi_container_site_pv">
+      <span class="post-meta-item-icon">
+        <i class="fa fa-eye"></i>
+      </span>
+      <span class="site-pv" title="总访问量">
+        <span id="busuanzi_value_site_pv"></span>
+      </span>
+    </span>
+</div>
+  <div class="powered-by">由 <a href="https://hexo.io/" rel="noopener" target="_blank">Hexo</a> & <a href="https://theme-next.js.org/" rel="noopener" target="_blank">NexT.Gemini</a> 强力驱动
+  </div>
+
+    </div>
+  </footer>
+
+  
+  <div class="toggle sidebar-toggle" role="button">
+    <span class="toggle-line"></span>
+    <span class="toggle-line"></span>
+    <span class="toggle-line"></span>
+  </div>
+  <div class="sidebar-dimmer"></div>
+  <div class="reading-progress-bar"></div>
+
+  <a href="https://github.com/fei-cn-xie" class="github-corner" title="在 GitHub 上关注我" aria-label="在 GitHub 上关注我" rel="noopener" target="_blank"><svg width="80" height="80" viewBox="0 0 250 250" aria-hidden="true"><path d="M0,0 L115,115 L130,115 L142,142 L250,250 L250,0 Z"></path><path d="M128.3,109.0 C113.8,99.7 119.0,89.6 119.0,89.6 C122.0,82.7 120.5,78.6 120.5,78.6 C119.2,72.0 123.4,76.3 123.4,76.3 C127.3,80.9 125.5,87.3 125.5,87.3 C122.9,97.6 130.6,101.9 134.4,103.2" fill="currentColor" style="transform-origin: 130px 106px;" class="octo-arm"></path><path d="M115.0,115.0 C114.9,115.1 118.7,116.5 119.8,115.4 L133.7,101.6 C136.9,99.2 139.9,98.4 142.2,98.6 C133.8,88.0 127.5,74.4 143.8,58.0 C148.5,53.4 154.0,51.2 159.7,51.0 C160.3,49.4 163.2,43.6 171.4,40.1 C171.4,40.1 176.1,42.5 178.8,56.2 C183.1,58.6 187.2,61.8 190.9,65.4 C194.5,69.0 197.7,73.2 200.1,77.6 C213.8,80.2 216.3,84.9 216.3,84.9 C212.7,93.1 206.9,96.0 205.4,96.6 C205.1,102.4 203.0,107.8 198.3,112.5 C181.9,128.9 168.3,122.5 157.7,114.1 C157.9,116.9 156.7,120.9 152.7,124.9 L141.0,136.5 C139.8,137.7 141.6,141.9 141.8,141.8 Z" fill="currentColor" class="octo-body"></path></svg></a>
+
+<noscript>
+  <div class="noscript-warning">Theme NexT works best with JavaScript enabled</div>
+</noscript>
+<script class="next-config" data-name="utterances" type="application/json">{"enable":true,"repo":"fei-cn-xie/fei-cn-xie.github.io","issue_term":"pathname","theme":"github-dark","label":"utterances","theme_dark":"github-dark"}</script>
+<script src="/js/third-party/comments/utterances.js" defer></script>
+
+</body>
+</html>

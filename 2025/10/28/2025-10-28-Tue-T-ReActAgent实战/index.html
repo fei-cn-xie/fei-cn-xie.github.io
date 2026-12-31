@@ -1,0 +1,528 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+<meta name="viewport" content="width=device-width">
+<meta name="theme-color" content="#20233E" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#20233E" media="(prefers-color-scheme: dark)"><meta name="generator" content="Hexo 8.1.1">
+
+  <link rel="apple-touch-icon" sizes="180x180" href="/img/F.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="/img/F.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/img/F.png">
+  <link rel="mask-icon" href="/img/F.png" color="#20233E">
+
+<link rel="stylesheet" href="/css/main.css">
+
+<link rel="stylesheet" href="https://fonts.loli.net/css2?family=Noto+Serif+SC:ital,wght@0,300;0,400;0,700;1,300;1,400;1,700&display=swap&subset=latin,latin-ext">
+
+<link rel="stylesheet" href="/lib/font-awesome/7.0.0/css/all.min.css" integrity="sha256-VHqXKFhhMxcpubYf9xiWdCiojEbY9NexQ4jh8AxbvcM=" crossorigin="anonymous">
+  <link rel="stylesheet" href="/lib/animate.css/3.1.1/animate.min.css" integrity="sha256-PR7ttpcvz8qrF57fur/yAx1qXMFJeJFiA6pSzWi0OIE=" crossorigin="anonymous">
+
+<script class="next-config" data-name="main" type="application/json">{"hostname":"fei-cn-xie.github.io","root":"/","images":"/images","scheme":"Gemini","darkmode":true,"version":"8.26.0","exturl":false,"sidebar":{"position":"left","width_expanded":320,"width_dual_column":240,"display":"always","padding":18,"offset":12},"hljswrap":true,"codeblock":{"theme":{"light":"default","dark":"stackoverflow-dark"},"prism":{"light":"prism","dark":"prism-dark"},"copy_button":{"enable":true,"style":"flat"},"fold":{"enable":false,"height":500},"language":false},"bookmark":{"enable":false,"color":"#7010be","save":"manual"},"mediumzoom":false,"lazyload":false,"pangu":false,"comments":{"style":"tabs","active":"utterances","storage":true,"lazyload":false,"nav":null,"activeClass":"utterances"},"stickytabs":false,"motion":{"enable":true,"async":false,"duration":200,"transition":{"menu_item":"fadeInDown","post_block":"fadeIn","post_header":"fadeInDown","post_body":"fadeInDown","coll_header":"fadeInLeft","sidebar":"fadeInUp"}},"i18n":{"placeholder":"搜索...","empty":"没有找到任何搜索结果：${query}","hits_time":"找到 ${hits} 个搜索结果（用时 ${time} 毫秒）","hits":"找到 ${hits} 个搜索结果"},"path":"/search.xml","localsearch":{"enable":true,"top_n_per_article":1,"unescape":false,"preload":false,"trigger":"auto"}}</script><script src="/js/config.js" defer></script>
+
+    <meta name="description" content="1. 介绍说明ReAct（Reasoning + Acting）是目前最常用的大模型智能体范式：模型先”思考”该用什么工具，再”行动”调用工具，拿到”观察”结果后继续思考，循环往复，直到给出”最终答案”。 这个 demo 用三百行左右的 Python 手写了一个 ReAct Agent：大脑是 SiliconFlow 上的 Qwen 模型，手脚是一个谷歌搜索工具（走 serper.dev 接口），">
+<meta property="og:type" content="blog">
+<meta property="og:title" content="ReAct Agent 实战：手写一个会搜索的智能体">
+<meta property="og:url" content="https://fei-cn-xie.github.io/2025/10/28/2025-10-28-Tue-T-ReActAgent%E5%AE%9E%E6%88%98/index.html">
+<meta property="og:site_name" content="Fei">
+<meta property="og:description" content="1. 介绍说明ReAct（Reasoning + Acting）是目前最常用的大模型智能体范式：模型先”思考”该用什么工具，再”行动”调用工具，拿到”观察”结果后继续思考，循环往复，直到给出”最终答案”。 这个 demo 用三百行左右的 Python 手写了一个 ReAct Agent：大脑是 SiliconFlow 上的 Qwen 模型，手脚是一个谷歌搜索工具（走 serper.dev 接口），">
+<meta property="og:locale" content="zh_CN">
+<meta property="article:published_time" content="2025-10-28T10:30:00.000Z">
+<meta property="article:modified_time" content="2025-10-28T10:30:00.000Z">
+<meta property="article:author" content="Fei">
+<meta property="article:tag" content="Agent">
+<meta property="article:tag" content="LLM">
+<meta property="article:tag" content="Python">
+<meta property="article:tag" content="ReAct">
+<meta property="article:tag" content="Tech">
+<meta property="article:tag" content="agent">
+<meta property="article:tag" content="大模型">
+<meta property="article:tag" content="智能体">
+<meta name="twitter:card" content="summary">
+
+
+<link rel="canonical" href="https://fei-cn-xie.github.io/2025/10/28/2025-10-28-Tue-T-ReActAgent%E5%AE%9E%E6%88%98/">
+
+
+<script class="next-config" data-name="page" type="application/json">{"sidebar":"","isHome":false,"isPost":true,"lang":"zh-CN","comments":true,"permalink":"https://fei-cn-xie.github.io/2025/10/28/2025-10-28-Tue-T-ReActAgent%E5%AE%9E%E6%88%98/","path":"2025/10/28/2025-10-28-Tue-T-ReActAgent实战/","title":"ReAct Agent 实战：手写一个会搜索的智能体"}</script>
+
+<script class="next-config" data-name="calendar" type="application/json">""</script>
+<title>ReAct Agent 实战：手写一个会搜索的智能体 | Fei</title>
+  
+
+
+
+
+
+
+
+
+  
+  <script src="/lib/animejs/3.2.1/anime.min.js" integrity="sha256-XL2inqUJaslATFnHdJOi9GfQ60on8Wx1C2H8DYiN1xY=" crossorigin="anonymous" defer></script>
+<script src="/js/utils.js" defer></script><script src="/js/motion.js" defer></script><script src="/js/sidebar.js" defer></script><script src="/js/next-boot.js" defer></script>
+
+  <script src="/lib/hexo-generator-searchdb/1.5.0/search.js" integrity="sha256-xFC6PJ82SL9b3WkGjFavNiA9gm5z6UBxWPiu4CYjptg=" crossorigin="anonymous" defer></script>
+<script src="/js/third-party/search/local-search.js" defer></script>
+
+
+  <script class="next-config" data-name="mermaid" type="application/json">{"enable":true,"theme":{"light":"default","dark":"dark"},"js":{"url":"/lib/mermaid/11.10.1/mermaid.min.js","integrity":"sha256-BmQmdWDS8X2OTbrwELWK366LV6escyWhHHe0XCTU/Hk="}}</script>
+  <script src="/js/third-party/tags/mermaid.js" defer></script>
+
+
+
+
+
+  
+  <script async src="https://busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js"></script>
+
+
+
+
+
+  <noscript>
+    <link rel="stylesheet" href="/css/noscript.css">
+  </noscript>
+<link rel="alternate" href="/atom.xml" title="Fei" type="application/atom+xml">
+</head>
+
+<body itemscope itemtype="http://schema.org/WebPage" class="use-motion">
+  <div class="headband"></div>
+
+  <main class="main">
+    <div class="column">
+      <header class="header" itemscope itemtype="http://schema.org/WPHeader"><div class="site-brand-container">
+  <div class="site-nav-toggle">
+    <div class="toggle" aria-label="切换导航栏" role="button">
+        <span class="toggle-line"></span>
+        <span class="toggle-line"></span>
+        <span class="toggle-line"></span>
+    </div>
+  </div>
+
+  <div class="site-meta">
+
+    <a href="/" class="brand" rel="start">
+      <i class="logo-line"></i>
+      <p class="site-title">Fei</p>
+      <i class="logo-line"></i>
+    </a>
+      <p class="site-subtitle" itemprop="description">非淡泊无以明志，非宁静无以致远</p>
+  </div>
+
+  <div class="site-nav-right">
+    <div class="toggle popup-trigger" aria-label="搜索" role="button">
+        <i class="fa fa-search fa-fw fa-lg"></i>
+    </div>
+  </div>
+</div>
+
+
+
+<nav class="site-nav">
+  <ul class="main-menu menu"><li class="menu-item menu-item-home"><a href="/" rel="section"><i class="fa fa-home fa-fw"></i>首页</a></li><li class="menu-item menu-item-tags"><a href="/tags/" rel="section"><i class="fa fa-tags fa-fw"></i>标签</a></li><li class="menu-item menu-item-categories"><a href="/categories/" rel="section"><i class="fa fa-th fa-fw"></i>分类</a></li><li class="menu-item menu-item-archives"><a href="/archives/" rel="section"><i class="fa fa-archive fa-fw"></i>归档</a></li><li class="menu-item menu-item-schedule"><a href="/schedule/" rel="section"><i class="fa fa-calendar fa-fw"></i>日程表</a></li><li class="menu-item menu-item-friends"><a href="/friends/" rel="section"><i class="far fa-comments fa-fw"></i>友链</a></li><li class="menu-item menu-item-about"><a href="/about/" rel="section"><i class="fa fa-user fa-fw"></i>关于</a></li>
+      <li class="menu-item menu-item-search">
+        <a role="button" class="popup-trigger"><i class="fa fa-search fa-fw"></i>搜索
+        </a>
+      </li>
+  </ul>
+</nav>
+
+
+
+  <div class="search-pop-overlay">
+    <div class="popup search-popup">
+      <div class="search-header">
+        <span class="search-icon">
+          <i class="fa fa-search"></i>
+        </span>
+        <div class="search-input-container">
+          <input autocomplete="off" autocapitalize="off" maxlength="80"
+                placeholder="搜索..." spellcheck="false"
+                type="search" class="search-input">
+        </div>
+        <span class="popup-btn-close" role="button">
+          <i class="fa fa-times-circle"></i>
+        </span>
+      </div>
+      <div class="search-result-container">
+        <div class="search-result-icon">
+          <i class="fa fa-spinner fa-pulse fa-5x"></i>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</header>
+        
+  
+  <aside class="sidebar">
+
+    <div class="sidebar-inner sidebar-nav-active sidebar-toc-active">
+      <ul class="sidebar-nav">
+        <li class="sidebar-nav-toc">
+          文章目录
+        </li>
+        <li class="sidebar-nav-overview">
+          站点概览
+        </li>
+      </ul>
+
+      <div class="sidebar-panel-container">
+        <!--noindex-->
+        <div class="post-toc-wrap sidebar-panel">
+            <div class="post-toc animated"><ol class="nav"><li class="nav-item nav-level-1"><a class="nav-link" href="#1-%E4%BB%8B%E7%BB%8D%E8%AF%B4%E6%98%8E"><span class="nav-number">1.</span> <span class="nav-text">1. 介绍说明</span></a><ol class="nav-child"><li class="nav-item nav-level-2"><a class="nav-link" href="#1-1-%E9%A1%B9%E7%9B%AE%E7%BB%93%E6%9E%84"><span class="nav-number">1.1.</span> <span class="nav-text">1.1 项目结构</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#1-2-%E8%BF%90%E8%A1%8C%E6%96%B9%E5%BC%8F"><span class="nav-number">1.2.</span> <span class="nav-text">1.2 运行方式</span></a></li></ol></li><li class="nav-item nav-level-1"><a class="nav-link" href="#2-%E5%AE%8C%E6%95%B4%E4%BB%A3%E7%A0%81"><span class="nav-number">2.</span> <span class="nav-text">2. 完整代码</span></a><ol class="nav-child"><li class="nav-item nav-level-2"><a class="nav-link" href="#2-1-requirements-txt"><span class="nav-number">2.1.</span> <span class="nav-text">2.1 requirements.txt</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#2-2-llm-py"><span class="nav-number">2.2.</span> <span class="nav-text">2.2 llm.py</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#2-3-tool-py"><span class="nav-number">2.3.</span> <span class="nav-text">2.3 tool.py</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#2-4-agent-py"><span class="nav-number">2.4.</span> <span class="nav-text">2.4 agent.py</span></a></li></ol></li><li class="nav-item nav-level-1"><a class="nav-link" href="#3-%E4%BB%A3%E7%A0%81%E8%AF%B4%E6%98%8E"><span class="nav-number">3.</span> <span class="nav-text">3. 代码说明</span></a><ol class="nav-child"><li class="nav-item nav-level-2"><a class="nav-link" href="#3-1-llm-py%EF%BC%9A%E6%A8%A1%E5%9E%8B%E5%B0%81%E8%A3%85"><span class="nav-number">3.1.</span> <span class="nav-text">3.1 llm.py：模型封装</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#3-2-tool-py%EF%BC%9A%E5%B7%A5%E5%85%B7"><span class="nav-number">3.2.</span> <span class="nav-text">3.2 tool.py：工具</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#3-3-agent-py%EF%BC%9AReAct-%E4%B8%BB%E5%BE%AA%E7%8E%AF"><span class="nav-number">3.3.</span> <span class="nav-text">3.3 agent.py：ReAct 主循环</span></a></li></ol></li></ol></div>
+        </div>
+        <!--/noindex-->
+
+        <div class="site-overview-wrap sidebar-panel">
+          <div class="site-author animated" itemprop="author" itemscope itemtype="http://schema.org/Person">
+    <img class="site-author-image" itemprop="image" alt="Fei"
+      src="/img/avatar.png">
+  <p class="site-author-name" itemprop="name">Fei</p>
+  <div class="site-description" itemprop="description"></div>
+</div>
+<div class="site-state-wrap animated">
+  <nav class="site-state">
+      <div class="site-state-item site-state-posts">
+        <a href="/archives/">
+          <span class="site-state-item-count">49</span>
+          <span class="site-state-item-name">日志</span>
+        </a>
+      </div>
+      <div class="site-state-item site-state-categories">
+          <a href="/categories/">
+        <span class="site-state-item-count">4</span>
+        <span class="site-state-item-name">分类</span></a>
+      </div>
+      <div class="site-state-item site-state-tags">
+          <a href="/tags/">
+        <span class="site-state-item-count">76</span>
+        <span class="site-state-item-name">标签</span></a>
+      </div>
+  </nav>
+</div>
+  <div class="links-of-author animated">
+      <span class="links-of-author-item">
+        <a href="https://github.com/fei-cn-xie" title="GitHub → https:&#x2F;&#x2F;github.com&#x2F;fei-cn-xie" rel="noopener me" target="_blank"><i class="fab fa-github fa-fw"></i>GitHub</a>
+      </span>
+      <span class="links-of-author-item">
+        <a href="mailto:fei.cn.xie@gmail.com" title="E-Mail → mailto:fei.cn.xie@gmail.com" rel="noopener me" target="_blank"><i class="fa fa-envelope fa-fw"></i>E-Mail</a>
+      </span>
+      <span class="links-of-author-item">
+        <a href="https://www.cnblogs.com/fei1010" title="CNBlogs → https:&#x2F;&#x2F;www.cnblogs.com&#x2F;fei1010" rel="noopener me" target="_blank"><i class="fa fa-blog fa-fw"></i>CNBlogs</a>
+      </span>
+  </div>
+  <div class="cc-license animated" itemprop="license">
+    <a href="https://creativecommons.org/licenses/by-nc-nd/4.0/deed.zh" class="cc-opacity" rel="noopener" target="_blank"><img src="/lib/creativecommons-vocabulary/2020.11.3/assets/license_badges/small/by_nc_nd.svg" alt="Creative Commons"></a>
+  </div>
+
+<div class="links-of-blogroll animated">
+  <div class="links-of-blogroll-title"><i class="fa fa-fw fa-clock"></i>
+    近期更新文章
+  </div>
+  <ul class="links-of-blogroll-list">
+    <li class="links-of-blogroll-item">
+      <a href="/2026/12/31/2026-12-31-Thu-T-DeepSeekHarness%E6%BA%90%E7%A0%81%E9%98%85%E8%AF%BB/" title="DeepSeek Harness 源码阅读">DeepSeek Harness 源码阅读</a>
+    </li>
+    <li class="links-of-blogroll-item">
+      <a href="/2026/06/14/2026-06-14-Sun-T-MCP%E6%90%AD%E5%BB%BA%E4%B8%8E%E4%BD%BF%E7%94%A8%E6%8C%87%E5%8C%97/" title="MCP 搭建与使用指北">MCP 搭建与使用指北</a>
+    </li>
+    <li class="links-of-blogroll-item">
+      <a href="/2026/04/19/2026-04-19-Sun-T-RAG%E5%BC%80%E5%8F%91/" title="RAG开发">RAG开发</a>
+    </li>
+    <li class="links-of-blogroll-item">
+      <a href="/2026/01/10/2026-01-10-Sat-T-AgentTool%E5%BC%80%E5%8F%91%E6%8C%87%E5%8C%97/" title="Agent Tool开发指北">Agent Tool开发指北</a>
+    </li>
+    <li class="links-of-blogroll-item">
+      <a href="/2025/12/24/2025-12-24-Wed-T-CPP%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0/" title="CPP学习笔记">CPP学习笔记</a>
+    </li>
+  </ul>
+</div>
+
+        </div>
+      </div>
+        <div class="back-to-top animated" role="button" aria-label="返回顶部">
+          <i class="fa fa-arrow-up"></i>
+          <span>0%</span>
+        </div>
+    </div>
+
+    
+    <div class="sidebar-inner sidebar-blogroll">
+      <div class="links-of-blogroll animated">
+        <div class="links-of-blogroll-title"><i class="fa fa-globe fa-fw"></i>
+          链接
+        </div>
+        <ul class="links-of-blogroll-list">
+            <li class="links-of-blogroll-item">
+              <a href="https://www.bilibili.com/" title="https:&#x2F;&#x2F;www.bilibili.com" rel="noopener" target="_blank">bilibili</a>
+            </li>
+            <li class="links-of-blogroll-item">
+              <a href="https://www.cnblogs.com/fei1010" title="https:&#x2F;&#x2F;www.cnblogs.com&#x2F;fei1010" rel="noopener" target="_blank">博客园</a>
+            </li>
+        </ul>
+      </div>
+    </div>
+        <div class="sidebar-inner sidebar-post-related">
+          <div class="animated">
+              <div class="links-of-blogroll-title"><i class="fa fa-signs-post fa-fw"></i>
+    相关文章
+  </div>
+  <ul class="popular-posts">
+    <li class="popular-posts-item">
+      <a class="popular-posts-link" href="/2026/01/10/2026-01-10-Sat-T-AgentTool%E5%BC%80%E5%8F%91%E6%8C%87%E5%8C%97/" rel="bookmark">
+        <time class="popular-posts-time">2026-01-10</time>
+        <br>
+      Agent Tool开发指北
+      </a>
+    </li>
+  </ul>
+
+          </div>
+        </div>
+  </aside>
+
+
+    </div>
+
+    <div class="main-inner post posts-expand">
+
+
+  
+
+
+<div class="post-block">
+  
+  
+
+  <article itemscope itemtype="http://schema.org/Article" class="post-content" lang="zh-CN">
+    <link itemprop="mainEntityOfPage" href="https://fei-cn-xie.github.io/2025/10/28/2025-10-28-Tue-T-ReActAgent%E5%AE%9E%E6%88%98/">
+
+    <span hidden itemprop="author" itemscope itemtype="http://schema.org/Person">
+      <meta itemprop="image" content="/img/avatar.png">
+      <meta itemprop="name" content="Fei">
+    </span>
+
+    <span hidden itemprop="publisher" itemscope itemtype="http://schema.org/Organization">
+      <meta itemprop="name" content="Fei">
+      <meta itemprop="description" content="">
+    </span>
+
+    <span hidden itemprop="post" itemscope itemtype="http://schema.org/CreativeWork">
+      <meta itemprop="name" content="ReAct Agent 实战：手写一个会搜索的智能体 | Fei">
+      <meta itemprop="description" content="">
+    </span>
+      <header class="post-header">
+        <h1 class="post-title" itemprop="name headline">
+          ReAct Agent 实战：手写一个会搜索的智能体
+        </h1>
+
+        <div class="post-meta-container">
+          <div class="post-meta">
+    <span class="post-meta-item">
+      <span class="post-meta-item-icon">
+        <i class="far fa-calendar"></i>
+      </span>
+      <span class="post-meta-item-text">发表于</span>
+
+      <time title="创建时间：2025-10-28 10:30:00" itemprop="dateCreated datePublished" datetime="2025-10-28T10:30:00+00:00">2025-10-28</time>
+    </span>
+    <span class="post-meta-item">
+      <span class="post-meta-item-icon">
+        <i class="far fa-folder"></i>
+      </span>
+      <span class="post-meta-item-text">分类于</span>
+        <span itemprop="about" itemscope itemtype="http://schema.org/Thing">
+          <a href="/categories/Tech/" itemprop="url" rel="index"><span itemprop="name">Tech</span></a>
+        </span>
+    </span>
+
+  
+    <span class="post-meta-item" title="阅读次数" id="busuanzi_container_page_pv">
+      <span class="post-meta-item-icon">
+        <i class="far fa-eye"></i>
+      </span>
+      <span class="post-meta-item-text">阅读次数：</span>
+      <span id="busuanzi_value_page_pv"></span>
+    </span>
+</div>
+
+        </div>
+      </header>
+
+    
+    
+    
+    <div class="post-body" itemprop="articleBody"><h1 id="1-介绍说明"><a href="#1-介绍说明" class="headerlink" title="1. 介绍说明"></a>1. 介绍说明</h1><p>ReAct（Reasoning + Acting）是目前最常用的大模型智能体范式：模型先”思考”该用什么工具，再”行动”调用工具，拿到”观察”结果后继续思考，循环往复，直到给出”最终答案”。</p>
+<p>这个 demo 用三百行左右的 Python 手写了一个 ReAct Agent：大脑是 SiliconFlow 上的 Qwen 模型，手脚是一个谷歌搜索工具（走 serper.dev 接口），能回答模型自己不知道的时事类问题，比如”美国最近一次阅兵的原因有哪些？”。</p>
+<h2 id="1-1-项目结构"><a href="#1-1-项目结构" class="headerlink" title="1.1 项目结构"></a>1.1 项目结构</h2><table>
+<thead>
+<tr>
+<th>文件</th>
+<th>作用</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>agent.py</code></td>
+<td>ReAct Agent 主体：系统提示、行动解析、工具调用、主循环</td>
+</tr>
+<tr>
+<td><code>llm.py</code></td>
+<td>大模型封装，走 SiliconFlow 的 OpenAI 兼容接口</td>
+</tr>
+<tr>
+<td><code>tool.py</code></td>
+<td>工具描述与谷歌搜索实现</td>
+</tr>
+<tr>
+<td><code>requirements.txt</code></td>
+<td>依赖清单</td>
+</tr>
+</tbody></table>
+<h2 id="1-2-运行方式"><a href="#1-2-运行方式" class="headerlink" title="1.2 运行方式"></a>1.2 运行方式</h2><figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">pip install -r requirements.txt</span><br><span class="line">python agent.py</span><br></pre></td></tr></table></figure>
+
+<p>运行前要准备两个 key：</p>
+<ul>
+<li>SiliconFlow 的 API Key：在 <a target="_blank" rel="noopener" href="https://cloud.siliconflow.cn/">https://cloud.siliconflow.cn</a> 申请，填到 <code>agent.py</code> 里的 <code>ReactAgent(api_key=&quot;your api key&quot;)</code></li>
+<li>serper.dev 的 API Key：在 <a target="_blank" rel="noopener" href="https://serper.dev/dashboard">https://serper.dev/dashboard</a> 申请，填到 <code>tool.py</code> 里的 <code>&#39;X-API-KEY&#39;: &#39;your serper api key&#39;</code></li>
+</ul>
+<h1 id="2-完整代码"><a href="#2-完整代码" class="headerlink" title="2. 完整代码"></a>2. 完整代码</h1><h2 id="2-1-requirements-txt"><a href="#2-1-requirements-txt" class="headerlink" title="2.1 requirements.txt"></a>2.1 requirements.txt</h2><figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">openai</span><br><span class="line">requests</span><br><span class="line">json5</span><br></pre></td></tr></table></figure>
+
+<h2 id="2-2-llm-py"><a href="#2-2-llm-py" class="headerlink" title="2.2 llm.py"></a>2.2 llm.py</h2><figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br><span class="line">36</span><br><span class="line">37</span><br><span class="line">38</span><br><span class="line">39</span><br><span class="line">40</span><br><span class="line">41</span><br><span class="line">42</span><br><span class="line">43</span><br><span class="line">44</span><br><span class="line">45</span><br><span class="line">46</span><br><span class="line">47</span><br><span class="line">48</span><br><span class="line">49</span><br><span class="line">50</span><br><span class="line">51</span><br><span class="line">52</span><br><span class="line">53</span><br><span class="line">54</span><br><span class="line">55</span><br><span class="line">56</span><br><span class="line">57</span><br><span class="line">58</span><br><span class="line">59</span><br><span class="line">60</span><br><span class="line">61</span><br><span class="line">62</span><br><span class="line">63</span><br><span class="line">64</span><br><span class="line">65</span><br><span class="line">66</span><br><span class="line">67</span><br><span class="line">68</span><br><span class="line">69</span><br><span class="line">70</span><br><span class="line">71</span><br><span class="line">72</span><br><span class="line">73</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">from</span> typing <span class="keyword">import</span> <span class="type">Dict</span>, <span class="type">List</span>, <span class="type">Tuple</span></span><br><span class="line"><span class="keyword">from</span> openai <span class="keyword">import</span> OpenAI</span><br><span class="line"></span><br><span class="line"><span class="keyword">class</span> <span class="title class_">BaseModel</span>:</span><br><span class="line">    <span class="keyword">def</span> <span class="title function_">__init__</span>(<span class="params">self, api_key: <span class="built_in">str</span> = <span class="string">&#x27;&#x27;</span></span>) -&gt; <span class="literal">None</span>:</span><br><span class="line">        self.api_key = api_key</span><br><span class="line"></span><br><span class="line">    <span class="keyword">def</span> <span class="title function_">chat</span>(<span class="params">self, prompt: <span class="built_in">str</span>, history: <span class="type">List</span>[<span class="type">Dict</span>[<span class="built_in">str</span>, <span class="built_in">str</span>]], system_prompt: <span class="built_in">str</span> = <span class="string">&quot;&quot;</span></span>) -&gt; <span class="type">Tuple</span>[<span class="built_in">str</span>, <span class="type">List</span>[<span class="type">Dict</span>[<span class="built_in">str</span>, <span class="built_in">str</span>]]]:</span><br><span class="line">        <span class="string">&quot;&quot;&quot;</span></span><br><span class="line"><span class="string">        基础聊天接口</span></span><br><span class="line"><span class="string">        </span></span><br><span class="line"><span class="string">        Args:</span></span><br><span class="line"><span class="string">            prompt: 用户输入</span></span><br><span class="line"><span class="string">            history: 对话历史</span></span><br><span class="line"><span class="string">            system_prompt: 系统提示</span></span><br><span class="line"><span class="string">            </span></span><br><span class="line"><span class="string">        Returns:</span></span><br><span class="line"><span class="string">            (模型响应, 更新后的对话历史)</span></span><br><span class="line"><span class="string">        &quot;&quot;&quot;</span></span><br><span class="line">        <span class="keyword">pass</span></span><br><span class="line"></span><br><span class="line">    </span><br><span class="line"><span class="keyword">class</span> <span class="title class_">Siliconflow</span>(<span class="title class_ inherited__">BaseModel</span>):</span><br><span class="line">    <span class="keyword">def</span> <span class="title function_">__init__</span>(<span class="params">self, api_key: <span class="built_in">str</span></span>):</span><br><span class="line">        self.api_key = api_key</span><br><span class="line">        self.client = OpenAI(api_key=self.api_key, base_url=<span class="string">&quot;https://api.siliconflow.cn/v1&quot;</span>)</span><br><span class="line"></span><br><span class="line">    <span class="keyword">def</span> <span class="title function_">chat</span>(<span class="params">self, prompt: <span class="built_in">str</span>, history: <span class="type">List</span>[<span class="type">Dict</span>[<span class="built_in">str</span>, <span class="built_in">str</span>]] = [], system_prompt: <span class="built_in">str</span> = <span class="string">&quot;&quot;</span></span>) -&gt; <span class="type">Tuple</span>[<span class="built_in">str</span>, <span class="type">List</span>[<span class="type">Dict</span>[<span class="built_in">str</span>, <span class="built_in">str</span>]]]:</span><br><span class="line">        <span class="string">&quot;&quot;&quot;</span></span><br><span class="line"><span class="string">        与 Siliconflow API 进行聊天</span></span><br><span class="line"><span class="string">        </span></span><br><span class="line"><span class="string">        Args:</span></span><br><span class="line"><span class="string">            prompt: 用户输入</span></span><br><span class="line"><span class="string">            history: 对话历史</span></span><br><span class="line"><span class="string">            system_prompt: 系统提示</span></span><br><span class="line"><span class="string">            </span></span><br><span class="line"><span class="string">        Returns:</span></span><br><span class="line"><span class="string">            (模型响应, 更新后的对话历史)</span></span><br><span class="line"><span class="string">        &quot;&quot;&quot;</span></span><br><span class="line">        <span class="comment"># 构建消息列表</span></span><br><span class="line">        messages = [</span><br><span class="line">            &#123;<span class="string">&quot;role&quot;</span>: <span class="string">&quot;system&quot;</span>, <span class="string">&quot;content&quot;</span>: system_prompt <span class="keyword">or</span> <span class="string">&quot;You are a helpful assistant.&quot;</span>&#125;</span><br><span class="line">        ]</span><br><span class="line">        </span><br><span class="line">        <span class="comment"># 添加历史消息</span></span><br><span class="line">        <span class="keyword">if</span> history:</span><br><span class="line">            messages.extend(history)</span><br><span class="line">        </span><br><span class="line">        <span class="comment"># 添加当前用户消息</span></span><br><span class="line">        messages.append(&#123;<span class="string">&quot;role&quot;</span>: <span class="string">&quot;user&quot;</span>, <span class="string">&quot;content&quot;</span>: prompt&#125;)</span><br><span class="line"></span><br><span class="line">        <span class="comment"># 调用 API</span></span><br><span class="line">        response = self.client.chat.completions.create(</span><br><span class="line">            model=<span class="string">&quot;Qwen/Qwen3-30B-A3B-Instruct-2507&quot;</span>,</span><br><span class="line">            messages=messages,</span><br><span class="line">            temperature=<span class="number">0.6</span>,</span><br><span class="line">            max_tokens=<span class="number">2000</span>,</span><br><span class="line">        )</span><br><span class="line"></span><br><span class="line">        model_response = response.choices[<span class="number">0</span>].message.content</span><br><span class="line">        </span><br><span class="line">        <span class="comment"># 更新对话历史</span></span><br><span class="line">        updated_history = messages.copy()</span><br><span class="line">        updated_history.append(&#123;<span class="string">&quot;role&quot;</span>: <span class="string">&quot;assistant&quot;</span>, <span class="string">&quot;content&quot;</span>: model_response&#125;)</span><br><span class="line"></span><br><span class="line">        <span class="keyword">return</span> model_response, updated_history</span><br><span class="line"></span><br><span class="line"><span class="keyword">if</span> __name__ == <span class="string">&quot;__main__&quot;</span>:</span><br><span class="line">    llm = Siliconflow(api_key=<span class="string">&quot;your api key&quot;</span>)</span><br><span class="line">    prompt = <span class="string">&quot;你好&quot;</span></span><br><span class="line">    response, history = llm.chat(prompt)</span><br><span class="line">    <span class="built_in">print</span>(<span class="string">&quot;Response:&quot;</span>, response)</span><br><span class="line">    <span class="built_in">print</span>(<span class="string">&quot;History:&quot;</span>, history)</span><br></pre></td></tr></table></figure>
+
+<h2 id="2-3-tool-py"><a href="#2-3-tool-py" class="headerlink" title="2.3 tool.py"></a>2.3 tool.py</h2><figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br><span class="line">36</span><br><span class="line">37</span><br><span class="line">38</span><br><span class="line">39</span><br><span class="line">40</span><br><span class="line">41</span><br><span class="line">42</span><br><span class="line">43</span><br><span class="line">44</span><br><span class="line">45</span><br><span class="line">46</span><br><span class="line">47</span><br><span class="line">48</span><br><span class="line">49</span><br><span class="line">50</span><br><span class="line">51</span><br><span class="line">52</span><br><span class="line">53</span><br><span class="line">54</span><br><span class="line">55</span><br><span class="line">56</span><br><span class="line">57</span><br><span class="line">58</span><br><span class="line">59</span><br><span class="line">60</span><br><span class="line">61</span><br><span class="line">62</span><br><span class="line">63</span><br><span class="line">64</span><br><span class="line">65</span><br><span class="line">66</span><br><span class="line">67</span><br><span class="line">68</span><br><span class="line">69</span><br><span class="line">70</span><br><span class="line">71</span><br><span class="line">72</span><br><span class="line">73</span><br><span class="line">74</span><br><span class="line">75</span><br><span class="line">76</span><br><span class="line">77</span><br><span class="line">78</span><br><span class="line">79</span><br><span class="line">80</span><br><span class="line">81</span><br><span class="line">82</span><br><span class="line">83</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">import</span> json</span><br><span class="line"><span class="keyword">import</span> requests</span><br><span class="line"><span class="keyword">from</span> typing <span class="keyword">import</span> <span class="type">Dict</span>, <span class="type">List</span>, <span class="type">Any</span></span><br><span class="line"></span><br><span class="line"><span class="keyword">class</span> <span class="title class_">ReactTools</span>:</span><br><span class="line">    <span class="string">&quot;&quot;&quot;</span></span><br><span class="line"><span class="string">    React Agent 工具类</span></span><br><span class="line"><span class="string">    </span></span><br><span class="line"><span class="string">    为 ReAct Agent 提供标准化的工具接口</span></span><br><span class="line"><span class="string">    &quot;&quot;&quot;</span></span><br><span class="line">    </span><br><span class="line">    <span class="keyword">def</span> <span class="title function_">__init__</span>(<span class="params">self</span>) -&gt; <span class="literal">None</span>:</span><br><span class="line">        self.toolConfig = self._build_tool_config()</span><br><span class="line">    </span><br><span class="line">    <span class="keyword">def</span> <span class="title function_">_build_tool_config</span>(<span class="params">self</span>) -&gt; <span class="type">List</span>[<span class="type">Dict</span>[<span class="built_in">str</span>, <span class="type">Any</span>]]:</span><br><span class="line">        <span class="string">&quot;&quot;&quot;构建工具配置信息&quot;&quot;&quot;</span></span><br><span class="line">        <span class="keyword">return</span> [</span><br><span class="line">            &#123;</span><br><span class="line">                <span class="string">&#x27;name_for_human&#x27;</span>: <span class="string">&#x27;谷歌搜索&#x27;</span>,</span><br><span class="line">                <span class="string">&#x27;name_for_model&#x27;</span>: <span class="string">&#x27;google_search&#x27;</span>,</span><br><span class="line">                <span class="string">&#x27;description_for_model&#x27;</span>: <span class="string">&#x27;谷歌搜索是一个通用搜索引擎，可用于访问互联网、查询百科知识、了解时事新闻等。&#x27;</span>,</span><br><span class="line">                <span class="string">&#x27;parameters&#x27;</span>: [</span><br><span class="line">                    &#123;</span><br><span class="line">                        <span class="string">&#x27;name&#x27;</span>: <span class="string">&#x27;search_query&#x27;</span>,</span><br><span class="line">                        <span class="string">&#x27;description&#x27;</span>: <span class="string">&#x27;搜索关键词或短语&#x27;</span>,</span><br><span class="line">                        <span class="string">&#x27;required&#x27;</span>: <span class="literal">True</span>,</span><br><span class="line">                        <span class="string">&#x27;schema&#x27;</span>: &#123;<span class="string">&#x27;type&#x27;</span>: <span class="string">&#x27;string&#x27;</span>&#125;,</span><br><span class="line">                    &#125;</span><br><span class="line">                ],</span><br><span class="line">            &#125;</span><br><span class="line">        ]</span><br><span class="line"></span><br><span class="line">    <span class="keyword">def</span> <span class="title function_">google_search</span>(<span class="params">self, search_query: <span class="built_in">str</span></span>) -&gt; <span class="built_in">str</span>:</span><br><span class="line">        <span class="string">&quot;&quot;&quot;执行谷歌搜索</span></span><br><span class="line"><span class="string"></span></span><br><span class="line"><span class="string">        可在 https://serper.dev/dashboard 申请 api key</span></span><br><span class="line"><span class="string"></span></span><br><span class="line"><span class="string">        Args:</span></span><br><span class="line"><span class="string">            search_query: 搜索关键词</span></span><br><span class="line"><span class="string">            </span></span><br><span class="line"><span class="string">        Returns:</span></span><br><span class="line"><span class="string">            格式化的搜索结果字符串</span></span><br><span class="line"><span class="string">        &quot;&quot;&quot;</span></span><br><span class="line">        url = <span class="string">&quot;https://google.serper.dev/search&quot;</span></span><br><span class="line"></span><br><span class="line">        payload = json.dumps(&#123;<span class="string">&quot;q&quot;</span>: search_query&#125;)</span><br><span class="line">        headers = &#123;</span><br><span class="line">            <span class="string">&#x27;X-API-KEY&#x27;</span>: <span class="string">&#x27;your serper api key&#x27;</span>,</span><br><span class="line">            <span class="string">&#x27;Content-Type&#x27;</span>: <span class="string">&#x27;application/json&#x27;</span></span><br><span class="line">        &#125;</span><br><span class="line"></span><br><span class="line">        <span class="keyword">try</span>:</span><br><span class="line">            response = requests.request(<span class="string">&quot;POST&quot;</span>, url, headers=headers, data=payload).json()</span><br><span class="line">            organic_results = response.get(<span class="string">&#x27;organic&#x27;</span>, [])</span><br><span class="line">            </span><br><span class="line">            <span class="comment"># 格式化搜索结果</span></span><br><span class="line">            formatted_results = []</span><br><span class="line">            <span class="keyword">for</span> idx, result <span class="keyword">in</span> <span class="built_in">enumerate</span>(organic_results[:<span class="number">5</span>], <span class="number">1</span>):</span><br><span class="line">                title = result.get(<span class="string">&#x27;title&#x27;</span>, <span class="string">&#x27;无标题&#x27;</span>)</span><br><span class="line">                snippet = result.get(<span class="string">&#x27;snippet&#x27;</span>, <span class="string">&#x27;无描述&#x27;</span>)</span><br><span class="line">                link = result.get(<span class="string">&#x27;link&#x27;</span>, <span class="string">&#x27;&#x27;</span>)</span><br><span class="line">                formatted_results.append(<span class="string">f&quot;<span class="subst">&#123;idx&#125;</span>. **<span class="subst">&#123;title&#125;</span>**\n   <span class="subst">&#123;snippet&#125;</span>\n   链接: <span class="subst">&#123;link&#125;</span>&quot;</span>)</span><br><span class="line">            </span><br><span class="line">            <span class="keyword">return</span> <span class="string">&quot;\n\n&quot;</span>.join(formatted_results) <span class="keyword">if</span> formatted_results <span class="keyword">else</span> <span class="string">&quot;未找到相关结果&quot;</span></span><br><span class="line">            </span><br><span class="line">        <span class="keyword">except</span> Exception <span class="keyword">as</span> e:</span><br><span class="line">            <span class="keyword">return</span> <span class="string">f&quot;搜索时出现错误: <span class="subst">&#123;<span class="built_in">str</span>(e)&#125;</span>&quot;</span></span><br><span class="line">    </span><br><span class="line">    <span class="keyword">def</span> <span class="title function_">get_available_tools</span>(<span class="params">self</span>) -&gt; <span class="type">List</span>[<span class="built_in">str</span>]:</span><br><span class="line">        <span class="string">&quot;&quot;&quot;获取可用工具名称列表&quot;&quot;&quot;</span></span><br><span class="line">        <span class="keyword">return</span> [tool[<span class="string">&#x27;name_for_model&#x27;</span>] <span class="keyword">for</span> tool <span class="keyword">in</span> self.toolConfig]</span><br><span class="line">    </span><br><span class="line">    <span class="keyword">def</span> <span class="title function_">get_tool_description</span>(<span class="params">self, tool_name: <span class="built_in">str</span></span>) -&gt; <span class="built_in">str</span>:</span><br><span class="line">        <span class="string">&quot;&quot;&quot;获取工具描述&quot;&quot;&quot;</span></span><br><span class="line">        <span class="keyword">for</span> tool <span class="keyword">in</span> self.toolConfig:</span><br><span class="line">            <span class="keyword">if</span> tool[<span class="string">&#x27;name_for_model&#x27;</span>] == tool_name:</span><br><span class="line">                <span class="keyword">return</span> tool[<span class="string">&#x27;description_for_model&#x27;</span>]</span><br><span class="line">        <span class="keyword">return</span> <span class="string">&quot;未知工具&quot;</span></span><br><span class="line"></span><br><span class="line"><span class="keyword">if</span> __name__ == <span class="string">&quot;__main__&quot;</span>:</span><br><span class="line">    tools = ReactTools()</span><br><span class="line">    result = tools.google_search(<span class="string">&quot;美国最近一次阅兵原因 2025&quot;</span>)</span><br><span class="line">    <span class="built_in">print</span>(result)</span><br></pre></td></tr></table></figure>
+
+<h2 id="2-4-agent-py"><a href="#2-4-agent-py" class="headerlink" title="2.4 agent.py"></a>2.4 agent.py</h2><figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br><span class="line">36</span><br><span class="line">37</span><br><span class="line">38</span><br><span class="line">39</span><br><span class="line">40</span><br><span class="line">41</span><br><span class="line">42</span><br><span class="line">43</span><br><span class="line">44</span><br><span class="line">45</span><br><span class="line">46</span><br><span class="line">47</span><br><span class="line">48</span><br><span class="line">49</span><br><span class="line">50</span><br><span class="line">51</span><br><span class="line">52</span><br><span class="line">53</span><br><span class="line">54</span><br><span class="line">55</span><br><span class="line">56</span><br><span class="line">57</span><br><span class="line">58</span><br><span class="line">59</span><br><span class="line">60</span><br><span class="line">61</span><br><span class="line">62</span><br><span class="line">63</span><br><span class="line">64</span><br><span class="line">65</span><br><span class="line">66</span><br><span class="line">67</span><br><span class="line">68</span><br><span class="line">69</span><br><span class="line">70</span><br><span class="line">71</span><br><span class="line">72</span><br><span class="line">73</span><br><span class="line">74</span><br><span class="line">75</span><br><span class="line">76</span><br><span class="line">77</span><br><span class="line">78</span><br><span class="line">79</span><br><span class="line">80</span><br><span class="line">81</span><br><span class="line">82</span><br><span class="line">83</span><br><span class="line">84</span><br><span class="line">85</span><br><span class="line">86</span><br><span class="line">87</span><br><span class="line">88</span><br><span class="line">89</span><br><span class="line">90</span><br><span class="line">91</span><br><span class="line">92</span><br><span class="line">93</span><br><span class="line">94</span><br><span class="line">95</span><br><span class="line">96</span><br><span class="line">97</span><br><span class="line">98</span><br><span class="line">99</span><br><span class="line">100</span><br><span class="line">101</span><br><span class="line">102</span><br><span class="line">103</span><br><span class="line">104</span><br><span class="line">105</span><br><span class="line">106</span><br><span class="line">107</span><br><span class="line">108</span><br><span class="line">109</span><br><span class="line">110</span><br><span class="line">111</span><br><span class="line">112</span><br><span class="line">113</span><br><span class="line">114</span><br><span class="line">115</span><br><span class="line">116</span><br><span class="line">117</span><br><span class="line">118</span><br><span class="line">119</span><br><span class="line">120</span><br><span class="line">121</span><br><span class="line">122</span><br><span class="line">123</span><br><span class="line">124</span><br><span class="line">125</span><br><span class="line">126</span><br><span class="line">127</span><br><span class="line">128</span><br><span class="line">129</span><br><span class="line">130</span><br><span class="line">131</span><br><span class="line">132</span><br><span class="line">133</span><br><span class="line">134</span><br><span class="line">135</span><br><span class="line">136</span><br><span class="line">137</span><br><span class="line">138</span><br><span class="line">139</span><br><span class="line">140</span><br><span class="line">141</span><br><span class="line">142</span><br><span class="line">143</span><br><span class="line">144</span><br><span class="line">145</span><br><span class="line">146</span><br><span class="line">147</span><br><span class="line">148</span><br><span class="line">149</span><br><span class="line">150</span><br><span class="line">151</span><br><span class="line">152</span><br><span class="line">153</span><br><span class="line">154</span><br><span class="line">155</span><br><span class="line">156</span><br><span class="line">157</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">import</span> json5</span><br><span class="line"><span class="keyword">import</span> re</span><br><span class="line"><span class="keyword">import</span> time</span><br><span class="line"></span><br><span class="line"><span class="keyword">from</span> llm <span class="keyword">import</span> Siliconflow</span><br><span class="line"><span class="keyword">from</span> tool <span class="keyword">import</span> Tools</span><br><span class="line"></span><br><span class="line"></span><br><span class="line"><span class="keyword">class</span> <span class="title class_">ReactAgent</span>:</span><br><span class="line">    <span class="keyword">def</span> <span class="title function_">__init__</span>(<span class="params">self, api_key: <span class="built_in">str</span> = <span class="string">&#x27;&#x27;</span></span>) -&gt; <span class="literal">None</span>:</span><br><span class="line">        self.api_key = api_key</span><br><span class="line">        self.tools = Tools()</span><br><span class="line">        self.model = Siliconflow(api_key=self.api_key)</span><br><span class="line">        self.system_prompt = self._build_system_prompt()</span><br><span class="line">        </span><br><span class="line">    <span class="keyword">def</span> <span class="title function_">_build_system_prompt</span>(<span class="params">self</span>) -&gt; <span class="built_in">str</span>:</span><br><span class="line">        <span class="string">&quot;&quot;&quot;构建系统提示，使用 ReAct 模式&quot;&quot;&quot;</span></span><br><span class="line">        tool_descriptions = []</span><br><span class="line">        <span class="keyword">for</span> tool <span class="keyword">in</span> self.tools.toolConfig:</span><br><span class="line">            tool_descriptions.append(</span><br><span class="line">                <span class="string">f&quot;<span class="subst">&#123;tool[<span class="string">&#x27;name_for_model&#x27;</span>]&#125;</span>: <span class="subst">&#123;tool[<span class="string">&#x27;description_for_model&#x27;</span>]&#125;</span>&quot;</span></span><br><span class="line">                <span class="string">f&quot; 参数: <span class="subst">&#123;json5.dumps(tool[<span class="string">&#x27;parameters&#x27;</span>], ensure_ascii=<span class="literal">False</span>)&#125;</span>&quot;</span></span><br><span class="line">            )</span><br><span class="line">        </span><br><span class="line">        tool_names = [tool[<span class="string">&#x27;name_for_model&#x27;</span>] <span class="keyword">for</span> tool <span class="keyword">in</span> self.tools.toolConfig]</span><br><span class="line">        </span><br><span class="line">        prompt = <span class="string">f&quot;&quot;&quot;现在时间是 <span class="subst">&#123;time.strftime(<span class="string">&#x27;%Y-%m-%d %H:%M:%S&#x27;</span>, time.localtime())&#125;</span>。你是一位智能助手，可以使用以下工具来回答问题：</span></span><br><span class="line"><span class="string"></span></span><br><span class="line"><span class="string"><span class="subst">&#123;<span class="built_in">chr</span>(<span class="number">10</span>).join(tool_descriptions)&#125;</span></span></span><br><span class="line"><span class="string"></span></span><br><span class="line"><span class="string">请遵循以下 ReAct 模式：</span></span><br><span class="line"><span class="string"></span></span><br><span class="line"><span class="string"></span></span><br><span class="line"><span class="string">思考：分析问题和需要使用的工具</span></span><br><span class="line"><span class="string">行动：选择工具 [<span class="subst">&#123;<span class="string">&#x27;, &#x27;</span>.join(tool_names)&#125;</span>] 中的一个</span></span><br><span class="line"><span class="string">行动输入：提供工具的参数</span></span><br><span class="line"><span class="string">观察：工具返回的结果</span></span><br><span class="line"><span class="string"></span></span><br><span class="line"><span class="string">你可以重复以上循环，直到获得足够的信息来回答问题。</span></span><br><span class="line"><span class="string"></span></span><br><span class="line"><span class="string">最终答案：基于所有信息给出最终答案</span></span><br><span class="line"><span class="string"></span></span><br><span class="line"><span class="string">开始！&quot;&quot;&quot;</span></span><br><span class="line">        <span class="keyword">return</span> prompt</span><br><span class="line">    </span><br><span class="line">    <span class="keyword">def</span> <span class="title function_">_parse_action</span>(<span class="params">self, text: <span class="built_in">str</span>, verbose: <span class="built_in">bool</span> = <span class="literal">False</span></span>) -&gt; <span class="built_in">tuple</span>[<span class="built_in">str</span>, <span class="built_in">dict</span>]:</span><br><span class="line">        <span class="string">&quot;&quot;&quot;从文本中解析行动和行动输入&quot;&quot;&quot;</span></span><br><span class="line">        <span class="comment"># 更灵活的正则表达式模式</span></span><br><span class="line">        action_pattern = <span class="string">r&quot;行动[:：]\s*(\w+)&quot;</span></span><br><span class="line">        action_input_pattern = <span class="string">r&quot;行动输入[:：]\s*(&#123;.*?&#125;|\&#123;.*?\&#125;|[^\n]*)&quot;</span></span><br><span class="line">        </span><br><span class="line">        action_match = re.search(action_pattern, text, re.IGNORECASE)</span><br><span class="line">        action_input_match = re.search(action_input_pattern, text, re.DOTALL)</span><br><span class="line">        </span><br><span class="line">        action = action_match.group(<span class="number">1</span>).strip() <span class="keyword">if</span> action_match <span class="keyword">else</span> <span class="string">&quot;&quot;</span></span><br><span class="line">        action_input_str = action_input_match.group(<span class="number">1</span>).strip() <span class="keyword">if</span> action_input_match <span class="keyword">else</span> <span class="string">&quot;&quot;</span></span><br><span class="line">        </span><br><span class="line">        <span class="comment"># 清理和解析JSON</span></span><br><span class="line">        action_input_dict = &#123;&#125;</span><br><span class="line">        <span class="keyword">if</span> action_input_str:</span><br><span class="line">            <span class="keyword">try</span>:</span><br><span class="line">                <span class="comment"># 尝试解析为JSON对象</span></span><br><span class="line">                action_input_str = action_input_str.strip()</span><br><span class="line">                <span class="keyword">if</span> action_input_str.startswith(<span class="string">&#x27;&#123;&#x27;</span>) <span class="keyword">and</span> action_input_str.endswith(<span class="string">&#x27;&#125;&#x27;</span>):</span><br><span class="line">                    action_input_dict = json5.loads(action_input_str)</span><br><span class="line">                <span class="keyword">else</span>:</span><br><span class="line">                    <span class="comment"># 如果不是JSON格式，尝试解析为简单字符串参数</span></span><br><span class="line">                    action_input_dict = &#123;<span class="string">&quot;search_query&quot;</span>: action_input_str.strip(<span class="string">&#x27;&quot;\&#x27;&#x27;</span>)&#125;</span><br><span class="line">            <span class="keyword">except</span> Exception <span class="keyword">as</span> e:</span><br><span class="line">                <span class="keyword">if</span> verbose:</span><br><span class="line">                    <span class="built_in">print</span>(<span class="string">f&quot;[ReAct Agent] 解析参数失败，使用字符串作为搜索查询: <span class="subst">&#123;e&#125;</span>&quot;</span>)</span><br><span class="line">                action_input_dict = &#123;<span class="string">&quot;search_query&quot;</span>: action_input_str.strip(<span class="string">&#x27;&quot;\&#x27;&#x27;</span>)&#125;</span><br><span class="line">        </span><br><span class="line">        <span class="keyword">return</span> action, action_input_dict</span><br><span class="line">    </span><br><span class="line">    <span class="keyword">def</span> <span class="title function_">_execute_action</span>(<span class="params">self, action: <span class="built_in">str</span>, action_input: <span class="built_in">dict</span></span>) -&gt; <span class="built_in">str</span>:</span><br><span class="line">        <span class="string">&quot;&quot;&quot;执行指定的行动&quot;&quot;&quot;</span></span><br><span class="line">        <span class="keyword">if</span> action == <span class="string">&quot;google_search&quot;</span>:</span><br><span class="line">            search_query = action_input.get(<span class="string">&quot;search_query&quot;</span>, <span class="string">&quot;&quot;</span>)</span><br><span class="line">            <span class="keyword">if</span> search_query:</span><br><span class="line">                results = self.tools.google_search(search_query)</span><br><span class="line">                <span class="keyword">return</span> <span class="string">f&quot;观察：搜索完成，结果如下：\n<span class="subst">&#123;results&#125;</span>&quot;</span></span><br><span class="line">            <span class="keyword">else</span>:</span><br><span class="line">                <span class="keyword">return</span> <span class="string">&quot;观察：缺少搜索查询参数&quot;</span></span><br><span class="line">        </span><br><span class="line">        <span class="keyword">return</span> <span class="string">f&quot;观察：未知行动 &#x27;<span class="subst">&#123;action&#125;</span>&#x27;&quot;</span></span><br><span class="line">    </span><br><span class="line">    <span class="keyword">def</span> <span class="title function_">_format_response</span>(<span class="params">self, response_text: <span class="built_in">str</span></span>) -&gt; <span class="built_in">str</span>:</span><br><span class="line">        <span class="string">&quot;&quot;&quot;格式化最终响应&quot;&quot;&quot;</span></span><br><span class="line">        <span class="keyword">if</span> <span class="string">&quot;最终答案：&quot;</span> <span class="keyword">in</span> response_text:</span><br><span class="line">            <span class="keyword">return</span> response_text.split(<span class="string">&quot;最终答案：&quot;</span>)[-<span class="number">1</span>].strip()</span><br><span class="line">        <span class="keyword">return</span> response_text</span><br><span class="line">    </span><br><span class="line">    <span class="keyword">def</span> <span class="title function_">run</span>(<span class="params">self, query: <span class="built_in">str</span>, max_iterations: <span class="built_in">int</span> = <span class="number">3</span>, verbose: <span class="built_in">bool</span> = <span class="literal">True</span></span>) -&gt; <span class="built_in">str</span>:</span><br><span class="line">        <span class="string">&quot;&quot;&quot;运行 ReAct Agent</span></span><br><span class="line"><span class="string">        </span></span><br><span class="line"><span class="string">        Args:</span></span><br><span class="line"><span class="string">            query: 用户查询</span></span><br><span class="line"><span class="string">            max_iterations: 最大迭代次数</span></span><br><span class="line"><span class="string">            verbose: 是否显示中间执行过程</span></span><br><span class="line"><span class="string">        &quot;&quot;&quot;</span></span><br><span class="line">        conversation_history = []</span><br><span class="line">        current_text = <span class="string">f&quot;问题：<span class="subst">&#123;query&#125;</span>&quot;</span></span><br><span class="line">        </span><br><span class="line">        <span class="comment"># 绿色ANSI颜色代码</span></span><br><span class="line">        GREEN = <span class="string">&#x27;\033[92m&#x27;</span></span><br><span class="line">        RESET = <span class="string">&#x27;\033[0m&#x27;</span></span><br><span class="line">        </span><br><span class="line">        <span class="keyword">if</span> verbose:</span><br><span class="line">            <span class="built_in">print</span>(<span class="string">f&quot;<span class="subst">&#123;GREEN&#125;</span>[ReAct Agent] 开始处理问题: <span class="subst">&#123;query&#125;</span><span class="subst">&#123;RESET&#125;</span>&quot;</span>)</span><br><span class="line">        </span><br><span class="line">        <span class="keyword">for</span> iteration <span class="keyword">in</span> <span class="built_in">range</span>(max_iterations):</span><br><span class="line">            <span class="keyword">if</span> verbose:</span><br><span class="line">                <span class="built_in">print</span>(<span class="string">f&quot;<span class="subst">&#123;GREEN&#125;</span>[ReAct Agent] 第 <span class="subst">&#123;iteration + <span class="number">1</span>&#125;</span> 次思考...<span class="subst">&#123;RESET&#125;</span>&quot;</span>)</span><br><span class="line">            </span><br><span class="line">            <span class="comment"># 获取模型响应</span></span><br><span class="line">            response, history = self.model.chat(</span><br><span class="line">                current_text, </span><br><span class="line">                conversation_history, </span><br><span class="line">                self.system_prompt</span><br><span class="line">            )</span><br><span class="line">            </span><br><span class="line">            <span class="keyword">if</span> verbose:</span><br><span class="line">                <span class="built_in">print</span>(<span class="string">f&quot;<span class="subst">&#123;GREEN&#125;</span>[ReAct Agent] 模型响应:\n<span class="subst">&#123;response&#125;</span><span class="subst">&#123;RESET&#125;</span>&quot;</span>)</span><br><span class="line">            </span><br><span class="line">            <span class="comment"># 解析行动</span></span><br><span class="line">            action, action_input = self._parse_action(response, verbose=verbose)</span><br><span class="line">            </span><br><span class="line">            <span class="keyword">if</span> <span class="keyword">not</span> action <span class="keyword">or</span> action == <span class="string">&quot;最终答案&quot;</span>:</span><br><span class="line">                final_answer = self._format_response(response)</span><br><span class="line">                <span class="keyword">if</span> verbose:</span><br><span class="line">                    <span class="built_in">print</span>(<span class="string">f&quot;<span class="subst">&#123;GREEN&#125;</span>[ReAct Agent] 无需进一步行动，返回最终答案<span class="subst">&#123;RESET&#125;</span>&quot;</span>)</span><br><span class="line">                <span class="keyword">return</span> final_answer</span><br><span class="line">            </span><br><span class="line">            <span class="keyword">if</span> verbose:</span><br><span class="line">                <span class="built_in">print</span>(<span class="string">f&quot;<span class="subst">&#123;GREEN&#125;</span>[ReAct Agent] 执行行动: <span class="subst">&#123;action&#125;</span> | 参数: <span class="subst">&#123;action_input&#125;</span><span class="subst">&#123;RESET&#125;</span>&quot;</span>)</span><br><span class="line">            </span><br><span class="line">            <span class="comment"># 执行行动</span></span><br><span class="line">            observation = self._execute_action(action, action_input)</span><br><span class="line">            </span><br><span class="line">            <span class="keyword">if</span> verbose:</span><br><span class="line">                <span class="built_in">print</span>(<span class="string">f&quot;<span class="subst">&#123;GREEN&#125;</span>[ReAct Agent] 观察结果:\n<span class="subst">&#123;observation&#125;</span><span class="subst">&#123;RESET&#125;</span>&quot;</span>)</span><br><span class="line">            </span><br><span class="line">            <span class="comment"># 更新当前文本以继续对话</span></span><br><span class="line">            current_text = <span class="string">f&quot;<span class="subst">&#123;response&#125;</span>\n观察结果:<span class="subst">&#123;observation&#125;</span>\n&quot;</span></span><br><span class="line">            conversation_history = history</span><br><span class="line">        </span><br><span class="line">        <span class="comment"># 达到最大迭代次数，返回当前响应</span></span><br><span class="line">        <span class="keyword">if</span> verbose:</span><br><span class="line">            <span class="built_in">print</span>(<span class="string">f&quot;<span class="subst">&#123;GREEN&#125;</span>[ReAct Agent] 达到最大迭代次数，返回当前响应<span class="subst">&#123;RESET&#125;</span>&quot;</span>)</span><br><span class="line">        <span class="keyword">return</span> self._format_response(response)</span><br><span class="line"></span><br><span class="line"><span class="keyword">if</span> __name__ == <span class="string">&#x27;__main__&#x27;</span>:</span><br><span class="line">    agent = ReactAgent(api_key=<span class="string">&quot;your api key&quot;</span>)</span><br><span class="line"></span><br><span class="line">    response = agent.run(<span class="string">&quot;美国最近一次阅兵的原因有哪些？&quot;</span>, max_iterations=<span class="number">3</span>, verbose=<span class="literal">True</span>)</span><br><span class="line">    <span class="built_in">print</span>(<span class="string">&quot;最终答案：&quot;</span>, response)</span><br></pre></td></tr></table></figure>
+
+<h1 id="3-代码说明"><a href="#3-代码说明" class="headerlink" title="3. 代码说明"></a>3. 代码说明</h1><h2 id="3-1-llm-py：模型封装"><a href="#3-1-llm-py：模型封装" class="headerlink" title="3.1 llm.py：模型封装"></a>3.1 llm.py：模型封装</h2><ul>
+<li><code>BaseModel</code> 定义了统一的聊天接口：<code>chat(prompt, history, system_prompt)</code>，返回”模型响应”和”更新后的对话历史”。</li>
+<li><code>Siliconflow</code> 用 OpenAI 官方 SDK 接到 SiliconFlow 的兼容接口（<code>base_url=&quot;https://api.siliconflow.cn/v1&quot;</code>），模型是 <code>Qwen/Qwen3-30B-A3B-Instruct-2507</code>，<code>temperature=0.6</code>，<code>max_tokens=2000</code>。</li>
+<li>每次调用把 system prompt、历史消息、当前用户消息拼成 <code>messages</code> 发出去，拿到回复后再把这条回复追加进历史。</li>
+</ul>
+<h2 id="3-2-tool-py：工具"><a href="#3-2-tool-py：工具" class="headerlink" title="3.2 tool.py：工具"></a>3.2 tool.py：工具</h2><ul>
+<li><code>toolConfig</code> 用”模型看得懂”的方式描述工具：<code>name_for_model</code>、<code>description_for_model</code>、<code>parameters</code>。这段配置会被拼进系统提示，模型据此决定用哪个工具、传什么参数。</li>
+<li><code>google_search</code> 调用 serper.dev 的搜索接口，取前 5 条自然结果，拼成”标题 + 摘要 + 链接”的文本返回；出错时返回错误信息而不是抛异常。</li>
+</ul>
+<h2 id="3-3-agent-py：ReAct-主循环"><a href="#3-3-agent-py：ReAct-主循环" class="headerlink" title="3.3 agent.py：ReAct 主循环"></a>3.3 agent.py：ReAct 主循环</h2><ul>
+<li><code>_build_system_prompt()</code>：把工具描述和当前时间拼成系统提示，要求模型按”思考 → 行动 → 行动输入 → 观察 → 最终答案”的格式输出。</li>
+<li><code>_parse_action()</code>：用正则从模型回复里取出”行动”和”行动输入”。参数优先按 JSON 解析（用 json5，容忍单引号和无引号的键），解析失败就退化成搜索关键词字符串。</li>
+<li><code>_execute_action()</code>：目前只实现了 <code>google_search</code>，结果包装成”观察：…”返回给模型。</li>
+<li><code>run()</code>：主循环，最多 <code>max_iterations</code>（默认 3）轮。每轮把上一轮的回复和观察结果作为新的输入继续问模型，直到模型不再给出行动，就返回”最终答案：”之后的内容。</li>
+</ul>
+
+    </div>
+
+    
+    
+    
+
+    <footer class="post-footer">
+          
+
+<div class="post-copyright">
+<ul>
+  <li class="post-copyright-author">
+      <strong>本文作者： </strong>Fei
+  </li>
+  <li class="post-copyright-link">
+      <strong>本文链接：</strong>
+      <a href="https://fei-cn-xie.github.io/2025/10/28/2025-10-28-Tue-T-ReActAgent%E5%AE%9E%E6%88%98/" title="ReAct Agent 实战：手写一个会搜索的智能体">https://fei-cn-xie.github.io/2025/10/28/2025-10-28-Tue-T-ReActAgent实战/</a>
+  </li>
+  <li class="post-copyright-license">
+      <strong>版权声明： </strong>本博客所有文章除特别声明外，均采用 <a href="https://creativecommons.org/licenses/by-nc-nd/4.0/deed.zh" rel="noopener" target="_blank"><i class="fab fa-fw fa-creative-commons"></i>BY-NC-ND</a> 许可协议。转载请注明出处！
+  </li>
+</ul>
+</div>
+
+          <div class="post-tags">
+              <a href="/tags/Tech/" rel="tag"># Tech</a>
+              <a href="/tags/Agent/" rel="tag"># Agent</a>
+              <a href="/tags/agent/" rel="tag"># agent</a>
+              <a href="/tags/ReAct/" rel="tag"># ReAct</a>
+              <a href="/tags/LLM/" rel="tag"># LLM</a>
+              <a href="/tags/%E5%A4%A7%E6%A8%A1%E5%9E%8B/" rel="tag"># 大模型</a>
+              <a href="/tags/%E6%99%BA%E8%83%BD%E4%BD%93/" rel="tag"># 智能体</a>
+              <a href="/tags/Python/" rel="tag"># Python</a>
+          </div>
+
+        
+
+          <div class="post-nav">
+            <div class="post-nav-item">
+                <a href="/2025/09/10/2025-09-10-Wed-T-Kubernetes/" rel="prev" title="2025-09-10-Wed-T-Kubernetes学习笔记">
+                  <i class="fa fa-angle-left"></i> 2025-09-10-Wed-T-Kubernetes学习笔记
+                </a>
+            </div>
+            <div class="post-nav-item">
+                <a href="/2025/11/24/2025-11-24-Mon-T-%E5%8D%9A%E5%AE%A2%E6%96%87%E7%AB%A0%E5%90%8C%E6%AD%A5%E8%84%9A%E6%9C%AC/" rel="next" title="2025-11-24-Mon-T-博客文章同步脚本">
+                  2025-11-24-Mon-T-博客文章同步脚本 <i class="fa fa-angle-right"></i>
+                </a>
+            </div>
+          </div>
+    </footer>
+  </article>
+</div>
+
+
+
+
+
+
+    <div class="comments utterances-container"></div>
+</div>
+  </main>
+
+  <footer class="footer">
+    <div class="footer-inner">
+
+  <div class="copyright">
+    &copy; 2020 – 
+    <span itemprop="copyrightYear">2025</span>
+    <span class="with-love">
+      <i class="fa fa-heart"></i>
+    </span>
+    <span class="author" itemprop="copyrightHolder">Fei</span>
+  </div>
+<div class="busuanzi-count">
+    <span class="post-meta-item" id="busuanzi_container_site_uv">
+      <span class="post-meta-item-icon">
+        <i class="fa fa-user"></i>
+      </span>
+      <span class="site-uv" title="总访客量">
+        <span id="busuanzi_value_site_uv"></span>
+      </span>
+    </span>
+    <span class="post-meta-item" id="busuanzi_container_site_pv">
+      <span class="post-meta-item-icon">
+        <i class="fa fa-eye"></i>
+      </span>
+      <span class="site-pv" title="总访问量">
+        <span id="busuanzi_value_site_pv"></span>
+      </span>
+    </span>
+</div>
+  <div class="powered-by">由 <a href="https://hexo.io/" rel="noopener" target="_blank">Hexo</a> & <a href="https://theme-next.js.org/" rel="noopener" target="_blank">NexT.Gemini</a> 强力驱动
+  </div>
+
+    </div>
+  </footer>
+
+  
+  <div class="toggle sidebar-toggle" role="button">
+    <span class="toggle-line"></span>
+    <span class="toggle-line"></span>
+    <span class="toggle-line"></span>
+  </div>
+  <div class="sidebar-dimmer"></div>
+  <div class="reading-progress-bar"></div>
+
+  <a href="https://github.com/fei-cn-xie" class="github-corner" title="在 GitHub 上关注我" aria-label="在 GitHub 上关注我" rel="noopener" target="_blank"><svg width="80" height="80" viewBox="0 0 250 250" aria-hidden="true"><path d="M0,0 L115,115 L130,115 L142,142 L250,250 L250,0 Z"></path><path d="M128.3,109.0 C113.8,99.7 119.0,89.6 119.0,89.6 C122.0,82.7 120.5,78.6 120.5,78.6 C119.2,72.0 123.4,76.3 123.4,76.3 C127.3,80.9 125.5,87.3 125.5,87.3 C122.9,97.6 130.6,101.9 134.4,103.2" fill="currentColor" style="transform-origin: 130px 106px;" class="octo-arm"></path><path d="M115.0,115.0 C114.9,115.1 118.7,116.5 119.8,115.4 L133.7,101.6 C136.9,99.2 139.9,98.4 142.2,98.6 C133.8,88.0 127.5,74.4 143.8,58.0 C148.5,53.4 154.0,51.2 159.7,51.0 C160.3,49.4 163.2,43.6 171.4,40.1 C171.4,40.1 176.1,42.5 178.8,56.2 C183.1,58.6 187.2,61.8 190.9,65.4 C194.5,69.0 197.7,73.2 200.1,77.6 C213.8,80.2 216.3,84.9 216.3,84.9 C212.7,93.1 206.9,96.0 205.4,96.6 C205.1,102.4 203.0,107.8 198.3,112.5 C181.9,128.9 168.3,122.5 157.7,114.1 C157.9,116.9 156.7,120.9 152.7,124.9 L141.0,136.5 C139.8,137.7 141.6,141.9 141.8,141.8 Z" fill="currentColor" class="octo-body"></path></svg></a>
+
+<noscript>
+  <div class="noscript-warning">Theme NexT works best with JavaScript enabled</div>
+</noscript>
+<script class="next-config" data-name="utterances" type="application/json">{"enable":true,"repo":"fei-cn-xie/fei-cn-xie.github.io","issue_term":"pathname","theme":"github-dark","label":"utterances","theme_dark":"github-dark"}</script>
+<script src="/js/third-party/comments/utterances.js" defer></script>
+
+</body>
+</html>

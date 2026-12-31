@@ -1,0 +1,772 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+<meta name="viewport" content="width=device-width">
+<meta name="theme-color" content="#20233E" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#20233E" media="(prefers-color-scheme: dark)"><meta name="generator" content="Hexo 8.1.1">
+
+  <link rel="apple-touch-icon" sizes="180x180" href="/img/F.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="/img/F.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/img/F.png">
+  <link rel="mask-icon" href="/img/F.png" color="#20233E">
+
+<link rel="stylesheet" href="/css/main.css">
+
+<link rel="stylesheet" href="https://fonts.loli.net/css2?family=Noto+Serif+SC:ital,wght@0,300;0,400;0,700;1,300;1,400;1,700&display=swap&subset=latin,latin-ext">
+
+<link rel="stylesheet" href="/lib/font-awesome/7.0.0/css/all.min.css" integrity="sha256-VHqXKFhhMxcpubYf9xiWdCiojEbY9NexQ4jh8AxbvcM=" crossorigin="anonymous">
+  <link rel="stylesheet" href="/lib/animate.css/3.1.1/animate.min.css" integrity="sha256-PR7ttpcvz8qrF57fur/yAx1qXMFJeJFiA6pSzWi0OIE=" crossorigin="anonymous">
+
+<script class="next-config" data-name="main" type="application/json">{"hostname":"fei-cn-xie.github.io","root":"/","images":"/images","scheme":"Gemini","darkmode":true,"version":"8.26.0","exturl":false,"sidebar":{"position":"left","width_expanded":320,"width_dual_column":240,"display":"always","padding":18,"offset":12},"hljswrap":true,"codeblock":{"theme":{"light":"default","dark":"stackoverflow-dark"},"prism":{"light":"prism","dark":"prism-dark"},"copy_button":{"enable":true,"style":"flat"},"fold":{"enable":false,"height":500},"language":false},"bookmark":{"enable":false,"color":"#7010be","save":"manual"},"mediumzoom":false,"lazyload":false,"pangu":false,"comments":{"style":"tabs","active":"utterances","storage":true,"lazyload":false,"nav":null,"activeClass":"utterances"},"stickytabs":false,"motion":{"enable":true,"async":false,"duration":200,"transition":{"menu_item":"fadeInDown","post_block":"fadeIn","post_header":"fadeInDown","post_body":"fadeInDown","coll_header":"fadeInLeft","sidebar":"fadeInUp"}},"i18n":{"placeholder":"搜索...","empty":"没有找到任何搜索结果：${query}","hits_time":"找到 ${hits} 个搜索结果（用时 ${time} 毫秒）","hits":"找到 ${hits} 个搜索结果"},"path":"/search.xml","localsearch":{"enable":true,"top_n_per_article":1,"unescape":false,"preload":false,"trigger":"auto"}}</script><script src="/js/config.js" defer></script>
+
+    <meta name="description" content="[TOC] 1. 设计模式相关内容介绍1.1 设计模式概述设计模式分类：  创建者模式： 将对象的创建与使用分离（解耦）  单例 原型 工厂方法 抽象工厂 建造者   结构型模式： 如何将类或对象按照某种布局组成更大的结构  代理 适配器 桥接 装饰 外观 享元 组合   行为型模式： 描述类或对象之间如何相互协作，以及如何分配职责  模板方法 策略 命令 职责链 状态 观察者 中介者 迭代器 访">
+<meta property="og:type" content="blog">
+<meta property="og:title" content="2025-05-29-Thu-T-设计模式">
+<meta property="og:url" content="https://fei-cn-xie.github.io/2025/05/29/2025-05-29-Thu-T-%E8%AE%BE%E8%AE%A1%E6%A8%A1%E5%BC%8F/index.html">
+<meta property="og:site_name" content="Fei">
+<meta property="og:description" content="[TOC] 1. 设计模式相关内容介绍1.1 设计模式概述设计模式分类：  创建者模式： 将对象的创建与使用分离（解耦）  单例 原型 工厂方法 抽象工厂 建造者   结构型模式： 如何将类或对象按照某种布局组成更大的结构  代理 适配器 桥接 装饰 外观 享元 组合   行为型模式： 描述类或对象之间如何相互协作，以及如何分配职责  模板方法 策略 命令 职责链 状态 观察者 中介者 迭代器 访">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:image" content="https://raw.githubusercontent.com/fei-cn-xie/blogimage/main/image-20250603111206818.png">
+<meta property="og:image" content="https://raw.githubusercontent.com/fei-cn-xie/blogimage/main/image-20250603111742640.png">
+<meta property="og:image" content="https://raw.githubusercontent.com/fei-cn-xie/blogimage/main/image-20250603111801678.png">
+<meta property="og:image" content="https://raw.githubusercontent.com/fei-cn-xie/blogimage/main/image-20250603112141745.png">
+<meta property="og:image" content="https://raw.githubusercontent.com/fei-cn-xie/blogimage/main/image-20250603112248713.png">
+<meta property="og:image" content="https://raw.githubusercontent.com/fei-cn-xie/blogimage/main/image-20250603112403804.png">
+<meta property="og:image" content="https://raw.githubusercontent.com/fei-cn-xie/blogimage/main/image-20250603112526877.png">
+<meta property="og:image" content="https://raw.githubusercontent.com/fei-cn-xie/blogimage/main/image-20250603112723876.png">
+<meta property="og:image" content="https://raw.githubusercontent.com/fei-cn-xie/blogimage/main/image-20250603112848651.png">
+<meta property="og:image" content="https://raw.githubusercontent.com/fei-cn-xie/blogimage/main/image-20250603114932861.png">
+<meta property="og:image" content="https://raw.githubusercontent.com/fei-cn-xie/blogimage/main/image-20250603115204678.png">
+<meta property="og:image" content="https://raw.githubusercontent.com/fei-cn-xie/blogimage/main/image-20250603115517604.png">
+<meta property="og:image" content="https://raw.githubusercontent.com/fei-cn-xie/blogimage/main/image-20250603115719580.png">
+<meta property="og:image" content="https://raw.githubusercontent.com/fei-cn-xie/blogimage/main/image-20250603115937186.png">
+<meta property="og:image" content="https://raw.githubusercontent.com/fei-cn-xie/blogimage/main/image-20250603120249749.png">
+<meta property="og:image" content="https://raw.githubusercontent.com/fei-cn-xie/blogimage/main/image-20250603120429535.png">
+<meta property="og:image" content="https://raw.githubusercontent.com/fei-cn-xie/blogimage/main/image-20250603120641268.png">
+<meta property="og:image" content="https://raw.githubusercontent.com/fei-cn-xie/blogimage/main/image-20250603120809347.png">
+<meta property="og:image" content="https://raw.githubusercontent.com/fei-cn-xie/blogimage/main/image-20250603120917627.png">
+<meta property="og:image" content="https://raw.githubusercontent.com/fei-cn-xie/blogimage/main/image-20250604132235386.png">
+<meta property="og:image" content="https://raw.githubusercontent.com/fei-cn-xie/blogimage/main/image-20250604114538519.png">
+<meta property="og:image" content="https://raw.githubusercontent.com/fei-cn-xie/blogimage/main/image-20250604131922321.png">
+<meta property="og:image" content="https://raw.githubusercontent.com/fei-cn-xie/blogimage/main/image-20250606132839492.png">
+<meta property="og:image" content="https://raw.githubusercontent.com/fei-cn-xie/blogimage/main/image-20250606150457646.png">
+<meta property="og:image" content="https://raw.githubusercontent.com/fei-cn-xie/blogimage/main/image-20250611081721814.png">
+<meta property="article:published_time" content="2025-05-29T15:39:53.000Z">
+<meta property="article:modified_time" content="2025-05-29T15:39:53.000Z">
+<meta property="article:author" content="Fei">
+<meta property="article:tag" content="Tech">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:image" content="https://raw.githubusercontent.com/fei-cn-xie/blogimage/main/image-20250603111206818.png">
+
+
+<link rel="canonical" href="https://fei-cn-xie.github.io/2025/05/29/2025-05-29-Thu-T-%E8%AE%BE%E8%AE%A1%E6%A8%A1%E5%BC%8F/">
+
+
+<script class="next-config" data-name="page" type="application/json">{"sidebar":"","isHome":false,"isPost":true,"lang":"zh-CN","comments":true,"permalink":"https://fei-cn-xie.github.io/2025/05/29/2025-05-29-Thu-T-%E8%AE%BE%E8%AE%A1%E6%A8%A1%E5%BC%8F/","path":"2025/05/29/2025-05-29-Thu-T-设计模式/","title":"2025-05-29-Thu-T-设计模式"}</script>
+
+<script class="next-config" data-name="calendar" type="application/json">""</script>
+<title>2025-05-29-Thu-T-设计模式 | Fei</title>
+  
+
+
+
+
+
+
+
+
+  
+  <script src="/lib/animejs/3.2.1/anime.min.js" integrity="sha256-XL2inqUJaslATFnHdJOi9GfQ60on8Wx1C2H8DYiN1xY=" crossorigin="anonymous" defer></script>
+<script src="/js/utils.js" defer></script><script src="/js/motion.js" defer></script><script src="/js/sidebar.js" defer></script><script src="/js/next-boot.js" defer></script>
+
+  <script src="/lib/hexo-generator-searchdb/1.5.0/search.js" integrity="sha256-xFC6PJ82SL9b3WkGjFavNiA9gm5z6UBxWPiu4CYjptg=" crossorigin="anonymous" defer></script>
+<script src="/js/third-party/search/local-search.js" defer></script>
+
+
+  <script class="next-config" data-name="mermaid" type="application/json">{"enable":true,"theme":{"light":"default","dark":"dark"},"js":{"url":"/lib/mermaid/11.10.1/mermaid.min.js","integrity":"sha256-BmQmdWDS8X2OTbrwELWK366LV6escyWhHHe0XCTU/Hk="}}</script>
+  <script src="/js/third-party/tags/mermaid.js" defer></script>
+
+
+
+
+
+  
+  <script async src="https://busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js"></script>
+
+
+
+
+
+  <noscript>
+    <link rel="stylesheet" href="/css/noscript.css">
+  </noscript>
+<link rel="alternate" href="/atom.xml" title="Fei" type="application/atom+xml">
+</head>
+
+<body itemscope itemtype="http://schema.org/WebPage" class="use-motion">
+  <div class="headband"></div>
+
+  <main class="main">
+    <div class="column">
+      <header class="header" itemscope itemtype="http://schema.org/WPHeader"><div class="site-brand-container">
+  <div class="site-nav-toggle">
+    <div class="toggle" aria-label="切换导航栏" role="button">
+        <span class="toggle-line"></span>
+        <span class="toggle-line"></span>
+        <span class="toggle-line"></span>
+    </div>
+  </div>
+
+  <div class="site-meta">
+
+    <a href="/" class="brand" rel="start">
+      <i class="logo-line"></i>
+      <p class="site-title">Fei</p>
+      <i class="logo-line"></i>
+    </a>
+      <p class="site-subtitle" itemprop="description">非淡泊无以明志，非宁静无以致远</p>
+  </div>
+
+  <div class="site-nav-right">
+    <div class="toggle popup-trigger" aria-label="搜索" role="button">
+        <i class="fa fa-search fa-fw fa-lg"></i>
+    </div>
+  </div>
+</div>
+
+
+
+<nav class="site-nav">
+  <ul class="main-menu menu"><li class="menu-item menu-item-home"><a href="/" rel="section"><i class="fa fa-home fa-fw"></i>首页</a></li><li class="menu-item menu-item-tags"><a href="/tags/" rel="section"><i class="fa fa-tags fa-fw"></i>标签</a></li><li class="menu-item menu-item-categories"><a href="/categories/" rel="section"><i class="fa fa-th fa-fw"></i>分类</a></li><li class="menu-item menu-item-archives"><a href="/archives/" rel="section"><i class="fa fa-archive fa-fw"></i>归档</a></li><li class="menu-item menu-item-schedule"><a href="/schedule/" rel="section"><i class="fa fa-calendar fa-fw"></i>日程表</a></li><li class="menu-item menu-item-friends"><a href="/friends/" rel="section"><i class="far fa-comments fa-fw"></i>友链</a></li><li class="menu-item menu-item-about"><a href="/about/" rel="section"><i class="fa fa-user fa-fw"></i>关于</a></li>
+      <li class="menu-item menu-item-search">
+        <a role="button" class="popup-trigger"><i class="fa fa-search fa-fw"></i>搜索
+        </a>
+      </li>
+  </ul>
+</nav>
+
+
+
+  <div class="search-pop-overlay">
+    <div class="popup search-popup">
+      <div class="search-header">
+        <span class="search-icon">
+          <i class="fa fa-search"></i>
+        </span>
+        <div class="search-input-container">
+          <input autocomplete="off" autocapitalize="off" maxlength="80"
+                placeholder="搜索..." spellcheck="false"
+                type="search" class="search-input">
+        </div>
+        <span class="popup-btn-close" role="button">
+          <i class="fa fa-times-circle"></i>
+        </span>
+      </div>
+      <div class="search-result-container">
+        <div class="search-result-icon">
+          <i class="fa fa-spinner fa-pulse fa-5x"></i>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</header>
+        
+  
+  <aside class="sidebar">
+
+    <div class="sidebar-inner sidebar-nav-active sidebar-toc-active">
+      <ul class="sidebar-nav">
+        <li class="sidebar-nav-toc">
+          文章目录
+        </li>
+        <li class="sidebar-nav-overview">
+          站点概览
+        </li>
+      </ul>
+
+      <div class="sidebar-panel-container">
+        <!--noindex-->
+        <div class="post-toc-wrap sidebar-panel">
+            <div class="post-toc animated"><ol class="nav"><li class="nav-item nav-level-1"><a class="nav-link" href="#1-%E8%AE%BE%E8%AE%A1%E6%A8%A1%E5%BC%8F%E7%9B%B8%E5%85%B3%E5%86%85%E5%AE%B9%E4%BB%8B%E7%BB%8D"><span class="nav-number">1.</span> <span class="nav-text">1. 设计模式相关内容介绍</span></a><ol class="nav-child"><li class="nav-item nav-level-2"><a class="nav-link" href="#1-1-%E8%AE%BE%E8%AE%A1%E6%A8%A1%E5%BC%8F%E6%A6%82%E8%BF%B0"><span class="nav-number">1.1.</span> <span class="nav-text">1.1 设计模式概述</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#1-2-UML%E7%B1%BB%E5%9B%BE"><span class="nav-number">1.2.</span> <span class="nav-text">1.2 UML类图</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#%E7%B1%BB%E7%9A%84%E8%A1%A8%E7%A4%BA%E6%96%B9%E5%BC%8F"><span class="nav-number">1.2.1.</span> <span class="nav-text">类的表示方式</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E7%B1%BB%E4%B9%8B%E9%97%B4%E7%9A%84%E5%85%B3%E7%B3%BB%E8%A1%A8%E7%A4%BA%E6%96%B9%E6%B3%95"><span class="nav-number">1.2.2.</span> <span class="nav-text">类之间的关系表示方法</span></a></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#1-3-%E8%BD%AF%E4%BB%B6%E8%AE%BE%E8%AE%A1%E5%8E%9F%E5%88%99"><span class="nav-number">1.3.</span> <span class="nav-text">1.3 软件设计原则</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#1-1-%E5%BC%80%E9%97%AD%E5%8E%9F%E5%88%99"><span class="nav-number">1.3.1.</span> <span class="nav-text">1.1 开闭原则</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#1-2-%E9%87%8C%E6%B0%8F%E4%BB%A3%E6%8D%A2%E5%8E%9F%E5%88%99"><span class="nav-number">1.3.2.</span> <span class="nav-text">1.2 里氏代换原则</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#1-3-%E4%BE%9D%E8%B5%96%E5%80%92%E8%BD%AC-%E4%BE%9D%E8%B5%96%E5%80%92%E7%BD%AE%E5%8E%9F%E5%88%99"><span class="nav-number">1.3.3.</span> <span class="nav-text">1.3 依赖倒转&#x2F;依赖倒置原则</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#1-4-%E6%8E%A5%E5%8F%A3%E9%9A%94%E7%A6%BB%E5%8E%9F%E5%88%99"><span class="nav-number">1.3.4.</span> <span class="nav-text">1.4 接口隔离原则</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#1-5-%E8%BF%AA%E7%B1%B3%E7%89%B9%E6%B3%95%E5%88%99"><span class="nav-number">1.3.5.</span> <span class="nav-text">1.5 迪米特法则</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#1-6-%E5%90%88%E6%88%90%E5%A4%8D%E7%94%A8%E5%8E%9F%E5%88%99"><span class="nav-number">1.3.6.</span> <span class="nav-text">1.6 合成复用原则</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E5%8D%95%E4%B8%80%E8%81%8C%E8%B4%A3%E5%8E%9F%E5%88%99"><span class="nav-number">1.3.7.</span> <span class="nav-text">单一职责原则</span></a></li><li class="nav-item nav-level-3"><a class="nav-link"><span class="nav-number">1.3.8.</span> <span class="nav-text"></span></a></li></ol></li></ol></li><li class="nav-item nav-level-1"><a class="nav-link" href="#2-%E5%88%9B%E5%BB%BA%E8%80%85%E6%A8%A1%E5%BC%8F%EF%BC%885%E7%A7%8D%EF%BC%89"><span class="nav-number">2.</span> <span class="nav-text">2. 创建者模式（5种）</span></a><ol class="nav-child"><li class="nav-item nav-level-2"><a class="nav-link" href="#2-1-%E5%8D%95%E4%BE%8B%E6%A8%A1%E5%BC%8F"><span class="nav-number">2.1.</span> <span class="nav-text">2.1 单例模式</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#%E9%A5%BF%E6%B1%89%E5%BC%8F"><span class="nav-number">2.1.1.</span> <span class="nav-text">饿汉式</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E6%87%92%E6%B1%89%E5%BC%8F"><span class="nav-number">2.1.2.</span> <span class="nav-text">懒汉式</span></a></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#2-2-%E5%B7%A5%E5%8E%82%E6%A8%A1%E5%BC%8F"><span class="nav-number">2.2.</span> <span class="nav-text">2.2 工厂模式</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#%E7%AE%80%E5%8D%95%E5%B7%A5%E5%8E%82%E6%A8%A1%E5%BC%8F-%E4%BA%A7%E5%93%81%E5%88%9B%E5%BB%BA%E7%BA%B5%E5%90%91%E8%A7%A3%E8%80%A6"><span class="nav-number">2.2.1.</span> <span class="nav-text">简单工厂模式 - 产品创建纵向解耦</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#-1"><span class="nav-number">2.2.2.</span> <span class="nav-text"></span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E6%8A%BD%E8%B1%A1%E5%B7%A5%E5%8E%82%E6%A8%A1%E5%BC%8F-%E5%B7%A5%E5%8E%82%E5%88%9B%E5%BB%BA%E6%A8%AA%E5%90%91%E5%86%85%E8%81%9A"><span class="nav-number">2.2.3.</span> <span class="nav-text">抽象工厂模式 - 工厂创建横向内聚</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E5%B7%A5%E5%8E%82%E6%A8%A1%E5%BC%8F%E6%89%A9%E5%B1%95-%E4%BD%BF%E7%94%A8%E9%85%8D%E7%BD%AE%E6%96%87%E4%BB%B6%E8%AE%A9%E5%85%B7%E4%BD%93%E5%B7%A5%E5%8E%82%E5%92%8C%E5%85%B7%E4%BD%93%E4%BA%A7%E5%93%81%E8%A7%A3%E8%80%A6"><span class="nav-number">2.2.4.</span> <span class="nav-text">工厂模式扩展 - 使用配置文件让具体工厂和具体产品解耦</span></a></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#2-3-%E5%8E%9F%E5%9E%8B%E6%A8%A1%E5%BC%8F"><span class="nav-number">2.3.</span> <span class="nav-text">2.3 原型模式</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#2-4-%E5%BB%BA%E9%80%A0%E8%80%85%E6%A8%A1%E5%BC%8F"><span class="nav-number">2.4.</span> <span class="nav-text">2.4 建造者模式</span></a></li></ol></li><li class="nav-item nav-level-1"><a class="nav-link" href="#3-%E7%BB%93%E6%9E%84%E5%9E%8B%E6%A8%A1%E5%BC%8F%EF%BC%887%E7%A7%8D%EF%BC%89"><span class="nav-number">3.</span> <span class="nav-text">3. 结构型模式（7种）</span></a><ol class="nav-child"><li class="nav-item nav-level-2"><a class="nav-link" href="#3-1-%E4%BB%A3%E7%90%86%E6%A8%A1%E5%BC%8F"><span class="nav-number">3.1.</span> <span class="nav-text">3.1 代理模式</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#%E9%9D%99%E6%80%81%E4%BB%A3%E7%90%86"><span class="nav-number">3.1.1.</span> <span class="nav-text">静态代理</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#JDK%E5%8A%A8%E6%80%81%E4%BB%A3%E7%90%86"><span class="nav-number">3.1.2.</span> <span class="nav-text">JDK动态代理</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#CGLab%E5%8A%A8%E6%80%81%E4%BB%A3%E7%90%86"><span class="nav-number">3.1.3.</span> <span class="nav-text">CGLab动态代理</span></a></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#3-2-%E9%80%82%E9%85%8D%E5%99%A8%E6%A8%A1%E5%BC%8F-%E8%83%BD%E7%9C%8B%E6%87%82"><span class="nav-number">3.2.</span> <span class="nav-text">3.2 **适配器模式 ** - 能看懂</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#%E7%B1%BB%E9%80%82%E9%85%8D%E5%99%A8%E6%A8%A1%E5%BC%8F"><span class="nav-number">3.2.1.</span> <span class="nav-text">类适配器模式</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E5%AF%B9%E8%B1%A1%E9%80%82%E9%85%8D%E5%99%A8%E6%A8%A1%E5%BC%8F"><span class="nav-number">3.2.2.</span> <span class="nav-text">对象适配器模式</span></a></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#3-3-%E8%A3%85%E9%A5%B0%E8%80%85%E6%A8%A1%E5%BC%8F"><span class="nav-number">3.3.</span> <span class="nav-text">3.3 装饰者模式</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#3-4-%E6%A1%A5%E6%8E%A5%E6%A8%A1%E5%BC%8F"><span class="nav-number">3.4.</span> <span class="nav-text">3.4 桥接模式</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#3-5-%E5%A4%96%E8%A7%82%E6%A8%A1%E5%BC%8F"><span class="nav-number">3.5.</span> <span class="nav-text">3.5 外观模式</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#3-6-%E7%BB%84%E5%90%88%E6%A8%A1%E5%BC%8F"><span class="nav-number">3.6.</span> <span class="nav-text">3.6 组合模式</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#3-7-%E4%BA%AB%E5%85%83%E6%A8%A1%E5%BC%8F"><span class="nav-number">3.7.</span> <span class="nav-text">3.7 享元模式</span></a></li></ol></li><li class="nav-item nav-level-1"><a class="nav-link" href="#4-%E8%A1%8C%E4%B8%BA%E5%9E%8B%E6%A8%A1%E5%BC%8F%EF%BC%8811%E7%A7%8D%EF%BC%89"><span class="nav-number">4.</span> <span class="nav-text">4. 行为型模式（11种）</span></a><ol class="nav-child"><li class="nav-item nav-level-2"><a class="nav-link" href="#4-1-%E6%A8%A1%E6%9D%BF%E6%96%B9%E6%B3%95%E6%A8%A1%E5%BC%8F-%E8%83%BD%E7%9C%8B%E6%87%82"><span class="nav-number">4.1.</span> <span class="nav-text">4.1 **模板方法模式 **- 能看懂</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#4-2-%E7%AD%96%E7%95%A5%E6%A8%A1%E5%BC%8F"><span class="nav-number">4.2.</span> <span class="nav-text">4.2 策略模式</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#4-3-%E5%91%BD%E4%BB%A4%E6%A8%A1%E5%BC%8F"><span class="nav-number">4.3.</span> <span class="nav-text">4.3 命令模式</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#4-4-%E8%81%8C%E8%B4%A3%E9%93%BE%E6%A8%A1%E5%BC%8F"><span class="nav-number">4.4.</span> <span class="nav-text">4.4 职责链模式</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#4-5-%E7%8A%B6%E6%80%81%E6%A8%A1%E5%BC%8F"><span class="nav-number">4.5.</span> <span class="nav-text">4.5 状态模式</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#4-6-%E8%A7%82%E5%AF%9F%E8%80%85%E6%A8%A1%E5%BC%8F-%E8%83%BD%E7%9C%8B%E6%87%82"><span class="nav-number">4.6.</span> <span class="nav-text">4.6 观察者模式 - 能看懂</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#4-7-%E4%B8%AD%E4%BB%8B%E6%A8%A1%E5%BC%8F"><span class="nav-number">4.7.</span> <span class="nav-text">4.7 中介模式</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#4-8-%E8%BF%AD%E4%BB%A3%E5%99%A8%E6%A8%A1%E5%BC%8F"><span class="nav-number">4.8.</span> <span class="nav-text">4.8 迭代器模式</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#4-9-%E8%AE%BF%E9%97%AE%E8%80%85%E6%A8%A1%E5%BC%8F"><span class="nav-number">4.9.</span> <span class="nav-text">4.9 访问者模式</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#4-10-%E5%A4%87%E5%BF%98%E5%BD%95%E6%A8%A1%E5%BC%8F"><span class="nav-number">4.10.</span> <span class="nav-text">4.10 备忘录模式</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#4-11-%E8%A7%A3%E9%87%8A%E5%99%A8%E6%A8%A1%E5%BC%8F"><span class="nav-number">4.11.</span> <span class="nav-text">4.11 解释器模式</span></a></li></ol></li><li class="nav-item nav-level-1"><a class="nav-link" href="#5-%E7%BB%BC%E5%90%88%E7%BB%83%E4%B9%A0"><span class="nav-number">5.</span> <span class="nav-text">5. 综合练习</span></a></li></ol></div>
+        </div>
+        <!--/noindex-->
+
+        <div class="site-overview-wrap sidebar-panel">
+          <div class="site-author animated" itemprop="author" itemscope itemtype="http://schema.org/Person">
+    <img class="site-author-image" itemprop="image" alt="Fei"
+      src="/img/avatar.png">
+  <p class="site-author-name" itemprop="name">Fei</p>
+  <div class="site-description" itemprop="description"></div>
+</div>
+<div class="site-state-wrap animated">
+  <nav class="site-state">
+      <div class="site-state-item site-state-posts">
+        <a href="/archives/">
+          <span class="site-state-item-count">49</span>
+          <span class="site-state-item-name">日志</span>
+        </a>
+      </div>
+      <div class="site-state-item site-state-categories">
+          <a href="/categories/">
+        <span class="site-state-item-count">4</span>
+        <span class="site-state-item-name">分类</span></a>
+      </div>
+      <div class="site-state-item site-state-tags">
+          <a href="/tags/">
+        <span class="site-state-item-count">76</span>
+        <span class="site-state-item-name">标签</span></a>
+      </div>
+  </nav>
+</div>
+  <div class="links-of-author animated">
+      <span class="links-of-author-item">
+        <a href="https://github.com/fei-cn-xie" title="GitHub → https:&#x2F;&#x2F;github.com&#x2F;fei-cn-xie" rel="noopener me" target="_blank"><i class="fab fa-github fa-fw"></i>GitHub</a>
+      </span>
+      <span class="links-of-author-item">
+        <a href="mailto:fei.cn.xie@gmail.com" title="E-Mail → mailto:fei.cn.xie@gmail.com" rel="noopener me" target="_blank"><i class="fa fa-envelope fa-fw"></i>E-Mail</a>
+      </span>
+      <span class="links-of-author-item">
+        <a href="https://www.cnblogs.com/fei1010" title="CNBlogs → https:&#x2F;&#x2F;www.cnblogs.com&#x2F;fei1010" rel="noopener me" target="_blank"><i class="fa fa-blog fa-fw"></i>CNBlogs</a>
+      </span>
+  </div>
+  <div class="cc-license animated" itemprop="license">
+    <a href="https://creativecommons.org/licenses/by-nc-nd/4.0/deed.zh" class="cc-opacity" rel="noopener" target="_blank"><img src="/lib/creativecommons-vocabulary/2020.11.3/assets/license_badges/small/by_nc_nd.svg" alt="Creative Commons"></a>
+  </div>
+
+<div class="links-of-blogroll animated">
+  <div class="links-of-blogroll-title"><i class="fa fa-fw fa-clock"></i>
+    近期更新文章
+  </div>
+  <ul class="links-of-blogroll-list">
+    <li class="links-of-blogroll-item">
+      <a href="/2026/12/31/2026-12-31-Thu-T-DeepSeekHarness%E6%BA%90%E7%A0%81%E9%98%85%E8%AF%BB/" title="DeepSeek Harness 源码阅读">DeepSeek Harness 源码阅读</a>
+    </li>
+    <li class="links-of-blogroll-item">
+      <a href="/2026/06/14/2026-06-14-Sun-T-MCP%E6%90%AD%E5%BB%BA%E4%B8%8E%E4%BD%BF%E7%94%A8%E6%8C%87%E5%8C%97/" title="MCP 搭建与使用指北">MCP 搭建与使用指北</a>
+    </li>
+    <li class="links-of-blogroll-item">
+      <a href="/2026/04/19/2026-04-19-Sun-T-RAG%E5%BC%80%E5%8F%91/" title="RAG开发">RAG开发</a>
+    </li>
+    <li class="links-of-blogroll-item">
+      <a href="/2026/01/10/2026-01-10-Sat-T-AgentTool%E5%BC%80%E5%8F%91%E6%8C%87%E5%8C%97/" title="Agent Tool开发指北">Agent Tool开发指北</a>
+    </li>
+    <li class="links-of-blogroll-item">
+      <a href="/2025/12/24/2025-12-24-Wed-T-CPP%E5%AD%A6%E4%B9%A0%E7%AC%94%E8%AE%B0/" title="CPP学习笔记">CPP学习笔记</a>
+    </li>
+  </ul>
+</div>
+
+        </div>
+      </div>
+        <div class="back-to-top animated" role="button" aria-label="返回顶部">
+          <i class="fa fa-arrow-up"></i>
+          <span>0%</span>
+        </div>
+    </div>
+
+    
+    <div class="sidebar-inner sidebar-blogroll">
+      <div class="links-of-blogroll animated">
+        <div class="links-of-blogroll-title"><i class="fa fa-globe fa-fw"></i>
+          链接
+        </div>
+        <ul class="links-of-blogroll-list">
+            <li class="links-of-blogroll-item">
+              <a href="https://www.bilibili.com/" title="https:&#x2F;&#x2F;www.bilibili.com" rel="noopener" target="_blank">bilibili</a>
+            </li>
+            <li class="links-of-blogroll-item">
+              <a href="https://www.cnblogs.com/fei1010" title="https:&#x2F;&#x2F;www.cnblogs.com&#x2F;fei1010" rel="noopener" target="_blank">博客园</a>
+            </li>
+        </ul>
+      </div>
+    </div>
+  </aside>
+
+
+    </div>
+
+    <div class="main-inner post posts-expand">
+
+
+  
+
+
+<div class="post-block">
+  
+  
+
+  <article itemscope itemtype="http://schema.org/Article" class="post-content" lang="zh-CN">
+    <link itemprop="mainEntityOfPage" href="https://fei-cn-xie.github.io/2025/05/29/2025-05-29-Thu-T-%E8%AE%BE%E8%AE%A1%E6%A8%A1%E5%BC%8F/">
+
+    <span hidden itemprop="author" itemscope itemtype="http://schema.org/Person">
+      <meta itemprop="image" content="/img/avatar.png">
+      <meta itemprop="name" content="Fei">
+    </span>
+
+    <span hidden itemprop="publisher" itemscope itemtype="http://schema.org/Organization">
+      <meta itemprop="name" content="Fei">
+      <meta itemprop="description" content="">
+    </span>
+
+    <span hidden itemprop="post" itemscope itemtype="http://schema.org/CreativeWork">
+      <meta itemprop="name" content="2025-05-29-Thu-T-设计模式 | Fei">
+      <meta itemprop="description" content="">
+    </span>
+      <header class="post-header">
+        <h1 class="post-title" itemprop="name headline">
+          2025-05-29-Thu-T-设计模式
+        </h1>
+
+        <div class="post-meta-container">
+          <div class="post-meta">
+    <span class="post-meta-item">
+      <span class="post-meta-item-icon">
+        <i class="far fa-calendar"></i>
+      </span>
+      <span class="post-meta-item-text">发表于</span>
+
+      <time title="创建时间：2025-05-29 15:39:53" itemprop="dateCreated datePublished" datetime="2025-05-29T15:39:53+00:00">2025-05-29</time>
+    </span>
+    <span class="post-meta-item">
+      <span class="post-meta-item-icon">
+        <i class="far fa-folder"></i>
+      </span>
+      <span class="post-meta-item-text">分类于</span>
+        <span itemprop="about" itemscope itemtype="http://schema.org/Thing">
+          <a href="/categories/Tech/" itemprop="url" rel="index"><span itemprop="name">Tech</span></a>
+        </span>
+    </span>
+
+  
+    <span class="post-meta-item" title="阅读次数" id="busuanzi_container_page_pv">
+      <span class="post-meta-item-icon">
+        <i class="far fa-eye"></i>
+      </span>
+      <span class="post-meta-item-text">阅读次数：</span>
+      <span id="busuanzi_value_page_pv"></span>
+    </span>
+</div>
+
+        </div>
+      </header>
+
+    
+    
+    
+    <div class="post-body" itemprop="articleBody"><p>[TOC]</p>
+<h1 id="1-设计模式相关内容介绍"><a href="#1-设计模式相关内容介绍" class="headerlink" title="1. 设计模式相关内容介绍"></a>1. 设计模式相关内容介绍</h1><h2 id="1-1-设计模式概述"><a href="#1-1-设计模式概述" class="headerlink" title="1.1 设计模式概述"></a>1.1 设计模式概述</h2><p>设计模式分类：</p>
+<ul>
+<li><p>创建者模式： 将对象的创建与使用分离（解耦）</p>
+<ul>
+<li>单例</li>
+<li>原型</li>
+<li>工厂方法</li>
+<li>抽象工厂</li>
+<li>建造者</li>
+</ul>
+</li>
+<li><p>结构型模式： 如何将类或对象按照某种布局组成更大的结构</p>
+<ul>
+<li>代理</li>
+<li>适配器</li>
+<li>桥接</li>
+<li>装饰</li>
+<li>外观</li>
+<li>享元</li>
+<li>组合</li>
+</ul>
+</li>
+<li><p>行为型模式： 描述类或对象之间如何相互协作，以及如何分配职责</p>
+<ul>
+<li>模板方法</li>
+<li>策略</li>
+<li>命令</li>
+<li>职责链</li>
+<li>状态</li>
+<li>观察者</li>
+<li>中介者</li>
+<li>迭代器</li>
+<li>访问者</li>
+<li>备忘录</li>
+<li>解释器</li>
+</ul>
+</li>
+</ul>
+<h2 id="1-2-UML类图"><a href="#1-2-UML类图" class="headerlink" title="1.2 UML类图"></a>1.2 UML类图</h2><p>UML是统一建模语言</p>
+<ul>
+<li>用例图</li>
+<li><strong>类图</strong></li>
+<li>对象图</li>
+<li>状态图</li>
+<li>活动图</li>
+<li><strong>时序图</strong></li>
+<li>协作图</li>
+<li>构件图</li>
+</ul>
+<h3 id="类的表示方式"><a href="#类的表示方式" class="headerlink" title="类的表示方式"></a>类的表示方式</h3><p><img src="https://raw.githubusercontent.com/fei-cn-xie/blogimage/main/image-20250603111206818.png"></p>
+<ul>
+<li>类名</li>
+<li>属性和方法</li>
+</ul>
+<p><code>+</code>表示<code>public</code></p>
+<p><code>-</code> 表示<code>private</code></p>
+<p><code>#</code> 表示<code>protected</code></p>
+<p>属性的完整表示方式：<code>可见性 名称：类型 [=初始值]</code></p>
+<p>方法的完整表示方式：<code>可见性 名称(参数列表) [:返回类型]</code></p>
+<h3 id="类之间的关系表示方法"><a href="#类之间的关系表示方法" class="headerlink" title="类之间的关系表示方法"></a>类之间的关系表示方法</h3><ul>
+<li>单项关联</li>
+</ul>
+<p><img src="https://raw.githubusercontent.com/fei-cn-xie/blogimage/main/image-20250603111742640.png"></p>
+<ul>
+<li>双向关联</li>
+</ul>
+<p><img src="https://raw.githubusercontent.com/fei-cn-xie/blogimage/main/image-20250603111801678.png"></p>
+<ul>
+<li>自关联： <code>Employee.leader</code></li>
+</ul>
+<p><img src="https://raw.githubusercontent.com/fei-cn-xie/blogimage/main/image-20250603112141745.png"></p>
+<ul>
+<li>聚合关系</li>
+</ul>
+<p><img src="https://raw.githubusercontent.com/fei-cn-xie/blogimage/main/image-20250603112248713.png"></p>
+<ul>
+<li>组合关系</li>
+</ul>
+<p><img src="https://raw.githubusercontent.com/fei-cn-xie/blogimage/main/image-20250603112403804.png"></p>
+<ul>
+<li>依赖关系</li>
+</ul>
+<p><img src="https://raw.githubusercontent.com/fei-cn-xie/blogimage/main/image-20250603112526877.png"></p>
+<ul>
+<li>继承关系</li>
+</ul>
+<p><img src="https://raw.githubusercontent.com/fei-cn-xie/blogimage/main/image-20250603112723876.png"></p>
+<ul>
+<li>实现关系</li>
+</ul>
+<p><img src="https://raw.githubusercontent.com/fei-cn-xie/blogimage/main/image-20250603112848651.png"></p>
+<h2 id="1-3-软件设计原则"><a href="#1-3-软件设计原则" class="headerlink" title="1.3 软件设计原则"></a>1.3 软件设计原则</h2><h3 id="1-1-开闭原则"><a href="#1-1-开闭原则" class="headerlink" title="1.1 开闭原则"></a>1.1 开闭原则</h3><p>对扩展开放，对修改关闭</p>
+<p>实现方式： 接口和抽象类 <code>impliments</code></p>
+<h3 id="1-2-里氏代换原则"><a href="#1-2-里氏代换原则" class="headerlink" title="1.2 里氏代换原则"></a>1.2 里氏代换原则</h3><p>任何基类（父类）可以出现的地方，子类一定可以出现。</p>
+<h3 id="1-3-依赖倒转-依赖倒置原则"><a href="#1-3-依赖倒转-依赖倒置原则" class="headerlink" title="1.3 依赖倒转&#x2F;依赖倒置原则"></a>1.3 依赖倒转&#x2F;依赖倒置原则</h3><p><img src="https://raw.githubusercontent.com/fei-cn-xie/blogimage/main/image-20250603114932861.png"></p>
+<p><img src="https://raw.githubusercontent.com/fei-cn-xie/blogimage/main/image-20250603115204678.png"></p>
+<p>改进后：</p>
+<p><img src="https://raw.githubusercontent.com/fei-cn-xie/blogimage/main/image-20250603115517604.png"></p>
+<h3 id="1-4-接口隔离原则"><a href="#1-4-接口隔离原则" class="headerlink" title="1.4 接口隔离原则"></a>1.4 接口隔离原则</h3><p><img src="https://raw.githubusercontent.com/fei-cn-xie/blogimage/main/image-20250603115719580.png"></p>
+<p><img src="https://raw.githubusercontent.com/fei-cn-xie/blogimage/main/image-20250603115937186.png"></p>
+<h3 id="1-5-迪米特法则"><a href="#1-5-迪米特法则" class="headerlink" title="1.5 迪米特法则"></a>1.5 迪米特法则</h3><p><img src="https://raw.githubusercontent.com/fei-cn-xie/blogimage/main/image-20250603120249749.png"></p>
+<p><img src="https://raw.githubusercontent.com/fei-cn-xie/blogimage/main/image-20250603120429535.png"></p>
+<h3 id="1-6-合成复用原则"><a href="#1-6-合成复用原则" class="headerlink" title="1.6 合成复用原则"></a>1.6 合成复用原则</h3><p><img src="https://raw.githubusercontent.com/fei-cn-xie/blogimage/main/image-20250603120641268.png"></p>
+<p><img src="https://raw.githubusercontent.com/fei-cn-xie/blogimage/main/image-20250603120809347.png"></p>
+<p><img src="https://raw.githubusercontent.com/fei-cn-xie/blogimage/main/image-20250603120917627.png"></p>
+<h3 id="单一职责原则"><a href="#单一职责原则" class="headerlink" title="单一职责原则"></a>单一职责原则</h3><ul>
+<li>基本介绍</li>
+</ul>
+<p>对类来说的，一个类应该只负责一个职责。</p>
+<h3 id=""><a href="#" class="headerlink" title=""></a></h3><h1 id="2-创建者模式（5种）"><a href="#2-创建者模式（5种）" class="headerlink" title="2. 创建者模式（5种）"></a>2. 创建者模式（5种）</h1><ul>
+<li>关注点: 如何创建对象</li>
+<li>主要特点: 将对象的创建和使用分离</li>
+</ul>
+<p>降低系统耦合度, 使用者不需要关系创建细节.</p>
+<h2 id="2-1-单例模式"><a href="#2-1-单例模式" class="headerlink" title="2.1 单例模式"></a>2.1 <code>单例模式</code></h2><ul>
+<li>单一的类</li>
+<li>只创建一个对象(<code>只调用一次私有化构造方法</code>) 赋值给<code>静态变量</code></li>
+<li>公共的<code>静态访问方式</code></li>
+</ul>
+<h3 id="饿汉式"><a href="#饿汉式" class="headerlink" title="饿汉式"></a>饿汉式</h3><ul>
+<li>静态变量</li>
+</ul>
+<figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">public</span> <span class="keyword">class</span> <span class="title class_">SingletonStaticHunger</span> &#123;</span><br><span class="line">    <span class="keyword">private</span> <span class="keyword">static</span> <span class="type">SingletonStaticHunger</span> <span class="variable">instance</span> <span class="operator">=</span> <span class="keyword">new</span> <span class="title class_">SingletonStaticHunger</span>();</span><br><span class="line">    <span class="keyword">private</span> <span class="title function_">SingletonStaticHunger</span><span class="params">()</span> &#123;&#125; </span><br><span class="line"></span><br><span class="line">    <span class="keyword">public</span> <span class="keyword">static</span> SingletonStaticHunger <span class="title function_">getInstance</span><span class="params">()</span> &#123;</span><br><span class="line">        <span class="keyword">return</span> instance;</span><br><span class="line">    &#125;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<ul>
+<li>枚举方式</li>
+</ul>
+<figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">enum</span> <span class="title class_">EnumSigleton</span>&#123;</span><br><span class="line">    INSTANCE;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<p><img src="https://raw.githubusercontent.com/fei-cn-xie/blogimage/main/image-20250604132235386.png"></p>
+<h3 id="懒汉式"><a href="#懒汉式" class="headerlink" title="懒汉式"></a>懒汉式</h3><ul>
+<li>线程不安全</li>
+</ul>
+<figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">public</span> <span class="keyword">class</span> <span class="title class_">LazySingletonUnsafe</span> &#123;</span><br><span class="line">    <span class="keyword">private</span> <span class="keyword">static</span> LazySingletonUnsafe instance;</span><br><span class="line">    <span class="keyword">private</span> <span class="title function_">LazySingletonUnsafe</span><span class="params">()</span> &#123;</span><br><span class="line">    &#125;</span><br><span class="line">    <span class="keyword">public</span> <span class="keyword">static</span> LazySingletonUnsafe <span class="title function_">getInstance</span><span class="params">()</span> &#123;</span><br><span class="line">        <span class="keyword">if</span>(instance ==<span class="literal">null</span>)&#123;</span><br><span class="line">            instance = <span class="keyword">new</span> <span class="title class_">LazySingletonUnsafe</span>();</span><br><span class="line">        &#125;</span><br><span class="line">        <span class="keyword">return</span> instance;</span><br><span class="line">    &#125;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<ul>
+<li>线程安全</li>
+</ul>
+<figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">public</span> <span class="keyword">class</span> <span class="title class_">LazySingletonSafe</span> &#123;</span><br><span class="line">    <span class="keyword">private</span> <span class="keyword">static</span> LazySingletonSafe instance;</span><br><span class="line">    <span class="keyword">private</span> <span class="title function_">LazySingletonSafe</span><span class="params">()</span> &#123;&#125;</span><br><span class="line">    <span class="keyword">public</span> <span class="keyword">static</span> <span class="keyword">synchronized</span> LazySingletonSafe <span class="title function_">getInstance</span><span class="params">()</span> &#123;</span><br><span class="line">        <span class="keyword">if</span> (instance == <span class="literal">null</span>) &#123;</span><br><span class="line">            instance = <span class="keyword">new</span> <span class="title class_">LazySingletonSafe</span>();</span><br><span class="line">        &#125;</span><br><span class="line">        <span class="keyword">return</span> instance;</span><br><span class="line">    &#125;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<ul>
+<li>双重检查锁</li>
+</ul>
+<figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">public</span> <span class="keyword">class</span> <span class="title class_">LazySingletonSafeDoubleCheck</span> &#123;</span><br><span class="line">    <span class="keyword">private</span> <span class="keyword">static</span>  LazySingletonSafeDoubleCheck instance; <span class="comment">// 静态变量 </span></span><br><span class="line">    <span class="keyword">private</span> <span class="title function_">LazySingletonSafeDoubleCheck</span><span class="params">()</span> &#123;&#125;              <span class="comment">//私有化构造器 </span></span><br><span class="line">    <span class="keyword">public</span> <span class="keyword">static</span> LazySingletonSafeDoubleCheck <span class="title function_">getInstance</span><span class="params">()</span> &#123; <span class="comment">// 静态变量</span></span><br><span class="line">        <span class="keyword">if</span>(instance == <span class="literal">null</span>) &#123; <span class="comment">// 第一次检查放行instance为空的请求</span></span><br><span class="line">            <span class="keyword">synchronized</span> (LazySingletonSafeDoubleCheck.class) &#123;</span><br><span class="line">                <span class="keyword">if</span>(instance == <span class="literal">null</span>) &#123; <span class="comment">// 第二次放行instance为空的请求</span></span><br><span class="line">                    instance = <span class="keyword">new</span> <span class="title class_">LazySingletonSafeDoubleCheck</span>();</span><br><span class="line">                &#125;</span><br><span class="line">            &#125;</span><br><span class="line">        &#125;</span><br><span class="line">        <span class="keyword">return</span> instance;</span><br><span class="line">    &#125;</span><br><span class="line">&#125;</span><br><span class="line"> </span><br></pre></td></tr></table></figure>
+
+<p>优先使用双重检查锁</p>
+<p><img src="https://raw.githubusercontent.com/fei-cn-xie/blogimage/main/image-20250604114538519.png"></p>
+<figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment">//volatile</span></span><br><span class="line"><span class="keyword">public</span> <span class="keyword">class</span> <span class="title class_">LazySingletonSafeDoubleCheck</span> &#123;</span><br><span class="line">    <span class="comment">/**</span></span><br><span class="line"><span class="comment">    * 正常程序： 先把空间分配给变量，再赋值到空间</span></span><br><span class="line"><span class="comment">    * 编译后指令重排：先把赋值到空间，再把空间分配给变量</span></span><br><span class="line"><span class="comment">    */</span></span><br><span class="line">    <span class="keyword">private</span> <span class="keyword">static</span> <span class="keyword">volatile</span> LazySingletonSafeDoubleCheck instance; <span class="comment">// volatile保证指令有序，防止多线程环境下空指针异常</span></span><br><span class="line">    <span class="keyword">private</span> <span class="title function_">LazySingletonSafeDoubleCheck</span><span class="params">()</span> &#123;&#125;</span><br><span class="line">    <span class="keyword">public</span> <span class="keyword">static</span> LazySingletonSafeDoubleCheck <span class="title function_">getInstance</span><span class="params">()</span> &#123;</span><br><span class="line">        <span class="keyword">if</span>(instance == <span class="literal">null</span>) &#123;</span><br><span class="line">            <span class="keyword">synchronized</span> (LazySingletonSafeDoubleCheck.class) &#123;</span><br><span class="line">                <span class="keyword">if</span>(instance == <span class="literal">null</span>) &#123;</span><br><span class="line">                    instance = <span class="keyword">new</span> <span class="title class_">LazySingletonSafeDoubleCheck</span>();</span><br><span class="line">                &#125;</span><br><span class="line">            &#125;</span><br><span class="line">        &#125;</span><br><span class="line">        <span class="keyword">return</span> instance;</span><br><span class="line">    &#125;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<ul>
+<li>静态内部类方式 （类加载过程是线程an’q</li>
+</ul>
+<figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">public</span> <span class="keyword">class</span> <span class="title class_">LazyInnerClass</span> &#123;</span><br><span class="line"></span><br><span class="line">    <span class="keyword">private</span> <span class="title function_">LazyInnerClass</span><span class="params">()</span> &#123;&#125; <span class="comment">// 私有化构造器</span></span><br><span class="line">    <span class="keyword">private</span> <span class="keyword">static</span> <span class="keyword">class</span> <span class="title class_">LazyInnerClassHolder</span> &#123; <span class="comment">// 私有化静态内部类，被访问时才会被加载到堆内存</span></span><br><span class="line">        <span class="keyword">public</span> <span class="keyword">static</span> <span class="keyword">final</span> <span class="type">LazyInnerClass</span> <span class="variable">INSTANCE</span> <span class="operator">=</span> <span class="keyword">new</span> <span class="title class_">LazyInnerClass</span>(); <span class="comment">// final 防止外部类二次修改</span></span><br><span class="line">    &#125;</span><br><span class="line">    <span class="keyword">public</span> <span class="keyword">static</span> LazyInnerClass <span class="title function_">getInstance2</span><span class="params">()</span> &#123; <span class="comment">// 静态方法</span></span><br><span class="line">        <span class="keyword">return</span> LazyInnerClassHolder.INSTANCE;</span><br><span class="line">    &#125;</span><br><span class="line">&#125;</span><br><span class="line"></span><br></pre></td></tr></table></figure>
+
+<p><img src="https://raw.githubusercontent.com/fei-cn-xie/blogimage/main/image-20250604131922321.png"></p>
+<h2 id="2-2-工厂模式"><a href="#2-2-工厂模式" class="headerlink" title="2.2 工厂模式"></a>2.2 <code>工厂模式</code></h2><h3 id="简单工厂模式-产品创建纵向解耦"><a href="#简单工厂模式-产品创建纵向解耦" class="headerlink" title="简单工厂模式 - 产品创建纵向解耦"></a>简单工厂模式 - 产品创建纵向解耦</h3><p>简单工厂模式不是一种设计模式，反而是一种编程习惯</p>
+<p>简单工厂模式包含如下角色：</p>
+<ul>
+<li>具体工厂： 提供创建产品的方法，调用者通过方法来获取产品</li>
+<li>抽象产品： 定义规范，描述产品的主要特性和功能</li>
+<li>具体产品： 实现或继承抽象产品的子类</li>
+</ul>
+<p>缺点：对修改没有关闭，新增产品需要修改工厂类</p>
+<figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br><span class="line">36</span><br><span class="line">37</span><br><span class="line">38</span><br><span class="line">39</span><br><span class="line">40</span><br><span class="line">41</span><br><span class="line">42</span><br><span class="line">43</span><br><span class="line">44</span><br><span class="line">45</span><br><span class="line">46</span><br><span class="line">47</span><br><span class="line">48</span><br><span class="line">49</span><br><span class="line">50</span><br><span class="line">51</span><br><span class="line">52</span><br><span class="line">53</span><br><span class="line">54</span><br><span class="line">55</span><br><span class="line">56</span><br><span class="line">57</span><br><span class="line">58</span><br><span class="line">59</span><br><span class="line">60</span><br><span class="line">61</span><br><span class="line">62</span><br><span class="line">63</span><br><span class="line">64</span><br><span class="line">65</span><br><span class="line">66</span><br><span class="line">67</span><br><span class="line">68</span><br><span class="line">69</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">package</span> com.pattern.factory;</span><br><span class="line"></span><br><span class="line"><span class="keyword">public</span> <span class="keyword">class</span> <span class="title class_">SimpleFactory</span> &#123;</span><br><span class="line">    <span class="comment">/**</span></span><br><span class="line"><span class="comment">     * 用户端 - 使用产品</span></span><br><span class="line"><span class="comment">     * 根据产品类型获取产品</span></span><br><span class="line"><span class="comment">     * 用户不需要写创建产品的判断逻辑</span></span><br><span class="line"><span class="comment">     * <span class="doctag">@param</span> args</span></span><br><span class="line"><span class="comment">     */</span></span><br><span class="line">    <span class="keyword">public</span> <span class="keyword">static</span> <span class="keyword">void</span> <span class="title function_">main</span><span class="params">(String[] args)</span> &#123;</span><br><span class="line">        <span class="type">ProductInterface</span> <span class="variable">product</span> <span class="operator">=</span> FactorySimple.createProduct(ProductB.class);</span><br><span class="line">        <span class="keyword">if</span>(product != <span class="literal">null</span>) &#123;</span><br><span class="line">            product.function();</span><br><span class="line">        &#125;</span><br><span class="line">    &#125;</span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line"><span class="comment">/**</span></span><br><span class="line"><span class="comment"> * 产品工厂</span></span><br><span class="line"><span class="comment"> * 负责生产具体产品</span></span><br><span class="line"><span class="comment"> * 书写判断逻辑</span></span><br><span class="line"><span class="comment"> */</span></span><br><span class="line"><span class="keyword">class</span> <span class="title class_">FactorySimple</span> &#123;</span><br><span class="line"></span><br><span class="line">    <span class="comment">// 利用多态来返回产品</span></span><br><span class="line">    <span class="keyword">public</span> <span class="keyword">static</span> ProductInterface <span class="title function_">createProduct</span><span class="params">(Class&lt;? extends ProductInterface&gt; clazz)</span> &#123;</span><br><span class="line">        <span class="keyword">if</span>(ProductB.class.isAssignableFrom(clazz)) &#123;</span><br><span class="line">            <span class="keyword">return</span> <span class="keyword">new</span> <span class="title class_">ProductB</span>();</span><br><span class="line">        &#125;<span class="keyword">else</span> <span class="keyword">if</span>(ProductA.class.isAssignableFrom(clazz)) &#123;</span><br><span class="line">            <span class="keyword">return</span> <span class="keyword">new</span> <span class="title class_">ProductA</span>();</span><br><span class="line">        &#125;</span><br><span class="line">        <span class="keyword">return</span> <span class="literal">null</span>;</span><br><span class="line">    &#125;</span><br><span class="line"></span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line"><span class="comment">/**</span></span><br><span class="line"><span class="comment"> * 抽象产品</span></span><br><span class="line"><span class="comment"> * 抽象产品的特征和功能</span></span><br><span class="line"><span class="comment"> */</span></span><br><span class="line"><span class="keyword">interface</span> <span class="title class_">ProductInterface</span>&#123;</span><br><span class="line">    <span class="keyword">void</span> <span class="title function_">function</span><span class="params">()</span>;</span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line"></span><br><span class="line"><span class="comment">/**</span></span><br><span class="line"><span class="comment"> * 具体产品</span></span><br><span class="line"><span class="comment"> * 实现产品具体功能</span></span><br><span class="line"><span class="comment"> */</span></span><br><span class="line"><span class="keyword">class</span> <span class="title class_">ProductA</span> <span class="keyword">implements</span> <span class="title class_">ProductInterface</span>&#123;</span><br><span class="line"></span><br><span class="line">    <span class="meta">@Override</span></span><br><span class="line">    <span class="keyword">public</span> <span class="keyword">void</span> <span class="title function_">function</span><span class="params">()</span> &#123;</span><br><span class="line">        System.out.println(<span class="string">&quot;A 功能&quot;</span>);</span><br><span class="line">    &#125;</span><br><span class="line"></span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line"><span class="comment">/**</span></span><br><span class="line"><span class="comment"> * 具体产品</span></span><br><span class="line"><span class="comment"> * 实现产品具体功能</span></span><br><span class="line"><span class="comment"> */</span></span><br><span class="line"><span class="keyword">class</span> <span class="title class_">ProductB</span> <span class="keyword">implements</span> <span class="title class_">ProductInterface</span>&#123;</span><br><span class="line">    <span class="meta">@Override</span></span><br><span class="line">    <span class="keyword">public</span> <span class="keyword">void</span> <span class="title function_">function</span><span class="params">()</span> &#123;</span><br><span class="line">        System.out.println(<span class="string">&quot;B功能&quot;</span>);</span><br><span class="line">    &#125;</span><br><span class="line">&#125;</span><br><span class="line"></span><br></pre></td></tr></table></figure>
+
+<p>对扩展开放，但是对修改没有关闭掉。新增产品类型需要修改工厂类。工厂和产品间还存在较大耦合</p>
+<h3 id="-1"><a href="#-1" class="headerlink" title=""></a></h3><p>完全遵循开闭原则</p>
+<p>定义一个用于创建对象的接口，让子类决定实例化哪个产品对象。工厂方法使用一个产品类的实例化延迟到工厂的子类</p>
+<p>工厂抽象方法主要角色：</p>
+<ul>
+<li>抽象工厂： 提供创建产品的接口，调用者通过它访问具体的工厂方法来创建产品</li>
+<li>具体工厂： 完成具体产品的创建。</li>
+<li>抽象产品： 定义产品规范，描述产品的主要特性和功能</li>
+<li>具体产品： 实现抽象产品的接口。</li>
+</ul>
+<p>缺点：每增加一个具体产品类，需要增加一个具体工厂类，增加了系统复杂度</p>
+<figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br><span class="line">36</span><br><span class="line">37</span><br><span class="line">38</span><br><span class="line">39</span><br><span class="line">40</span><br><span class="line">41</span><br><span class="line">42</span><br><span class="line">43</span><br><span class="line">44</span><br><span class="line">45</span><br><span class="line">46</span><br><span class="line">47</span><br><span class="line">48</span><br><span class="line">49</span><br><span class="line">50</span><br><span class="line">51</span><br><span class="line">52</span><br><span class="line">53</span><br><span class="line">54</span><br><span class="line">55</span><br><span class="line">56</span><br><span class="line">57</span><br><span class="line">58</span><br><span class="line">59</span><br><span class="line">60</span><br><span class="line">61</span><br><span class="line">62</span><br><span class="line">63</span><br><span class="line">64</span><br><span class="line">65</span><br><span class="line">66</span><br><span class="line">67</span><br><span class="line">68</span><br><span class="line">69</span><br><span class="line">70</span><br><span class="line">71</span><br><span class="line">72</span><br><span class="line">73</span><br><span class="line">74</span><br><span class="line">75</span><br><span class="line">76</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">package</span> com.pattern.factory;</span><br><span class="line"></span><br><span class="line"><span class="keyword">public</span> <span class="keyword">class</span> <span class="title class_">FunctionFactory</span> &#123;</span><br><span class="line">    <span class="keyword">public</span> <span class="keyword">static</span> <span class="keyword">void</span> <span class="title function_">main</span><span class="params">(String[] args)</span> &#123;</span><br><span class="line">        <span class="type">Factory1</span> <span class="variable">factory1</span> <span class="operator">=</span> <span class="keyword">new</span> <span class="title class_">Factory1</span>();</span><br><span class="line">        <span class="type">Factory2</span> <span class="variable">factory2</span> <span class="operator">=</span> <span class="keyword">new</span> <span class="title class_">Factory2</span>();</span><br><span class="line">        <span class="type">Product</span> <span class="variable">product</span> <span class="operator">=</span> factory1.create(Product1.class);</span><br><span class="line">        <span class="type">Product</span> <span class="variable">product1</span> <span class="operator">=</span> factory2.create(Product2.class);</span><br><span class="line"></span><br><span class="line">        System.out.println(product);</span><br><span class="line">        System.out.println(product1);</span><br><span class="line"></span><br><span class="line">    &#125;</span><br><span class="line"></span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line"><span class="comment">/**</span></span><br><span class="line"><span class="comment"> * 修改关闭</span></span><br><span class="line"><span class="comment"> */</span></span><br><span class="line"><span class="keyword">interface</span> <span class="title class_">Factory</span>&#123;</span><br><span class="line">    Product <span class="title function_">create</span><span class="params">(Class&lt;? extends Product&gt; clazz)</span>;</span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line"><span class="comment">/**</span></span><br><span class="line"><span class="comment"> * 扩展开放</span></span><br><span class="line"><span class="comment"> */</span></span><br><span class="line"><span class="keyword">class</span> <span class="title class_">Factory1</span> <span class="keyword">implements</span> <span class="title class_">Factory</span>&#123;</span><br><span class="line"></span><br><span class="line"></span><br><span class="line">    <span class="meta">@Override</span></span><br><span class="line">    <span class="keyword">public</span> Product <span class="title function_">create</span><span class="params">(Class&lt;? extends Product&gt; clazz)</span> &#123;</span><br><span class="line">        <span class="keyword">return</span> Product1.class.isAssignableFrom(clazz) ? <span class="keyword">new</span> <span class="title class_">Product1</span>() : <span class="literal">null</span>;</span><br><span class="line">    &#125;</span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line"><span class="comment">/**</span></span><br><span class="line"><span class="comment"> * 扩展开放</span></span><br><span class="line"><span class="comment"> */</span></span><br><span class="line"><span class="keyword">class</span> <span class="title class_">Factory2</span> <span class="keyword">implements</span> <span class="title class_">Factory</span>&#123;</span><br><span class="line"></span><br><span class="line">    <span class="meta">@Override</span></span><br><span class="line">    <span class="keyword">public</span> Product <span class="title function_">create</span><span class="params">(Class&lt;? extends Product&gt; clazz)</span> &#123;</span><br><span class="line">        <span class="keyword">return</span> Product2.class.isAssignableFrom(clazz) ? <span class="keyword">new</span> <span class="title class_">Product2</span>() : <span class="literal">null</span>;</span><br><span class="line">    &#125;</span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line"></span><br><span class="line"><span class="comment">/**</span></span><br><span class="line"><span class="comment"> * 修改关闭</span></span><br><span class="line"><span class="comment"> */</span></span><br><span class="line"><span class="keyword">interface</span> <span class="title class_">Product</span>&#123;</span><br><span class="line">    <span class="keyword">void</span> <span class="title function_">function</span><span class="params">()</span>;</span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line"><span class="comment">/**</span></span><br><span class="line"><span class="comment"> * 扩展开放</span></span><br><span class="line"><span class="comment"> */</span></span><br><span class="line"><span class="keyword">class</span> <span class="title class_">Product1</span> <span class="keyword">implements</span> <span class="title class_">Product</span>&#123;</span><br><span class="line">    <span class="meta">@Override</span></span><br><span class="line">    <span class="keyword">public</span> <span class="keyword">void</span> <span class="title function_">function</span><span class="params">()</span> &#123;</span><br><span class="line"></span><br><span class="line">    &#125;</span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line"><span class="comment">/**</span></span><br><span class="line"><span class="comment"> * 扩展开放</span></span><br><span class="line"><span class="comment"> */</span></span><br><span class="line"><span class="keyword">class</span> <span class="title class_">Product2</span> <span class="keyword">implements</span> <span class="title class_">Product</span>&#123;</span><br><span class="line">    <span class="meta">@Override</span></span><br><span class="line">    <span class="keyword">public</span> <span class="keyword">void</span> <span class="title function_">function</span><span class="params">()</span> &#123;</span><br><span class="line"></span><br><span class="line">    &#125;</span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line"></span><br><span class="line"></span><br></pre></td></tr></table></figure>
+
+
+
+<h3 id="抽象工厂模式-工厂创建横向内聚"><a href="#抽象工厂模式-工厂创建横向内聚" class="headerlink" title="抽象工厂模式 - 工厂创建横向内聚"></a>抽象工厂模式 - 工厂创建横向内聚</h3><p><img src="https://raw.githubusercontent.com/fei-cn-xie/blogimage/main/image-20250606132839492.png"></p>
+<p>抽象工厂模式是一种为访问类提供一个创建一组相关或相互依赖对象的接口。访问类无需指定所要产品的具体类，就能得到同族的不同等级的产品。</p>
+<p>抽象工厂是对工厂方法的升级，工厂方法只生产同一等级的</p>
+<p> 主要角色：</p>
+<ul>
+<li>抽象工厂：提供了创建产品的接口，包含多个创建产品的方法，可以创建多个不同等级的产品</li>
+<li>具体工厂：实现抽象工厂，完成具体产品的创建</li>
+<li>抽象产品：描述产品特性，定义规范</li>
+<li>具体产品：实现抽象产品</li>
+</ul>
+<p>缺点：当产品族当中新增一个产品类型时，所有工厂类都需要进行修改</p>
+<figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br><span class="line">36</span><br><span class="line">37</span><br><span class="line">38</span><br><span class="line">39</span><br><span class="line">40</span><br><span class="line">41</span><br><span class="line">42</span><br><span class="line">43</span><br><span class="line">44</span><br><span class="line">45</span><br><span class="line">46</span><br><span class="line">47</span><br><span class="line">48</span><br><span class="line">49</span><br><span class="line">50</span><br><span class="line">51</span><br><span class="line">52</span><br><span class="line">53</span><br><span class="line">54</span><br><span class="line">55</span><br><span class="line">56</span><br><span class="line">57</span><br><span class="line">58</span><br><span class="line">59</span><br><span class="line">60</span><br><span class="line">61</span><br><span class="line">62</span><br><span class="line">63</span><br><span class="line">64</span><br><span class="line">65</span><br><span class="line">66</span><br><span class="line">67</span><br><span class="line">68</span><br><span class="line">69</span><br><span class="line">70</span><br><span class="line">71</span><br><span class="line">72</span><br><span class="line">73</span><br><span class="line">74</span><br><span class="line">75</span><br><span class="line">76</span><br><span class="line">77</span><br><span class="line">78</span><br><span class="line">79</span><br><span class="line">80</span><br><span class="line">81</span><br><span class="line">82</span><br><span class="line">83</span><br><span class="line">84</span><br><span class="line">85</span><br><span class="line">86</span><br><span class="line">87</span><br><span class="line">88</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">package</span> com.pattern.factory;</span><br><span class="line"></span><br><span class="line"><span class="keyword">public</span> <span class="keyword">class</span> <span class="title class_">AbstractFactory</span> &#123;</span><br><span class="line">    <span class="keyword">public</span> <span class="keyword">static</span> <span class="keyword">void</span> <span class="title function_">main</span><span class="params">(String[] args)</span> &#123;</span><br><span class="line">        <span class="type">Factory_1</span> <span class="variable">factory1</span> <span class="operator">=</span> <span class="keyword">new</span> <span class="title class_">Factory_1</span>();</span><br><span class="line">        <span class="type">Factory_2</span> <span class="variable">factory2</span> <span class="operator">=</span> <span class="keyword">new</span> <span class="title class_">Factory_2</span>();</span><br><span class="line">        <span class="type">TypeAProduct</span> <span class="variable">a</span> <span class="operator">=</span> factory1.createA();</span><br><span class="line">        <span class="type">TypeBProduct</span> <span class="variable">b</span> <span class="operator">=</span> factory1.createB(); <span class="comment">// 因为_Factory内聚了两个创建方法，所以不需要再实现一个工厂创建TypeBProduct</span></span><br><span class="line">        <span class="type">TypeAProduct</span> <span class="variable">a1</span> <span class="operator">=</span> factory2.createA();</span><br><span class="line">        <span class="type">TypeBProduct</span> <span class="variable">b1</span> <span class="operator">=</span> factory2.createB();</span><br><span class="line">    &#125;</span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line"></span><br><span class="line"><span class="comment">/**</span></span><br><span class="line"><span class="comment"> * 修改关闭</span></span><br><span class="line"><span class="comment"> * 按照不同分类进行产品创建</span></span><br><span class="line"><span class="comment"> * 前提是确定了该分类不会再增减。、</span></span><br><span class="line"><span class="comment"> */</span></span><br><span class="line"><span class="keyword">interface</span> <span class="title class_">_Factory</span> &#123;</span><br><span class="line">    TypeAProduct <span class="title function_">createA</span><span class="params">()</span>;</span><br><span class="line">    TypeBProduct <span class="title function_">createB</span><span class="params">()</span>;</span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line"><span class="keyword">class</span> <span class="title class_">Factory_1</span> <span class="keyword">implements</span> <span class="title class_">_Factory</span> &#123;</span><br><span class="line"></span><br><span class="line">    <span class="meta">@Override</span></span><br><span class="line">    <span class="keyword">public</span> TypeAProduct <span class="title function_">createA</span><span class="params">()</span> &#123;</span><br><span class="line">        <span class="keyword">return</span> <span class="keyword">new</span> <span class="title class_">ProductA1</span>();</span><br><span class="line">    &#125;</span><br><span class="line"></span><br><span class="line">    <span class="meta">@Override</span></span><br><span class="line">    <span class="keyword">public</span> TypeBProduct <span class="title function_">createB</span><span class="params">()</span> &#123;</span><br><span class="line">        <span class="keyword">return</span> <span class="keyword">new</span> <span class="title class_">ProductB1</span>();</span><br><span class="line">    &#125;</span><br><span class="line">&#125;</span><br><span class="line"><span class="keyword">class</span> <span class="title class_">Factory_2</span> <span class="keyword">implements</span> <span class="title class_">_Factory</span> &#123;</span><br><span class="line"></span><br><span class="line">    <span class="meta">@Override</span></span><br><span class="line">    <span class="keyword">public</span> TypeAProduct <span class="title function_">createA</span><span class="params">()</span> &#123;</span><br><span class="line">        <span class="keyword">return</span> <span class="keyword">new</span> <span class="title class_">ProductA2</span>();</span><br><span class="line">    &#125;</span><br><span class="line"></span><br><span class="line">    <span class="meta">@Override</span></span><br><span class="line">    <span class="keyword">public</span> TypeBProduct <span class="title function_">createB</span><span class="params">()</span> &#123;</span><br><span class="line">        <span class="keyword">return</span> <span class="keyword">new</span> <span class="title class_">ProductB2</span>();</span><br><span class="line">    &#125;</span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line"></span><br><span class="line"></span><br><span class="line"><span class="keyword">interface</span> <span class="title class_">TypeAProduct</span> &#123;</span><br><span class="line">    <span class="keyword">void</span> <span class="title function_">functionA</span><span class="params">()</span>;</span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line"><span class="keyword">class</span> <span class="title class_">ProductA1</span> <span class="keyword">implements</span> <span class="title class_">TypeAProduct</span> &#123;</span><br><span class="line"></span><br><span class="line">    <span class="meta">@Override</span></span><br><span class="line">    <span class="keyword">public</span> <span class="keyword">void</span> <span class="title function_">functionA</span><span class="params">()</span> &#123;</span><br><span class="line">        System.out.println(<span class="string">&quot;ProductA1&quot;</span> + <span class="string">&quot;functionA&quot;</span>);</span><br><span class="line">    &#125;</span><br><span class="line">&#125;</span><br><span class="line"><span class="keyword">class</span> <span class="title class_">ProductA2</span> <span class="keyword">implements</span> <span class="title class_">TypeAProduct</span> &#123;</span><br><span class="line">    <span class="meta">@Override</span></span><br><span class="line">    <span class="keyword">public</span> <span class="keyword">void</span> <span class="title function_">functionA</span><span class="params">()</span> &#123;</span><br><span class="line">        System.out.println(<span class="string">&quot;ProductA2&quot;</span> + <span class="string">&quot;functionA&quot;</span>);</span><br><span class="line">    &#125;</span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line"></span><br><span class="line"></span><br><span class="line"><span class="keyword">interface</span> <span class="title class_">TypeBProduct</span> &#123;</span><br><span class="line">    <span class="keyword">void</span> <span class="title function_">functionB</span><span class="params">()</span>;</span><br><span class="line">&#125;</span><br><span class="line"><span class="keyword">class</span> <span class="title class_">ProductB1</span> <span class="keyword">implements</span> <span class="title class_">TypeBProduct</span> &#123;</span><br><span class="line"></span><br><span class="line">    <span class="meta">@Override</span></span><br><span class="line">    <span class="keyword">public</span> <span class="keyword">void</span> <span class="title function_">functionB</span><span class="params">()</span> &#123;</span><br><span class="line">        System.out.println(<span class="string">&quot;ProductB1&quot;</span> + <span class="string">&quot;functionB&quot;</span>);</span><br><span class="line">    &#125;</span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line"><span class="keyword">class</span> <span class="title class_">ProductB2</span> <span class="keyword">implements</span> <span class="title class_">TypeBProduct</span> &#123;</span><br><span class="line">    <span class="meta">@Override</span></span><br><span class="line">    <span class="keyword">public</span> <span class="keyword">void</span> <span class="title function_">functionB</span><span class="params">()</span> &#123;</span><br><span class="line">        System.out.println(<span class="string">&quot;ProductB2&quot;</span> + <span class="string">&quot;functionB&quot;</span>);</span><br><span class="line">    &#125;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<h3 id="工厂模式扩展-使用配置文件让具体工厂和具体产品解耦"><a href="#工厂模式扩展-使用配置文件让具体工厂和具体产品解耦" class="headerlink" title="工厂模式扩展 - 使用配置文件让具体工厂和具体产品解耦"></a>工厂模式扩展 - 使用配置文件让具体工厂和具体产品解耦</h3><p>在工厂类中加载配置文件中的全类名，并通过反射创建产品对象进行存储。</p>
+<p>spring中采用的就是这种方式</p>
+<h2 id="2-3-原型模式"><a href="#2-3-原型模式" class="headerlink" title="2.3 原型模式"></a>2.3 原型模式</h2><p>用一个已经创建的实例作为原型，通过复制该原型对象来创建一个和原型对象的新对象。</p>
+<p>角色：</p>
+<ul>
+<li>抽象原型类: 规定了具体原型对象必须实现的<code>clone()</code>方法</li>
+<li>具体原型类：实现抽象原型类中的clone()方法，具体原型类是可以被复制的对象。</li>
+<li>访问类：使用具体原型类的clone()来复制对象</li>
+</ul>
+<p><img src="https://raw.githubusercontent.com/fei-cn-xie/blogimage/main/image-20250606150457646.png"></p>
+<p>Java中的Object提供了clone方法来实现浅克隆。Cloneable 接口</p>
+<p>使用场景：<code>如果创建对象的过程非常复杂，就使用原型对象的方式进行创建对象</code>, 性能和安全性的要求比较高</p>
+<h2 id="2-4-建造者模式"><a href="#2-4-建造者模式" class="headerlink" title="2.4 建造者模式"></a>2.4 建造者模式</h2><hr>
+<h1 id="3-结构型模式（7种）"><a href="#3-结构型模式（7种）" class="headerlink" title="3. 结构型模式（7种）"></a>3. 结构型模式（7种）</h1><p>结构型模式描述如何将类或对象按某种布局组成更大的结构。它分为类结构模式和对象结构模式，前者采用继承或实现机制来组织接口和类。后者采用组合或聚合来组合对象。</p>
+<p>由于组合关系或聚合关系比继承或实现关系耦合度更低，满足‘合成复用原则’，所以对象结构模式比类结构模式具有更大的灵活性。</p>
+<h2 id="3-1-代理模式"><a href="#3-1-代理模式" class="headerlink" title="3.1 代理模式"></a>3.1 <code>代理模式</code></h2><p>分类：</p>
+<ul>
+<li>静态代理：编译时期生成代理类</li>
+<li>动态代理：java运行时动态生成代理类<ul>
+<li>JDK代理</li>
+<li>CGLib代理</li>
+</ul>
+</li>
+</ul>
+<p>角色：</p>
+<ul>
+<li>抽象主题类<code>Subject</code>: 通过接口或抽象类声明真实主题和代理对象实现的业务方法</li>
+<li>真实主题类<code>Real Subject</code>: 实现了抽象主题中的具体业务，是代理对象所代表的真实对象，是最终要引用的对象。</li>
+<li>代理类<code>Proxy</code>: 提供了与真实主题相同的接口，其内部含有对真实主题的引用，它可以访问、控制或者扩展真实主题的功能。</li>
+</ul>
+<h3 id="静态代理"><a href="#静态代理" class="headerlink" title="静态代理"></a>静态代理</h3><figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">package</span> com.pattern.proxy;</span><br><span class="line"></span><br><span class="line"><span class="keyword">public</span> <span class="keyword">class</span> <span class="title class_">StaticProxy</span> &#123;</span><br><span class="line">    <span class="keyword">public</span> <span class="keyword">static</span> <span class="keyword">void</span> <span class="title function_">main</span><span class="params">(String[] args)</span> &#123;</span><br><span class="line">        <span class="type">Proxy</span> <span class="variable">proxy</span> <span class="operator">=</span> <span class="keyword">new</span> <span class="title class_">Proxy</span>();</span><br><span class="line">        proxy.keyMethod();</span><br><span class="line"></span><br><span class="line">    &#125;</span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line"><span class="comment">// 主题类：声明某个方法</span></span><br><span class="line"><span class="keyword">interface</span> <span class="title class_">Subject</span>&#123;</span><br><span class="line">    <span class="keyword">void</span> <span class="title function_">keyMethod</span><span class="params">()</span>;</span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line"><span class="comment">//真实主题类：重写方法，实现具体操作</span></span><br><span class="line"><span class="keyword">class</span> <span class="title class_">RealSubject</span> <span class="keyword">implements</span> <span class="title class_">Subject</span>&#123;</span><br><span class="line"></span><br><span class="line">    <span class="meta">@Override</span></span><br><span class="line">    <span class="keyword">public</span> <span class="keyword">void</span> <span class="title function_">keyMethod</span><span class="params">()</span> &#123;</span><br><span class="line">        System.out.println(<span class="string">&quot;核心操作&quot;</span>);</span><br><span class="line">    &#125;</span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line"><span class="comment">//代理类：重写方法，调用真实主题类的方法，并添加额外功能</span></span><br><span class="line"><span class="keyword">class</span> <span class="title class_">Proxy</span> <span class="keyword">implements</span> <span class="title class_">Subject</span>&#123;</span><br><span class="line">    <span class="keyword">private</span> <span class="keyword">final</span> RealSubject realSubject <span class="keyword">new</span> <span class="title class_">RealSubject</span>();</span><br><span class="line">    <span class="meta">@Override</span></span><br><span class="line">    <span class="keyword">public</span> <span class="keyword">void</span> <span class="title function_">keyMethod</span><span class="params">()</span> &#123;</span><br><span class="line">        System.out.println(<span class="string">&quot;代理操作1&quot;</span>);</span><br><span class="line">        realSubject.keyMethod();</span><br><span class="line">        System.out.println(<span class="string">&quot;代理操作2&quot;</span>);</span><br><span class="line">    &#125;</span><br><span class="line">&#125;</span><br><span class="line"></span><br></pre></td></tr></table></figure>
+
+
+
+<h3 id="JDK动态代理"><a href="#JDK动态代理" class="headerlink" title="JDK动态代理"></a>JDK动态代理</h3><p>java运行时动态生成代理类</p>
+<p>Java中提供了一个动态代理类<code>Proxy</code>，Proxy并不是我们所说的代理对象的类，而是提供了一个创建代理对象的静态方法<code>newProxyInstance()</code>方法来获取代理对象。</p>
+<figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br></pre></td><td class="code"><pre><span class="line"></span><br><span class="line"><span class="keyword">interface</span> <span class="title class_">SubjectInterface</span>&#123;</span><br><span class="line">    <span class="keyword">void</span> <span class="title function_">keyMethod</span><span class="params">()</span>;</span><br><span class="line">&#125;</span><br><span class="line"><span class="keyword">class</span> <span class="title class_">Subject</span> <span class="keyword">implements</span> <span class="title class_">SubjectInterface</span>&#123;</span><br><span class="line">	<span class="keyword">void</span> <span class="title function_">keyMethod</span><span class="params">()</span>&#123;</span><br><span class="line">        System.out.println(<span class="string">&quot;Key Method&quot;</span>);</span><br><span class="line">    &#125;</span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line"><span class="keyword">class</span> <span class="title class_">ProxyFactory</span>&#123;</span><br><span class="line">    <span class="keyword">private</span> <span class="keyword">static</span> <span class="type">Subject</span> <span class="variable">sbj</span> <span class="operator">=</span> <span class="keyword">new</span> <span class="title class_">Subject</span>();</span><br><span class="line">    <span class="keyword">public</span> SubjectInterface <span class="title function_">getProxy</span><span class="params">()</span>&#123;</span><br><span class="line">        <span class="keyword">return</span> Proxy.newProxyInstance(sbj.getClass.getClassLoader,obj.getClass.getInterfaces,</span><br><span class="line">                                     <span class="keyword">new</span> <span class="title class_">InvocationHandler</span>()&#123;</span><br><span class="line">                                         <span class="keyword">public</span> Object <span class="title function_">invoke</span><span class="params">(Object proxy, Method method, Object[] args)</span>&#123;</span><br><span class="line">                                             <span class="keyword">if</span>(<span class="string">&quot;keyMethod&quot;</span>.equals(method.getName()))&#123; <span class="comment">// 只对keyMethod方法增强</span></span><br><span class="line">                                                 System.out.println(<span class="string">&quot;代理对象操作&quot;</span>); </span><br><span class="line">                                            	 method.invoke(sbj,args);</span><br><span class="line">                                             &#125;</span><br><span class="line">                                             <span class="keyword">return</span> proxy;</span><br><span class="line">                                             </span><br><span class="line">                                         &#125;</span><br><span class="line">                                     &#125;)</span><br><span class="line">    &#125; </span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+
+
+
+
+<h3 id="CGLab动态代理"><a href="#CGLab动态代理" class="headerlink" title="CGLab动态代理"></a>CGLab动态代理</h3><p>JDK代理必须定义接口，对于没有接口定义的类，使用CGLib动态代理</p>
+<p>引入cglib依赖</p>
+<figure class="highlight xml"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line"><span class="tag">&lt;<span class="name">dependency</span>&gt;</span></span><br><span class="line">    <span class="tag">&lt;<span class="name">groupId</span>&gt;</span>cglib<span class="tag">&lt;/<span class="name">groupId</span>&gt;</span></span><br><span class="line">    <span class="tag">&lt;<span class="name">artifactId</span>&gt;</span>cglib<span class="tag">&lt;/<span class="name">artifactId</span>&gt;</span></span><br><span class="line">    <span class="tag">&lt;<span class="name">version</span>&gt;</span>2.2.2<span class="tag">&lt;/<span class="name">version</span>&gt;</span></span><br><span class="line"><span class="tag">&lt;/<span class="name">dependency</span>&gt;</span></span><br></pre></td></tr></table></figure>
+
+<p>JDK9之后添加JVM参数</p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">--add-opens java.base/java.lang=ALL-UNNAMED</span><br></pre></td></tr></table></figure>
+
+
+
+<figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br><span class="line">36</span><br><span class="line">37</span><br><span class="line">38</span><br><span class="line">39</span><br><span class="line">40</span><br><span class="line">41</span><br><span class="line">42</span><br><span class="line">43</span><br><span class="line">44</span><br><span class="line">45</span><br><span class="line">46</span><br><span class="line">47</span><br><span class="line">48</span><br><span class="line">49</span><br><span class="line">50</span><br><span class="line">51</span><br><span class="line">52</span><br><span class="line">53</span><br><span class="line">54</span><br><span class="line">55</span><br><span class="line">56</span><br><span class="line">57</span><br><span class="line">58</span><br><span class="line">59</span><br><span class="line">60</span><br><span class="line">61</span><br><span class="line">62</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">package</span> com.pattern.proxy;</span><br><span class="line"></span><br><span class="line"><span class="keyword">import</span> net.sf.cglib.proxy.Enhancer;</span><br><span class="line"><span class="keyword">import</span> net.sf.cglib.proxy.MethodInterceptor;</span><br><span class="line"><span class="keyword">import</span> net.sf.cglib.proxy.MethodProxy;</span><br><span class="line"></span><br><span class="line"><span class="keyword">import</span> java.lang.reflect.Method;</span><br><span class="line"></span><br><span class="line"><span class="keyword">public</span> <span class="keyword">class</span> <span class="title class_">CGLibProxy</span> &#123;</span><br><span class="line">    <span class="keyword">public</span> <span class="keyword">static</span> <span class="keyword">void</span> <span class="title function_">main</span><span class="params">(String[] args)</span> &#123;</span><br><span class="line">        <span class="comment">// 创建代理工厂对象</span></span><br><span class="line">        <span class="type">CGLibProxyFactory</span> <span class="variable">cgLibProxyFactory</span> <span class="operator">=</span> <span class="keyword">new</span> <span class="title class_">CGLibProxyFactory</span>();</span><br><span class="line">        <span class="comment">// 获取代理对象</span></span><br><span class="line">        <span class="type">NormalClass</span> <span class="variable">proxyObject</span> <span class="operator">=</span> cgLibProxyFactory.getProxyObject();</span><br><span class="line">        proxyObject.sayHello();</span><br><span class="line">        proxyObject.sayHello1();</span><br><span class="line"></span><br><span class="line">    &#125;</span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line"></span><br><span class="line"><span class="keyword">class</span> <span class="title class_">NormalClass</span>&#123;</span><br><span class="line"></span><br><span class="line">    <span class="keyword">public</span> <span class="keyword">void</span> <span class="title function_">sayHello</span><span class="params">()</span>&#123;</span><br><span class="line">        System.out.println(<span class="string">&quot;普通方法&quot;</span>);</span><br><span class="line">    &#125;</span><br><span class="line"></span><br><span class="line">    <span class="keyword">public</span> <span class="keyword">void</span> <span class="title function_">sayHello1</span><span class="params">()</span>&#123;</span><br><span class="line">        System.out.println(<span class="string">&quot;方法二&quot;</span>);</span><br><span class="line">    &#125;</span><br><span class="line"></span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line"></span><br><span class="line"><span class="comment">/**</span></span><br><span class="line"><span class="comment"> * 代理工厂</span></span><br><span class="line"><span class="comment"> * 用于获取代理对象</span></span><br><span class="line"><span class="comment"> */</span></span><br><span class="line"><span class="keyword">class</span> <span class="title class_">CGLibProxyFactory</span> <span class="keyword">implements</span> <span class="title class_">MethodInterceptor</span> &#123;</span><br><span class="line">    <span class="keyword">private</span> <span class="keyword">final</span> <span class="type">NormalClass</span> <span class="variable">normal</span> <span class="operator">=</span> <span class="keyword">new</span> <span class="title class_">NormalClass</span>();</span><br><span class="line">    <span class="comment">// 目标对象的子类</span></span><br><span class="line">    <span class="keyword">public</span> NormalClass <span class="title function_">getProxyObject</span><span class="params">()</span>&#123;</span><br><span class="line">        <span class="comment">//1. 创建Enhancer对象，类似于JDK代理中的Proxy类</span></span><br><span class="line">        <span class="type">Enhancer</span> <span class="variable">enhancer</span> <span class="operator">=</span> <span class="keyword">new</span> <span class="title class_">Enhancer</span>();</span><br><span class="line">        <span class="comment">//2. 设置父类的字节码对象</span></span><br><span class="line">        enhancer.setSuperclass(NormalClass.class);</span><br><span class="line">        <span class="comment">//3. 设置回调函数, // 是下面的intercepted方法（MethodInterceptor)</span></span><br><span class="line">        enhancer.setCallback(<span class="built_in">this</span>);</span><br><span class="line"></span><br><span class="line"></span><br><span class="line">        <span class="comment">//4. 创建代理对象</span></span><br><span class="line">        <span class="keyword">return</span>  (NormalClass) enhancer.create();</span><br><span class="line"></span><br><span class="line">    &#125;</span><br><span class="line">    </span><br><span class="line">    <span class="meta">@Override</span></span><br><span class="line">    <span class="keyword">public</span> Object <span class="title function_">intercept</span><span class="params">(Object o, Method method, Object[] objects, MethodProxy methodProxy)</span> <span class="keyword">throws</span> Throwable &#123;</span><br><span class="line">        System.out.println(<span class="string">&quot;方法增强&quot;</span>);</span><br><span class="line">        <span class="type">Object</span> <span class="variable">invoke</span> <span class="operator">=</span> method.invoke(normal, objects);</span><br><span class="line">        <span class="keyword">return</span> invoke;</span><br><span class="line">    &#125;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+
+
+<p><img src="https://raw.githubusercontent.com/fei-cn-xie/blogimage/main/image-20250611081721814.png"></p>
+<h2 id="3-2-适配器模式-能看懂"><a href="#3-2-适配器模式-能看懂" class="headerlink" title="3.2 **适配器模式 ** - 能看懂"></a>3.2 **<em>适配器模式</em> ** - <em><code>能看懂</code></em></h2><p>将一个类的接口转换成另一个客户希望的接口，使得原本由于接口不兼容而不能一起工作的不同类能够一起工作</p>
+<p>适配器Adapter包含的角色：</p>
+<ul>
+<li>目标接口Target：当前系统业务所期待的接口，它可以是抽象类或接口</li>
+<li>适配者类Adaptee：他是被访问和适配的现存组件库中的组件接口。真正运行任务对外提供的接口</li>
+<li>适配器类Adapter：接口转换器</li>
+<li></li>
+</ul>
+<h3 id="类适配器模式"><a href="#类适配器模式" class="headerlink" title="类适配器模式"></a>类适配器模式</h3><p>通过继承方式，耦合度高. 必须要有适配对象的目标接口才行，如果目标方法不在接口里将无法实现（因为不能继承两个类）</p>
+<figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br><span class="line">36</span><br><span class="line">37</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">package</span> com.pattern.adapter;</span><br><span class="line"></span><br><span class="line"><span class="keyword">public</span> <span class="keyword">class</span> <span class="title class_">ClassAdapter</span> &#123;</span><br><span class="line">    <span class="keyword">public</span> <span class="keyword">static</span> <span class="keyword">void</span> <span class="title function_">main</span><span class="params">(String[] args)</span> &#123;</span><br><span class="line"></span><br><span class="line">        runTarget(<span class="keyword">new</span> <span class="title class_">Adapter</span>());</span><br><span class="line"></span><br><span class="line">    &#125;</span><br><span class="line"></span><br><span class="line">    <span class="keyword">public</span> <span class="keyword">static</span> <span class="keyword">void</span> <span class="title function_">runTarget</span><span class="params">(TargetInterface target)</span> &#123;</span><br><span class="line">        target.methodTarget();</span><br><span class="line"></span><br><span class="line">    &#125;</span><br><span class="line"></span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line"><span class="comment">//现在要运行某功能支持的接口</span></span><br><span class="line"><span class="keyword">interface</span> <span class="title class_">TargetInterface</span>&#123;</span><br><span class="line">    <span class="keyword">void</span> <span class="title function_">methodTarget</span><span class="params">()</span>;</span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line"><span class="comment">// 提供的功能</span></span><br><span class="line"><span class="keyword">class</span> <span class="title class_">Adtaptee</span>&#123;</span><br><span class="line">    <span class="keyword">void</span> <span class="title function_">method</span><span class="params">()</span>&#123;</span><br><span class="line">        System.out.println(<span class="string">&quot;Adtaptee&quot;</span>);</span><br><span class="line">    &#125;</span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line"><span class="comment">//适配器（接口转换器）</span></span><br><span class="line"><span class="keyword">class</span> <span class="title class_">Adapter</span> <span class="keyword">extends</span> <span class="title class_">Adtaptee</span> <span class="keyword">implements</span> <span class="title class_">TargetInterface</span>&#123;</span><br><span class="line"></span><br><span class="line">    <span class="meta">@Override</span></span><br><span class="line">    <span class="keyword">public</span> <span class="keyword">void</span> <span class="title function_">methodTarget</span><span class="params">()</span> &#123;</span><br><span class="line">        method();</span><br><span class="line">    &#125;</span><br><span class="line">&#125;</span><br><span class="line"></span><br></pre></td></tr></table></figure>
+
+
+
+<h3 id="对象适配器模式"><a href="#对象适配器模式" class="headerlink" title="对象适配器模式"></a>对象适配器模式</h3><p>通过聚合或组合的方式，耦合度低</p>
+<p>采用将现有组件库中已经实现的组件引入适配器类中，该类同时重写当前系统的业务方法。</p>
+<figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br><span class="line">36</span><br><span class="line">37</span><br><span class="line">38</span><br><span class="line">39</span><br><span class="line">40</span><br><span class="line">41</span><br><span class="line">42</span><br><span class="line">43</span><br><span class="line">44</span><br><span class="line">45</span><br><span class="line">46</span><br><span class="line">47</span><br><span class="line">48</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">package</span> com.pattern.adapter.object_adapter;</span><br><span class="line"></span><br><span class="line"><span class="keyword">public</span> <span class="keyword">class</span> <span class="title class_">ObjectAdapter</span> &#123;</span><br><span class="line"></span><br><span class="line">    <span class="keyword">public</span> <span class="keyword">static</span> <span class="keyword">void</span> <span class="title function_">main</span><span class="params">(String[] args)</span> &#123;</span><br><span class="line">        runTarget(<span class="keyword">new</span> <span class="title class_">TargetClass</span>());</span><br><span class="line">        <span class="type">Adaptee</span> <span class="variable">adaptee</span> <span class="operator">=</span> <span class="keyword">new</span> <span class="title class_">Adaptee</span>();</span><br><span class="line">        <span class="type">Adapter</span> <span class="variable">adapter</span> <span class="operator">=</span> <span class="keyword">new</span> <span class="title class_">Adapter</span>();</span><br><span class="line">        adapter.setAdaptee(adaptee);</span><br><span class="line">        runTarget(adapter);</span><br><span class="line"></span><br><span class="line"></span><br><span class="line">    &#125;</span><br><span class="line"></span><br><span class="line">    <span class="keyword">public</span> <span class="keyword">static</span> <span class="keyword">void</span> <span class="title function_">runTarget</span><span class="params">(TargetClass target)</span>&#123;</span><br><span class="line">        target.targetMethod();</span><br><span class="line">    &#125;</span><br><span class="line"></span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line"><span class="comment">// 现在所支持的类和方法</span></span><br><span class="line"><span class="keyword">class</span> <span class="title class_">TargetClass</span>&#123;</span><br><span class="line">    <span class="keyword">void</span> <span class="title function_">targetMethod</span><span class="params">()</span> &#123;</span><br><span class="line">        System.out.println(<span class="string">&quot;新方法&quot;</span>);</span><br><span class="line">    &#125;</span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line"><span class="comment">// 需要新加入的类和方法</span></span><br><span class="line"><span class="keyword">class</span> <span class="title class_">Adaptee</span>&#123;</span><br><span class="line">    <span class="keyword">void</span> <span class="title function_">oldMethod</span><span class="params">()</span>&#123;</span><br><span class="line">        System.out.println(<span class="string">&quot;老方法&quot;</span>);</span><br><span class="line">    &#125;</span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line"></span><br><span class="line"><span class="comment">// 适配器 （转换器）</span></span><br><span class="line"><span class="keyword">class</span> <span class="title class_">Adapter</span> <span class="keyword">extends</span> <span class="title class_">TargetClass</span>&#123;</span><br><span class="line"></span><br><span class="line">    <span class="keyword">private</span> Adaptee adaptee;</span><br><span class="line">    <span class="keyword">public</span> <span class="keyword">void</span> <span class="title function_">setAdaptee</span><span class="params">(Adaptee adaptee)</span>&#123;</span><br><span class="line">        <span class="built_in">this</span>.adaptee = adaptee;</span><br><span class="line">    &#125;</span><br><span class="line">    <span class="meta">@Override</span></span><br><span class="line">    <span class="keyword">public</span> <span class="keyword">void</span> <span class="title function_">targetMethod</span><span class="params">()</span> &#123;</span><br><span class="line">        adaptee.oldMethod();</span><br><span class="line">    &#125;</span><br><span class="line">&#125;</span><br><span class="line"></span><br></pre></td></tr></table></figure>
+
+
+
+
+
+<h2 id="3-3-装饰者模式"><a href="#3-3-装饰者模式" class="headerlink" title="3.3 装饰者模式"></a>3.3 装饰者模式</h2><h2 id="3-4-桥接模式"><a href="#3-4-桥接模式" class="headerlink" title="3.4 桥接模式"></a>3.4 桥接模式</h2><h2 id="3-5-外观模式"><a href="#3-5-外观模式" class="headerlink" title="3.5 外观模式"></a>3.5 外观模式</h2><h2 id="3-6-组合模式"><a href="#3-6-组合模式" class="headerlink" title="3.6 组合模式"></a>3.6 组合模式</h2><h2 id="3-7-享元模式"><a href="#3-7-享元模式" class="headerlink" title="3.7 享元模式"></a>3.7 享元模式</h2><h1 id="4-行为型模式（11种）"><a href="#4-行为型模式（11种）" class="headerlink" title="4. 行为型模式（11种）"></a>4. 行为型模式（11种）</h1><p>行为型模式用于描述程序在运行时复杂的流程控制。</p>
+<h2 id="4-1-模板方法模式-能看懂"><a href="#4-1-模板方法模式-能看懂" class="headerlink" title="4.1 **模板方法模式 **- 能看懂"></a>4.1 **<em>模板方法模式</em> **- <em><code>能看懂</code></em></h2><p>定义一个操作的算法骨架，  而将算法的一些步骤延迟到子类中，让子类可以在不改变算法结构的情况下重写定义该算法的特定步骤</p>
+<p>主要角色：</p>
+<ul>
+<li>抽象类（Abstract class）： 算法骨架<ul>
+<li>模板方法：一个，定义算法结构. 一般使用final修饰</li>
+<li>基本方法：实现各个步骤的方法<ul>
+<li>抽象方法：子类实现</li>
+<li>具体方法：父类实现，通用方法</li>
+<li>钩子方法：用于执行条件判断</li>
+</ul>
+</li>
+</ul>
+</li>
+<li>具体子类：实现功能的具体类</li>
+</ul>
+<figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br><span class="line">36</span><br><span class="line">37</span><br><span class="line">38</span><br><span class="line">39</span><br><span class="line">40</span><br><span class="line">41</span><br><span class="line">42</span><br><span class="line">43</span><br><span class="line">44</span><br><span class="line">45</span><br><span class="line">46</span><br><span class="line">47</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">package</span> com.pattern.template;</span><br><span class="line"></span><br><span class="line"><span class="keyword">public</span> <span class="keyword">class</span> <span class="title class_">Template</span> &#123;</span><br><span class="line">    <span class="keyword">public</span> <span class="keyword">static</span> <span class="keyword">void</span> <span class="title function_">main</span><span class="params">(String[] args)</span> &#123;</span><br><span class="line">        <span class="type">Reality</span> <span class="variable">reality</span> <span class="operator">=</span> <span class="keyword">new</span> <span class="title class_">Reality</span>();</span><br><span class="line">        reality.arch();</span><br><span class="line"></span><br><span class="line">    &#125;</span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line"><span class="comment">//抽象类， 定义模板方法和基本方法</span></span><br><span class="line"><span class="keyword">abstract</span> <span class="keyword">class</span> <span class="title class_">TemplateClass</span>&#123;</span><br><span class="line">    <span class="keyword">private</span> <span class="type">boolean</span> <span class="variable">flag</span> <span class="operator">=</span> <span class="literal">false</span>;</span><br><span class="line"></span><br><span class="line">    <span class="comment">//模板方法（定义算法步骤）</span></span><br><span class="line">    <span class="keyword">public</span> <span class="keyword">final</span> <span class="keyword">void</span> <span class="title function_">arch</span><span class="params">()</span>&#123;</span><br><span class="line">        init();</span><br><span class="line">        <span class="keyword">if</span>(isInited())&#123;</span><br><span class="line">            specialMethod();</span><br><span class="line">        &#125;</span><br><span class="line">    &#125;</span><br><span class="line"></span><br><span class="line">    <span class="comment">// 通用方法</span></span><br><span class="line">    <span class="keyword">public</span> <span class="keyword">void</span> <span class="title function_">init</span><span class="params">()</span>&#123;</span><br><span class="line">        System.out.println(<span class="string">&quot;init方法（基本方法）&quot;</span>);</span><br><span class="line">        flag = <span class="literal">true</span>;</span><br><span class="line">    &#125;</span><br><span class="line"></span><br><span class="line">    <span class="comment">// 钩子方法</span></span><br><span class="line">    <span class="keyword">public</span> <span class="type">boolean</span> <span class="title function_">isInited</span><span class="params">()</span>&#123;</span><br><span class="line">        <span class="keyword">return</span> flag;</span><br><span class="line">    &#125;</span><br><span class="line"></span><br><span class="line">    <span class="comment">// 特殊方法，子类实现</span></span><br><span class="line">    <span class="keyword">abstract</span> <span class="keyword">void</span> <span class="title function_">specialMethod</span><span class="params">()</span>;</span><br><span class="line"></span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line"><span class="comment">//具体类，通过继承模板实现，代码量减少</span></span><br><span class="line"><span class="keyword">class</span> <span class="title class_">Reality</span> <span class="keyword">extends</span> <span class="title class_">TemplateClass</span>&#123;</span><br><span class="line"></span><br><span class="line">    <span class="meta">@Override</span></span><br><span class="line">    <span class="keyword">void</span> <span class="title function_">specialMethod</span><span class="params">()</span> &#123;</span><br><span class="line">        System.out.println(<span class="string">&quot;特殊方法（子类实现)&quot;</span>);</span><br><span class="line">    &#125;</span><br><span class="line">&#125;</span><br><span class="line"></span><br></pre></td></tr></table></figure>
+
+
+
+
+
+<h2 id="4-2-策略模式"><a href="#4-2-策略模式" class="headerlink" title="4.2 策略模式"></a>4.2 策略模式</h2><h2 id="4-3-命令模式"><a href="#4-3-命令模式" class="headerlink" title="4.3 命令模式"></a>4.3 命令模式</h2><h2 id="4-4-职责链模式"><a href="#4-4-职责链模式" class="headerlink" title="4.4 职责链模式"></a>4.4 职责链模式</h2><h2 id="4-5-状态模式"><a href="#4-5-状态模式" class="headerlink" title="4.5 状态模式"></a>4.5 状态模式</h2><h2 id="4-6-观察者模式-能看懂"><a href="#4-6-观察者模式-能看懂" class="headerlink" title="4.6 观察者模式 - 能看懂"></a>4.6 <em><strong>观察者模式</strong></em> - <em><code>能看懂</code></em></h2><p>又被称为‘发布-订阅’模式，定义了一对多的依赖关系。让多个观察者同时监听一个主题对象。主题对象在状态发生变化时，会通知所有的观察者对象，让他们自动更新。</p>
+<p>角色：</p>
+<ul>
+<li>抽象主题（抽象被观察者）： 把所有观察者维护到一个集合中，</li>
+<li>具体主题（具体的被观察者）：</li>
+<li>抽象观察者（抽象的观察者）</li>
+<li>具体观察者（具体的观察者）</li>
+</ul>
+<figure class="highlight java"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br><span class="line">36</span><br><span class="line">37</span><br><span class="line">38</span><br><span class="line">39</span><br><span class="line">40</span><br><span class="line">41</span><br><span class="line">42</span><br><span class="line">43</span><br><span class="line">44</span><br><span class="line">45</span><br><span class="line">46</span><br><span class="line">47</span><br><span class="line">48</span><br><span class="line">49</span><br><span class="line">50</span><br><span class="line">51</span><br><span class="line">52</span><br><span class="line">53</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">package</span> com.pattern.observer;</span><br><span class="line"></span><br><span class="line"><span class="keyword">import</span> java.util.ArrayList;</span><br><span class="line"><span class="keyword">import</span> java.util.List;</span><br><span class="line"></span><br><span class="line"><span class="keyword">public</span> <span class="keyword">class</span> <span class="title class_">Observer</span> &#123;</span><br><span class="line">    <span class="keyword">public</span> <span class="keyword">static</span> <span class="keyword">void</span> <span class="title function_">main</span><span class="params">(String[] args)</span> &#123;</span><br><span class="line">        <span class="type">ConcretePublisher</span> <span class="variable">concretePublisher</span> <span class="operator">=</span> <span class="keyword">new</span> <span class="title class_">ConcretePublisher</span>();</span><br><span class="line">        concretePublisher.addObserver(<span class="keyword">new</span> <span class="title class_">ConcreteObserver</span>(<span class="string">&quot;张三&quot;</span>));</span><br><span class="line">        concretePublisher.addObserver(<span class="keyword">new</span> <span class="title class_">ConcreteObserver</span>(<span class="string">&quot;李四&quot;</span>));</span><br><span class="line">        concretePublisher.addObserver(<span class="keyword">new</span> <span class="title class_">ConcreteObserver</span>(<span class="string">&quot;王五&quot;</span>));</span><br><span class="line">        concretePublisher.messageNotify(<span class="string">&quot;特大新闻》》》&quot;</span>);</span><br><span class="line">    &#125;</span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line"><span class="comment">// 订阅号</span></span><br><span class="line"><span class="keyword">class</span> <span class="title class_">ConcretePublisher</span>&#123;</span><br><span class="line">    <span class="keyword">private</span> List&lt;AbstractObserver&gt; observers = <span class="keyword">new</span> <span class="title class_">ArrayList</span>&lt;AbstractObserver&gt;();</span><br><span class="line"></span><br><span class="line">    <span class="keyword">public</span> <span class="keyword">void</span> <span class="title function_">messageNotify</span><span class="params">(String news)</span>&#123;</span><br><span class="line">        <span class="keyword">for</span>(AbstractObserver observer : observers)&#123;</span><br><span class="line">            observer.message(news);</span><br><span class="line">        &#125;</span><br><span class="line">    &#125;</span><br><span class="line"></span><br><span class="line">    <span class="keyword">public</span> <span class="keyword">void</span> <span class="title function_">addObserver</span><span class="params">(AbstractObserver observer)</span>&#123;</span><br><span class="line">        observers.add(observer);</span><br><span class="line">    &#125;</span><br><span class="line"></span><br><span class="line">    <span class="keyword">public</span> List&lt;AbstractObserver&gt; <span class="title function_">getObservers</span><span class="params">()</span>&#123;</span><br><span class="line">        <span class="keyword">return</span> observers;</span><br><span class="line">    &#125;</span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line"><span class="comment">// 抽象观察者</span></span><br><span class="line"><span class="keyword">abstract</span> <span class="keyword">class</span> <span class="title class_">AbstractObserver</span>&#123;</span><br><span class="line"></span><br><span class="line">    <span class="keyword">public</span> <span class="keyword">abstract</span> <span class="keyword">void</span> <span class="title function_">message</span><span class="params">(String news)</span>;</span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line"><span class="comment">// 具体观察者</span></span><br><span class="line"><span class="keyword">class</span> <span class="title class_">ConcreteObserver</span> <span class="keyword">extends</span> <span class="title class_">AbstractObserver</span>&#123;</span><br><span class="line">    <span class="keyword">private</span> String name;</span><br><span class="line"></span><br><span class="line">    ConcreteObserver(String name)&#123;</span><br><span class="line">        <span class="built_in">this</span>.name = name;</span><br><span class="line">    &#125;</span><br><span class="line"></span><br><span class="line">    <span class="meta">@Override</span></span><br><span class="line">    <span class="keyword">public</span> <span class="keyword">void</span> <span class="title function_">message</span><span class="params">(String news)</span> &#123;</span><br><span class="line">        System.out.println(<span class="built_in">this</span>.name + <span class="string">&quot;收到&quot;</span> +news);</span><br><span class="line">    &#125;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+
+
+<h2 id="4-7-中介模式"><a href="#4-7-中介模式" class="headerlink" title="4.7 中介模式"></a>4.7 中介模式</h2><h2 id="4-8-迭代器模式"><a href="#4-8-迭代器模式" class="headerlink" title="4.8 迭代器模式"></a>4.8 迭代器模式</h2><h2 id="4-9-访问者模式"><a href="#4-9-访问者模式" class="headerlink" title="4.9 访问者模式"></a>4.9 访问者模式</h2><h2 id="4-10-备忘录模式"><a href="#4-10-备忘录模式" class="headerlink" title="4.10 备忘录模式"></a>4.10 备忘录模式</h2><h2 id="4-11-解释器模式"><a href="#4-11-解释器模式" class="headerlink" title="4.11 解释器模式"></a>4.11 解释器模式</h2><h1 id="5-综合练习"><a href="#5-综合练习" class="headerlink" title="5. 综合练习"></a>5. 综合练习</h1>
+    </div>
+
+    
+    
+    
+
+    <footer class="post-footer">
+          
+
+<div class="post-copyright">
+<ul>
+  <li class="post-copyright-author">
+      <strong>本文作者： </strong>Fei
+  </li>
+  <li class="post-copyright-link">
+      <strong>本文链接：</strong>
+      <a href="https://fei-cn-xie.github.io/2025/05/29/2025-05-29-Thu-T-%E8%AE%BE%E8%AE%A1%E6%A8%A1%E5%BC%8F/" title="2025-05-29-Thu-T-设计模式">https://fei-cn-xie.github.io/2025/05/29/2025-05-29-Thu-T-设计模式/</a>
+  </li>
+  <li class="post-copyright-license">
+      <strong>版权声明： </strong>本博客所有文章除特别声明外，均采用 <a href="https://creativecommons.org/licenses/by-nc-nd/4.0/deed.zh" rel="noopener" target="_blank"><i class="fab fa-fw fa-creative-commons"></i>BY-NC-ND</a> 许可协议。转载请注明出处！
+  </li>
+</ul>
+</div>
+
+          <div class="post-tags">
+              <a href="/tags/Tech/" rel="tag"># Tech</a>
+          </div>
+
+        
+
+          <div class="post-nav">
+            <div class="post-nav-item">
+                <a href="/2025/05/27/2025-05-27-Tue-T-JVM/" rel="prev" title="2025-05-27-Tue-T-JVM">
+                  <i class="fa fa-angle-left"></i> 2025-05-27-Tue-T-JVM
+                </a>
+            </div>
+            <div class="post-nav-item">
+                <a href="/2025/06/04/2025-06-04-Wed-T-MySQL/" rel="next" title="2025-06-04-Wed-T-MySQL">
+                  2025-06-04-Wed-T-MySQL <i class="fa fa-angle-right"></i>
+                </a>
+            </div>
+          </div>
+    </footer>
+  </article>
+</div>
+
+
+
+
+
+
+    <div class="comments utterances-container"></div>
+</div>
+  </main>
+
+  <footer class="footer">
+    <div class="footer-inner">
+
+  <div class="copyright">
+    &copy; 2020 – 
+    <span itemprop="copyrightYear">2025</span>
+    <span class="with-love">
+      <i class="fa fa-heart"></i>
+    </span>
+    <span class="author" itemprop="copyrightHolder">Fei</span>
+  </div>
+<div class="busuanzi-count">
+    <span class="post-meta-item" id="busuanzi_container_site_uv">
+      <span class="post-meta-item-icon">
+        <i class="fa fa-user"></i>
+      </span>
+      <span class="site-uv" title="总访客量">
+        <span id="busuanzi_value_site_uv"></span>
+      </span>
+    </span>
+    <span class="post-meta-item" id="busuanzi_container_site_pv">
+      <span class="post-meta-item-icon">
+        <i class="fa fa-eye"></i>
+      </span>
+      <span class="site-pv" title="总访问量">
+        <span id="busuanzi_value_site_pv"></span>
+      </span>
+    </span>
+</div>
+  <div class="powered-by">由 <a href="https://hexo.io/" rel="noopener" target="_blank">Hexo</a> & <a href="https://theme-next.js.org/" rel="noopener" target="_blank">NexT.Gemini</a> 强力驱动
+  </div>
+
+    </div>
+  </footer>
+
+  
+  <div class="toggle sidebar-toggle" role="button">
+    <span class="toggle-line"></span>
+    <span class="toggle-line"></span>
+    <span class="toggle-line"></span>
+  </div>
+  <div class="sidebar-dimmer"></div>
+  <div class="reading-progress-bar"></div>
+
+  <a href="https://github.com/fei-cn-xie" class="github-corner" title="在 GitHub 上关注我" aria-label="在 GitHub 上关注我" rel="noopener" target="_blank"><svg width="80" height="80" viewBox="0 0 250 250" aria-hidden="true"><path d="M0,0 L115,115 L130,115 L142,142 L250,250 L250,0 Z"></path><path d="M128.3,109.0 C113.8,99.7 119.0,89.6 119.0,89.6 C122.0,82.7 120.5,78.6 120.5,78.6 C119.2,72.0 123.4,76.3 123.4,76.3 C127.3,80.9 125.5,87.3 125.5,87.3 C122.9,97.6 130.6,101.9 134.4,103.2" fill="currentColor" style="transform-origin: 130px 106px;" class="octo-arm"></path><path d="M115.0,115.0 C114.9,115.1 118.7,116.5 119.8,115.4 L133.7,101.6 C136.9,99.2 139.9,98.4 142.2,98.6 C133.8,88.0 127.5,74.4 143.8,58.0 C148.5,53.4 154.0,51.2 159.7,51.0 C160.3,49.4 163.2,43.6 171.4,40.1 C171.4,40.1 176.1,42.5 178.8,56.2 C183.1,58.6 187.2,61.8 190.9,65.4 C194.5,69.0 197.7,73.2 200.1,77.6 C213.8,80.2 216.3,84.9 216.3,84.9 C212.7,93.1 206.9,96.0 205.4,96.6 C205.1,102.4 203.0,107.8 198.3,112.5 C181.9,128.9 168.3,122.5 157.7,114.1 C157.9,116.9 156.7,120.9 152.7,124.9 L141.0,136.5 C139.8,137.7 141.6,141.9 141.8,141.8 Z" fill="currentColor" class="octo-body"></path></svg></a>
+
+<noscript>
+  <div class="noscript-warning">Theme NexT works best with JavaScript enabled</div>
+</noscript>
+<script class="next-config" data-name="utterances" type="application/json">{"enable":true,"repo":"fei-cn-xie/fei-cn-xie.github.io","issue_term":"pathname","theme":"github-dark","label":"utterances","theme_dark":"github-dark"}</script>
+<script src="/js/third-party/comments/utterances.js" defer></script>
+
+</body>
+</html>
